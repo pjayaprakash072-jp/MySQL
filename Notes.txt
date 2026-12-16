@@ -134,3 +134,171 @@
     Storage      | Engine	Determines how table data is stored and accessed
     Server	     | Software that manages database operations
     Client	     | Software or application connecting to the server
+2. SQL Fundamentals
+  1. MySQL Data types
+    -> a Data type specifies what kind of value a column can store in database table.
+    ex:
+      . age               -> Integer
+      . name              -> String
+      . Salary            -> Decimal
+      . Date of birth     -> Date
+      . Profile Images    -> Binary
+    usage:
+      . to store the correct type of infor
+      . to avoid invalid values.
+      . to save database storage correctly.
+      . to perfomr calculations correctly.
+      . to imporve data handling and validation.
+    1. Integer Data types
+      - Integer data types store whole numbers( without decimals)
+      Data type             Storage           Signed range
+      -----------------------------------------------------------
+      TINYINT               1 bytes           -128 to 127
+      SMALLINT              2 bytes           -32,768 t0 32,767
+      MEDIUMINT             3 bytes            ~8 million +
+      INT                   4 bytes            2.1 billion
+      BIGINT                8 bytes            very large numbers
+      Ex:
+        CREATE TABLE integer_examples (
+            tiny_value TINYINT,
+            small_value SMALLINT,
+            medium_value MEDIUMINT,
+            normal_value INT,
+            large_value BIGINT
+        );
+  
+        INSERT INTO integer_examples VALUES (
+            100,
+            1000,
+            100000,
+            1000000,
+            9999999999
+        );
+    2. Decimal Data types
+      - Decimal types store numbers containing decimal points.
+      Data type             Storage               
+      -------------------------------------------
+      DECIMAL(M,D)          Depends on precision(measurement) , M(Max declared len),D (no. of dedimal digits)
+      FLOAT                 4 bytes                     
+      DOUBLE                8 bytes                    
+      - DECIMAL storage reference:
+        percision digits      Storage
+           1 - 2             1 byte
+           3 - 4             2 bytes like this
+           10 - 11           5 bytes
+      Example
+        CREATE TABLE decimal_examples (
+            product_price DECIMAL(10,2),
+            temperature FLOAT,
+            distance DOUBLE
+        );
+  
+        INSERT INTO decimal_examples VALUES (
+            999.99,
+            36.5,
+            123456.789123
+        );
+    3. String Data types
+      Data type             Max size           Description
+      -----------------------------------------------------------
+      CHAR(M)              255 chars            Fixed-length String
+      VARCHAR(M)           65.5 KB*             Variable-length String ( MySQL row limit)
+      TINYTEXT             255 bytes            small text
+      Text                 65.5 KB              Medium text
+      MEDIUMTEXT           16 MB                large text
+      LONGTEXT             4 GB                 Very large text
+      - Example:
+        CREATE TABLE string_examples (
+            country_code CHAR(2),
+            username VARCHAR(100),
+            description TEXT,
+            article_content LONGTEXT
+        );
+  
+        INSERT INTO string_examples VALUES (
+            'IN',
+            'Prakash',
+            'This is a product description.',
+            'This is a long article containing a large amount of text.'
+        );
+    4. Date and Time Data types
+      DATE                  3 bytes            1000-01-01 to 9999-12-31(~9000 years)
+      TIME                  3 bytes            -35 to +35 days
+      DATETIME              5 bytes            1000-01-01 to 9999-12-31
+      TIMESTAMP             4 bytes            1970-01-01 to 2038-01-19\
+      YEAR                  1 byte             1901 to 2155
+      - Example:
+        CREATE TABLE datetime_examples (
+            date_of_birth DATE,
+            login_time TIME,
+            order_created DATETIME,
+            record_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            graduation_year YEAR
+        );
+  
+        INSERT INTO datetime_examples (
+            date_of_birth,
+            login_time,
+            order_created,
+            graduation_year
+        ) VALUES (
+            '2004-05-10',
+            '10:30:00',
+            '2026-12-16 10:30:00',
+            2028
+        );
+    5. Binary Data types
+      Data type             Max size           
+      ---------------------------------
+      BINARY(M)             255 B
+      VARBINARY(M)          64 KB
+      TINYBLOB              255 b
+      BLOB                  64 KB
+      MEDIUMBLOB            16 MB 
+      LONGBLOB              4 GB
+      -BLOB (Binary Large Object).
+      - Example:
+        CREATE TABLE binary_examples (
+            fixed_binary BINARY(5),
+            variable_binary VARBINARY(100),
+            file_data BLOB
+        );
+  
+        INSERT INTO binary_examples VALUES (
+            'HELLO',
+            'IMAGE',
+            'Sample binary data'
+        );
+    6. Other Data types
+      Data type             Storage          
+      ----------------------------------
+      BOOLEAN                 1 bytes
+      BOOL                    1 bytes
+      JSON                    Depends
+      ENUM                    1 or 2 bytes
+      SET                     1/2/3/4/8 bytes
+      -IMP  signed( - to + ) , unsigned ( 0 to +)
+      - Example:
+          CREATE TABLE other_examples (
+              is_active BOOLEAN,
+              user_address JSON,
+            order_status ENUM(
+                'PENDING',
+                'CONFIRMED',
+                'DELIVERED',
+                'CANCELLED'
+            ),
+            skills SET(
+                'JAVA',
+                'MYSQL',
+                'REACT',
+                'NODE'
+            )
+        );
+
+        INSERT INTO other_examples VALUES (
+            TRUE,
+            '{"city":"Hyderabad","pincode":500001}',
+            'PENDING',
+            'JAVA,MYSQL,REACT'
+        );
