@@ -1,0 +1,136 @@
+1. Database Fundamentals
+    1. What is Data ? 
+      - Data means raw facts, values or information that can be stored and processed by computer.
+      ex: name:jayaprakash, age:22...
+      - Basic building block of database.
+    2. What is Database?
+      - A database is an organized collection of data that can be stored, accessed, managed, updated and retrieved.
+      ex: Customer details, food items....
+      - instead of storing everything in seperate text file, we organize the information inside a database.
+      - A Databse is where and application stores its information in an organized manner.
+    3. What is DBMS ?
+      - DBMS(Database Management System) is a software that helps users and applications create, sotre, retireve, update and delete data in database.
+      - Without DBMS, managing large amounts of data becomes difficult.
+      ex: MySQL, PostgreSQL, mongodb, Neo4j, cassandra.....
+    4. what is RDBMS ? 
+      - RDBMS( Relational Database Management System.) is a type fo DBMS that sotes data in "tables"
+      - Important conecpt is "Relationships" between tables, done by using primary,foreign... keys.
+    5. Popular RDBMS databases.
+      - MySQL
+      - PostgreSQL
+      - Oracle Database.
+      - Microsoft SQL server.
+      - SQLlitel
+  1. Introduction to SQL
+    - SQL(Structured Query Language) is a standard programming Language used to communicate with relational databases.
+    . SQL is used to Store, retrieve, update and delete data in databases.
+    . it allows us to communicate with databases using queries.
+    . SQL stores data in form of Table(rows and columns).
+    . it is used to manage and manupulate Structured data.
+    - Applications of SQL.
+      1. Creating and managing databases.
+      2. Inserting new records into tables.
+      3. Retrieving data from databases.
+      4. Updating existing records.
+      5. Deleting unwanted records.
+      6. Managing relationships between tables.
+      7. Controlling database access.
+  2. MySQL
+    - MySQL si an open-source relational database Management system (RDBMS).
+    - it stores information in tables and allows applications to interact with that information using SQL.
+    ex:     
+        client      -------->     Node      --------->   MySQL
+        (user)      <--------   (server)    <---------  (Database)
+      - user sends a request from the frontend.
+      - Bakend receives the request.
+      - Backend executes an SQL querey.
+      - MySQL process the query.
+      - MySQL returns the requested data.
+      - Backend sends the reponse to the frontend.
+                        SQL                           |         MySQL
+      ------------------------------------------------|---------------------------------
+      - SQL is a Language                             | - MySQL is a database software.
+      - Used to communicate with relational databases | - used to store and manage data.
+      - Contains commands such as SELECT, Insert...   | - Executes SQL queries
+      - it is not a database                          | - it is a RDBMS
+  3. Relational vs Non-relational
+     Feature          |      SQL                     |  NoSQL
+     -----------------|------------------------------|------------------------------
+     Data storage     |    tables                    |  Documents, key-value, etc.
+     Schema           |    Gnerally predefined       |  Often flexible 
+     Relationships    |    Strong relational support |  Depends on database model
+     Query Language   |    SQL                       |  Database- specific
+     Example          |    MySQL                     |  MongoDB, Redis, Cassandra, Neo4j.
+     transactions     |    ACID support              |  Varies by database.
+  4. Schema and Database instance
+    1. Database Schema 
+      - A schema describes the structure or organization of database.
+      - it defines: Tables, Columns, Data types, Constraints, Relationships, iondexes.
+      - Changes less frequently.
+      ex:
+        CREATE TABLE students(
+          studnet_id INT,
+          name VARCHAR(100),
+          age INT
+        )
+    2. Databse Instance
+      - A database instance refers to the actual data stored in the database at particular point in time.
+      - Changes frequently
+      ex:
+      studnet_id      | name        | age
+      1               | jayaprakash | 22
+  5. Structured, Semi-Structured and Unstructured Data.
+    1. Structured data.
+      - Data organized in a fixed structure, generally rows and columns
+      ex: 
+      studnet_id      | name        | age
+      1               | jayaprakash | 22
+    2. Semi-Structured
+      - Data that does not follow a strict table structure but contains organizational elements such as keys, tags, or metadata.
+      ex: JSON, XM, Some log formats.
+      {
+        "studnet_id":1,
+        "name": "jayaprakash",
+        "age":22
+      }
+    3. Unstructured Data.
+      - Data that does not follow a predefined tabular or key-value structure.
+      ex: Images, Videons, Audio recordings, PDF docs, Text docs.
+  6. Basic MySQL commands
+    1. Show databases
+      - Displays all databases availbale on MySQL that an account has permission to see.
+      . SHOW DATABASES;
+    2. Create database
+      - Creates new database
+      . CREATE DATABASE foodStack;
+    3. Use
+      - selects a database to work with in current connection.
+      . USE foodStack;
+    4. Show tables
+      - Displays all tables in the currently selected database.
+      . SHOW TABLES;
+    5. Select Databse
+      - Displays the name of the currently selected databse.
+      . SELECT DATABASE();
+    6. Selece version
+      - Displays insatlled MySQL server version. 
+      . SELECT VERSION();
+  7. summary
+    Term	       | Simple meaning
+    -------------|----------------------------
+    Database	   | Organized collection of data
+    DBMS	       | Software that manages databases
+    RDBMS	       | DBMS that manages relational tables
+    SQL	         | Language for relational databases
+    MySQL	       | Relational database management system
+    Table	       | Collection of related records
+    Row	         | One complete record
+    Column	     | Attribute of a table
+    Schema	     | Structure of a database
+    Instance	   | Actual data at a particular time
+    Primary      | Key	Uniquely identifies a row
+    Foreign      | Key	Connects related tables
+    Query	       | Instruction sent to a database
+    Storage      | Engine	Determines how table data is stored and accessed
+    Server	     | Software that manages database operations
+    Client	     | Software or application connecting to the server
