@@ -12177,3 +12177,3978 @@
   # ================================================================
   #                  END OF VIEWS AND PROCEDURES
   # ================================================================
+10. MYSQL FUNCTIONS
+  # ================================================================
+  # 1. WHAT IS A FUNCTION IN MYSQL?
+  # ================================================================
+
+  A FUNCTION is a predefined or user-created operation that
+  takes input values, performs an operation, and returns a result.
+
+  Functions help us perform operations on database values.
+
+  Examples:
+
+      SELECT UPPER('rahul');
+
+      OUTPUT:
+          RAHUL
+
+      SELECT LENGTH('MYSQL');
+
+      OUTPUT:
+          5
+
+      SELECT ROUND(45.678, 2);
+
+      OUTPUT:
+          45.68
+
+      SELECT NOW();
+
+      OUTPUT:
+          Current date and time.
+
+  WHY DO WE USE FUNCTIONS?
+
+      1. To manipulate string values.
+      2. To perform mathematical calculations.
+      3. To work with dates and times.
+      4. To calculate totals and averages.
+      5. To handle NULL values.
+      6. To convert one data type into another.
+      7. To perform conditional operations.
+      8. To simplify complex SQL queries.
+
+
+  # ================================================================
+  # 2. TYPES OF MYSQL FUNCTIONS
+  # ================================================================
+
+  MySQL functions can be broadly classified into:
+
+      1. BUILT-IN FUNCTIONS
+      2. USER-DEFINED FUNCTIONS (UDFs)
+
+  BUILT-IN FUNCTIONS:
+
+      Functions already provided by MySQL.
+
+      Examples:
+          UPPER()
+          LOWER()
+          LENGTH()
+          ROUND()
+          NOW()
+          COUNT()
+          SUM()
+          AVG()
+          COALESCE()
+
+  USER-DEFINED FUNCTIONS:
+
+      Functions created by developers to perform custom operations.
+
+      Example:
+          calculate_bonus()
+          calculate_square()
+          get_grade()
+
+  IMPORTANT:
+
+      MySQL also supports stored functions, which are created
+      using CREATE FUNCTION.
+
+      A stored function is different from a loadable UDF written
+      in a compiled language such as C or C++.
+
+
+  # ================================================================
+  # 3. CATEGORIES OF BUILT-IN FUNCTIONS
+  # ================================================================
+
+  Important MySQL function categories:
+
+      1. STRING FUNCTIONS
+      2. NUMERIC / MATHEMATICAL FUNCTIONS
+      3. DATE AND TIME FUNCTIONS
+      4. AGGREGATE FUNCTIONS
+      5. CONTROL-FLOW FUNCTIONS
+      6. NULL-HANDLING FUNCTIONS
+      7. CONVERSION FUNCTIONS
+      8. JSON FUNCTIONS
+      9. INFORMATION FUNCTIONS
+      10. WINDOW FUNCTIONS
+
+
+  # ================================================================
+  # PART 1: STRING FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 4. WHAT ARE STRING FUNCTIONS?
+  # ================================================================
+
+  String functions are used to manipulate text values.
+
+  Examples:
+
+      Name
+      Email
+      Address
+      Phone number
+      Description
+
+  Suppose we have:
+
+      CREATE TABLE students (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          email VARCHAR(150),
+          city VARCHAR(100)
+      );
+
+      INSERT INTO students VALUES
+      (1, 'rahul kumar', 'rahul@gmail.com', 'chennai'),
+      (2, 'PRIYA SHARMA', 'priya@gmail.com', 'hyderabad'),
+      (3, 'Arun', 'arun@gmail.com', 'mumbai');
+
+
+  # ================================================================
+  # 5. UPPER() FUNCTION
+  # ================================================================
+
+  UPPER() converts all alphabetic characters into uppercase.
+
+  SYNTAX:
+
+      UPPER(string);
+
+  EXAMPLE:
+
+      SELECT UPPER('hello world');
+
+  OUTPUT:
+
+      HELLO WORLD
+
+  TABLE EXAMPLE:
+
+      SELECT
+          name,
+          UPPER(name) AS uppercase_name
+      FROM students;
+
+  OUTPUT:
+
+      +--------------+----------------+
+      | name         | uppercase_name |
+      +--------------+----------------+
+      | rahul kumar  | RAHUL KUMAR    |
+      | PRIYA SHARMA | PRIYA SHARMA   |
+      | Arun         | ARUN           |
+      +--------------+----------------+
+
+
+  # ================================================================
+  # 6. LOWER() FUNCTION
+  # ================================================================
+
+  LOWER() converts alphabetic characters into lowercase.
+
+  SYNTAX:
+
+      LOWER(string);
+
+  EXAMPLE:
+
+      SELECT LOWER('MYSQL DATABASE');
+
+  OUTPUT:
+
+      mysql database
+
+  TABLE EXAMPLE:
+
+      SELECT LOWER(name)
+      FROM students;
+
+
+  # ================================================================
+  # 7. LENGTH() FUNCTION
+  # ================================================================
+
+  LENGTH() returns the length of a string in bytes.
+
+  SYNTAX:
+
+      LENGTH(string);
+
+  EXAMPLE:
+
+      SELECT LENGTH('MYSQL');
+
+  OUTPUT:
+
+      5
+
+  IMPORTANT:
+
+      LENGTH() returns bytes, not necessarily the number
+      of characters.
+
+      For example:
+
+          SELECT LENGTH('é');
+
+      Depending on the character set, this can return 2 bytes
+      for the UTF-8 representation.
+
+
+  # ================================================================
+  # 8. CHAR_LENGTH() FUNCTION
+  # ================================================================
+
+  CHAR_LENGTH() returns the number of characters in a string.
+
+  SYNTAX:
+
+      CHAR_LENGTH(string);
+
+  EXAMPLE:
+
+      SELECT CHAR_LENGTH('MYSQL');
+
+  OUTPUT:
+
+      5
+
+  Difference:
+
+      SELECT LENGTH('é');
+
+      SELECT CHAR_LENGTH('é');
+
+  For a UTF-8 encoded é:
+
+      LENGTH()       = 2 bytes
+      CHAR_LENGTH()  = 1 character
+
+  IMPORTANT:
+
+      Use CHAR_LENGTH() when you need the number of characters.
+
+      Use LENGTH() when you need the number of bytes.
+
+
+  # ================================================================
+  # 9. CONCAT() FUNCTION
+  # ================================================================
+
+  CONCAT() joins multiple strings into one string.
+
+  SYNTAX:
+
+      CONCAT(string1, string2, ...);
+
+  EXAMPLE:
+
+      SELECT CONCAT('HELLO', ' ', 'WORLD');
+
+  OUTPUT:
+
+      HELLO WORLD
+
+  TABLE EXAMPLE:
+
+      SELECT
+          CONCAT(name, ' - ', city) AS student_details
+      FROM students;
+
+  IMPORTANT:
+
+      In MySQL, CONCAT() returns NULL if any argument is NULL.
+
+
+  # ================================================================
+  # 10. CONCAT_WS() FUNCTION
+  # ================================================================
+
+  CONCAT_WS() means CONCAT WITH SEPARATOR.
+
+  It joins multiple strings using a specified separator.
+
+  SYNTAX:
+
+      CONCAT_WS(separator, string1, string2, ...);
+
+  EXAMPLE:
+
+      SELECT CONCAT_WS('-', '2026', '12', '17');
+
+  OUTPUT:
+
+      2026-12-17
+
+  ANOTHER EXAMPLE:
+
+      SELECT CONCAT_WS(' ', 'Rahul', 'Kumar');
+
+  OUTPUT:
+
+      Rahul Kumar
+
+  IMPORTANT:
+
+      CONCAT_WS() skips NULL values after the separator.
+
+      The separator itself must not be NULL.
+
+
+  # ================================================================
+  # 11. SUBSTRING() FUNCTION
+  # ================================================================
+
+  SUBSTRING() extracts a portion of a string.
+
+  SYNTAX:
+
+      SUBSTRING(string, start_position, length);
+
+  EXAMPLE:
+
+      SELECT SUBSTRING('DATABASE', 1, 4);
+
+  OUTPUT:
+
+      DATA
+
+  ANOTHER EXAMPLE:
+
+      SELECT SUBSTRING('DATABASE', 5, 4);
+
+  OUTPUT:
+
+      BASE
+
+  IMPORTANT:
+
+      MySQL string positions start from 1.
+
+      Negative positions count from the end.
+
+  EXAMPLE:
+
+      SELECT SUBSTRING('DATABASE', -4);
+
+  OUTPUT:
+
+      BASE
+
+
+  # ================================================================
+  # 12. LEFT() FUNCTION
+  # ================================================================
+
+  LEFT() returns characters from the left side of a string.
+
+  SYNTAX:
+
+      LEFT(string, number_of_characters);
+
+  EXAMPLE:
+
+      SELECT LEFT('DATABASE', 4);
+
+  OUTPUT:
+
+      DATA
+
+
+  # ================================================================
+  # 13. RIGHT() FUNCTION
+  # ================================================================
+
+  RIGHT() returns characters from the right side of a string.
+
+  SYNTAX:
+
+      RIGHT(string, number_of_characters);
+
+  EXAMPLE:
+
+      SELECT RIGHT('DATABASE', 4);
+
+  OUTPUT:
+
+      BASE
+
+
+  # ================================================================
+  # 14. TRIM() FUNCTION
+  # ================================================================
+
+  TRIM() removes specified characters from the beginning
+  and end of a string.
+
+  By default, it removes spaces.
+
+  SYNTAX:
+
+      TRIM(string);
+
+  EXAMPLE:
+
+      SELECT TRIM('   MYSQL   ');
+
+  OUTPUT:
+
+      MYSQL
+
+  Remove a particular character:
+
+      SELECT TRIM('-' FROM '---MYSQL---');
+
+  OUTPUT:
+
+      MYSQL
+
+  IMPORTANT:
+
+      TRIM() removes characters from both ends by default.
+
+      It does not remove characters from the middle.
+
+
+  # ================================================================
+  # 15. LTRIM() FUNCTION
+  # ================================================================
+
+  LTRIM() removes leading spaces.
+
+  SYNTAX:
+
+      LTRIM(string);
+
+  EXAMPLE:
+
+      SELECT LTRIM('   MYSQL');
+
+  OUTPUT:
+
+      MYSQL
+
+
+  # ================================================================
+  # 16. RTRIM() FUNCTION
+  # ================================================================
+
+  RTRIM() removes trailing spaces.
+
+  SYNTAX:
+
+      RTRIM(string);
+
+  EXAMPLE:
+
+      SELECT RTRIM('MYSQL   ');
+
+  OUTPUT:
+
+      MYSQL
+
+
+  # ================================================================
+  # 17. REPLACE() FUNCTION
+  # ================================================================
+
+  REPLACE() replaces all occurrences of a substring.
+
+  SYNTAX:
+
+      REPLACE(original_string, old_string, new_string);
+
+  EXAMPLE:
+
+      SELECT REPLACE('HELLO WORLD', 'WORLD', 'MYSQL');
+
+  OUTPUT:
+
+      HELLO MYSQL
+
+  TABLE EXAMPLE:
+
+      SELECT
+          REPLACE(city, 'chennai', 'Chennai') AS formatted_city
+      FROM students;
+
+
+  # ================================================================
+  # 18. REVERSE() FUNCTION
+  # ================================================================
+
+  REVERSE() reverses a string.
+
+  SYNTAX:
+
+      REVERSE(string);
+
+  EXAMPLE:
+
+      SELECT REVERSE('MYSQL');
+
+  OUTPUT:
+
+      LQSYM
+
+
+  # ================================================================
+  # 19. REPEAT() FUNCTION
+  # ================================================================
+
+  REPEAT() repeats a string a specified number of times.
+
+  SYNTAX:
+
+      REPEAT(string, count);
+
+  EXAMPLE:
+
+      SELECT REPEAT('SQL ', 3);
+
+  OUTPUT:
+
+      SQL SQL SQL
+
+
+  # ================================================================
+  # 20. REPLACE VS REGEXP_REPLACE
+  # ================================================================
+
+  REPLACE():
+
+      Replaces a specific substring.
+
+      SELECT REPLACE('hello world', 'world', 'MYSQL');
+
+      OUTPUT:
+          hello MYSQL
+
+  REGEXP_REPLACE():
+
+      Replaces text matching a regular expression.
+
+      SELECT REGEXP_REPLACE(
+          'abc123xyz',
+          '[0-9]+',
+          ''
+      );
+
+      OUTPUT:
+          abcxyz
+
+  IMPORTANT:
+
+      REGEXP_REPLACE() is available in MySQL 8.0 and later.
+
+
+  # ================================================================
+  # 21. INSTR() FUNCTION
+  # ================================================================
+
+  INSTR() returns the position of the first occurrence
+  of a substring.
+
+  SYNTAX:
+
+      INSTR(string, substring);
+
+  EXAMPLE:
+
+      SELECT INSTR('DATABASE', 'BASE');
+
+  OUTPUT:
+
+      5
+
+  IMPORTANT:
+
+      Positions start from 1.
+
+      If the substring is not found, the result is 0.
+
+
+  # ================================================================
+  # 22. LOCATE() FUNCTION
+  # ================================================================
+
+  LOCATE() searches for a substring inside a string.
+
+  SYNTAX:
+
+      LOCATE(substring, string);
+
+  EXAMPLE:
+
+      SELECT LOCATE('SQL', 'MYSQL DATABASE');
+
+  OUTPUT:
+
+      3
+
+  It also supports a starting position:
+
+      SELECT LOCATE('A', 'DATABASE', 4);
+
+  OUTPUT:
+
+      6
+
+
+  # ================================================================
+  # 23. LPAD() FUNCTION
+  # ================================================================
+
+  LPAD() adds characters to the left side until the required
+  string length is reached.
+
+  SYNTAX:
+
+      LPAD(string, total_length, padding_string);
+
+  EXAMPLE:
+
+      SELECT LPAD('25', 5, '0');
+
+  OUTPUT:
+
+      00025
+
+
+  # ================================================================
+  # 24. RPAD() FUNCTION
+  # ================================================================
+
+  RPAD() adds characters to the right side until the required
+  string length is reached.
+
+  EXAMPLE:
+
+      SELECT RPAD('MYSQL', 8, '*');
+
+  OUTPUT:
+
+      MYSQL***
+
+
+  # ================================================================
+  # 25. FORMAT() FUNCTION
+  # ================================================================
+
+  FORMAT() formats a number with commas and decimal places.
+
+  SYNTAX:
+
+      FORMAT(number, decimal_places);
+
+  EXAMPLE:
+
+      SELECT FORMAT(1234567.456, 2);
+
+  OUTPUT:
+
+      1,234,567.46
+
+  IMPORTANT:
+
+      FORMAT() returns a string, not a numeric value.
+
+      Formatting may depend on the locale argument if supplied.
+
+
+  # ================================================================
+  # 26. STRING FUNCTIONS SUMMARY
+  # ================================================================
+
+      +----------------+--------------------------------------+
+      | FUNCTION       | PURPOSE                              |
+      +----------------+--------------------------------------+
+      | UPPER()        | Converts text to uppercase           |
+      | LOWER()        | Converts text to lowercase           |
+      | LENGTH()       | Returns length in bytes              |
+      | CHAR_LENGTH()  | Returns number of characters         |
+      | CONCAT()       | Joins strings                        |
+      | CONCAT_WS()    | Joins strings using a separator      |
+      | SUBSTRING()    | Extracts part of a string             |
+      | LEFT()         | Returns left-side characters         |
+      | RIGHT()        | Returns right-side characters        |
+      | TRIM()         | Removes characters from both ends    |
+      | LTRIM()        | Removes leading spaces                |
+      | RTRIM()        | Removes trailing spaces               |
+      | REPLACE()      | Replaces matching text                |
+      | REVERSE()      | Reverses a string                     |
+      | REPEAT()       | Repeats a string                      |
+      | INSTR()        | Finds substring position              |
+      | LOCATE()       | Finds substring position              |
+      | LPAD()         | Adds padding on the left              |
+      | RPAD()         | Adds padding on the right             |
+      | FORMAT()       | Formats a number as text              |
+      +----------------+--------------------------------------+
+
+
+  # ================================================================
+  # PART 2: NUMERIC / MATHEMATICAL FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 27. WHAT ARE NUMERIC FUNCTIONS?
+  # ================================================================
+
+  Numeric functions are used to perform mathematical operations
+  on numeric values.
+
+  Examples:
+
+      Addition
+      Subtraction
+      Multiplication
+      Division
+      Rounding
+      Absolute values
+      Powers
+      Square roots
+      Random numbers
+
+
+  # ================================================================
+  # 28. ABS() FUNCTION
+  # ================================================================
+
+  ABS() returns the absolute value of a number.
+
+  SYNTAX:
+
+      ABS(number);
+
+  EXAMPLE:
+
+      SELECT ABS(-50);
+
+  OUTPUT:
+
+      50
+
+  ANOTHER EXAMPLE:
+
+      SELECT ABS(25);
+
+  OUTPUT:
+
+      25
+
+
+  # ================================================================
+  # 29. ROUND() FUNCTION
+  # ================================================================
+
+  ROUND() rounds a number to a specified number of decimal places.
+
+  SYNTAX:
+
+      ROUND(number, decimal_places);
+
+  EXAMPLE:
+
+      SELECT ROUND(45.6789, 2);
+
+  OUTPUT:
+
+      45.68
+
+  ANOTHER EXAMPLE:
+
+      SELECT ROUND(45.6789, 0);
+
+  OUTPUT:
+
+      46
+
+
+  # ================================================================
+  # 30. CEIL() / CEILING() FUNCTION
+  # ================================================================
+
+  CEIL() returns the smallest integer greater than or equal
+  to the given number.
+
+  CEILING() is a synonym.
+
+  EXAMPLE:
+
+      SELECT CEIL(10.2);
+
+  OUTPUT:
+
+      11
+
+  ANOTHER EXAMPLE:
+
+      SELECT CEILING(10.8);
+
+  OUTPUT:
+
+      11
+
+
+  # ================================================================
+  # 31. FLOOR() FUNCTION
+  # ================================================================
+
+  FLOOR() returns the largest integer less than or equal
+  to the given number.
+
+  EXAMPLE:
+
+      SELECT FLOOR(10.9);
+
+  OUTPUT:
+
+      10
+
+  ANOTHER EXAMPLE:
+
+      SELECT FLOOR(-10.2);
+
+  OUTPUT:
+
+      -11
+
+
+  # ================================================================
+  # 32. TRUNCATE() FUNCTION
+  # ================================================================
+
+  TRUNCATE() removes decimal digits without rounding.
+
+  SYNTAX:
+
+      TRUNCATE(number, decimal_places);
+
+  EXAMPLE:
+
+      SELECT TRUNCATE(45.6789, 2);
+
+  OUTPUT:
+
+      45.67
+
+  IMPORTANT:
+
+      ROUND():
+          Rounds the number.
+
+      TRUNCATE():
+          Removes extra decimal digits without rounding.
+
+
+  # ================================================================
+  # 33. MOD() FUNCTION
+  # ================================================================
+
+  MOD() returns the remainder after division.
+
+  SYNTAX:
+
+      MOD(number1, number2);
+
+  EXAMPLE:
+
+      SELECT MOD(10, 3);
+
+  OUTPUT:
+
+      1
+
+  Another syntax:
+
+      SELECT 10 % 3;
+
+  OUTPUT:
+
+      1
+
+  IMPORTANT:
+
+      Division or modulo by zero should be avoided.
+      MOD() with a zero divisor returns NULL.
+
+
+  # ================================================================
+  # 34. POWER() FUNCTION
+  # ================================================================
+
+  POWER() calculates the power of a number.
+
+  SYNTAX:
+
+      POWER(base, exponent);
+
+  EXAMPLE:
+
+      SELECT POWER(2, 3);
+
+  OUTPUT:
+
+      8
+
+
+  # ================================================================
+  # 35. SQRT() FUNCTION
+  # ================================================================
+
+  SQRT() returns the square root of a number.
+
+  EXAMPLE:
+
+      SELECT SQRT(64);
+
+  OUTPUT:
+
+      8
+
+  IMPORTANT:
+
+      SQRT() of a negative number returns NULL.
+
+
+  # ================================================================
+  # 36. RAND() FUNCTION
+  # ================================================================
+
+  RAND() generates a pseudo-random floating-point number
+  between 0 and 1.
+
+  EXAMPLE:
+
+      SELECT RAND();
+
+  Possible output:
+
+      0.734521
+
+  Generate a random number using a seed:
+
+      SELECT RAND(10);
+
+  IMPORTANT:
+
+      RAND() is not suitable for security-sensitive randomness
+      such as generating passwords or authentication tokens.
+
+
+  # ================================================================
+  # 37. SIGN() FUNCTION
+  # ================================================================
+
+  SIGN() returns the sign of a number.
+
+      Positive number = 1
+      Negative number = -1
+      Zero            = 0
+
+  EXAMPLES:
+
+      SELECT SIGN(25);
+
+      OUTPUT:
+          1
+
+      SELECT SIGN(-25);
+
+      OUTPUT:
+          -1
+
+      SELECT SIGN(0);
+
+      OUTPUT:
+          0
+
+
+  # ================================================================
+  # 38. GREATEST() FUNCTION
+  # ================================================================
+
+  GREATEST() returns the largest value from a list.
+
+  EXAMPLE:
+
+      SELECT GREATEST(10, 20, 30, 5);
+
+  OUTPUT:
+
+      30
+
+
+  # ================================================================
+  # 39. LEAST() FUNCTION
+  # ================================================================
+
+  LEAST() returns the smallest value from a list.
+
+  EXAMPLE:
+
+      SELECT LEAST(10, 20, 30, 5);
+
+  OUTPUT:
+
+      5
+
+  IMPORTANT:
+
+      In MySQL, GREATEST() and LEAST() return NULL if any
+      argument is NULL.
+
+
+  # ================================================================
+  # 40. EXP() FUNCTION
+  # ================================================================
+
+  EXP() returns e raised to the power of a given number.
+
+  EXAMPLE:
+
+      SELECT EXP(1);
+
+  OUTPUT:
+
+      Approximately 2.718281828
+
+
+  # ================================================================
+  # 41. LOG() FUNCTION
+  # ================================================================
+
+  LOG() calculates the natural logarithm by default.
+
+  EXAMPLE:
+
+      SELECT LOG(10);
+
+  OUTPUT:
+
+      Approximately 2.302585
+
+  Base-specific logarithm:
+
+      SELECT LOG(10, 100);
+
+  OUTPUT:
+
+      2
+
+  This means log base 10 of 100.
+
+
+  # ================================================================
+  # 42. PI() FUNCTION
+  # ================================================================
+
+  PI() returns the value of pi.
+
+  EXAMPLE:
+
+      SELECT PI();
+
+  OUTPUT:
+
+      Approximately 3.141593
+
+
+  # ================================================================
+  # 43. NUMERIC FUNCTIONS SUMMARY
+  # ================================================================
+
+      +----------------+--------------------------------------+
+      | FUNCTION       | PURPOSE                              |
+      +----------------+--------------------------------------+
+      | ABS()          | Absolute value                       |
+      | ROUND()        | Rounds a number                      |
+      | CEIL()         | Rounds upward                        |
+      | FLOOR()        | Rounds downward                      |
+      | TRUNCATE()     | Removes decimal digits               |
+      | MOD()          | Returns remainder                    |
+      | POWER()        | Calculates exponent                  |
+      | SQRT()         | Calculates square root               |
+      | RAND()         | Generates pseudo-random number       |
+      | SIGN()         | Returns sign of number                |
+      | GREATEST()     | Returns largest value                 |
+      | LEAST()        | Returns smallest value                |
+      | EXP()          | Calculates e raised to a power        |
+      | LOG()          | Calculates logarithm                 |
+      | PI()           | Returns pi                            |
+      +----------------+--------------------------------------+
+
+
+  # ================================================================
+  # PART 3: DATE AND TIME FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 44. WHAT ARE DATE AND TIME FUNCTIONS?
+  # ================================================================
+
+  Date and time functions are used to work with:
+
+      1. Dates.
+      2. Times.
+      3. Date and time values.
+      4. Date differences.
+      5. Adding or subtracting time.
+      6. Extracting date parts.
+
+
+  # ================================================================
+  # 45. NOW() FUNCTION
+  # ================================================================
+
+  NOW() returns the current date and time.
+
+  EXAMPLE:
+
+      SELECT NOW();
+
+  POSSIBLE OUTPUT:
+
+      2026-12-17 14:30:00
+
+  IMPORTANT:
+
+      NOW() returns the date and time at the beginning
+      of the current statement.
+
+      It uses the current session time zone.
+
+
+  # ================================================================
+  # 46. CURDATE() FUNCTION
+  # ================================================================
+
+  CURDATE() returns the current date.
+
+  EXAMPLE:
+
+      SELECT CURDATE();
+
+  POSSIBLE OUTPUT:
+
+      2026-12-17
+
+
+  # ================================================================
+  # 47. CURTIME() FUNCTION
+  # ================================================================
+
+  CURTIME() returns the current time.
+
+  EXAMPLE:
+
+      SELECT CURTIME();
+
+  POSSIBLE OUTPUT:
+
+      14:30:00
+
+
+  # ================================================================
+  # 48. CURRENT_TIMESTAMP()
+  # ================================================================
+
+  CURRENT_TIMESTAMP() returns the current date and time.
+
+  EXAMPLE:
+
+      SELECT CURRENT_TIMESTAMP();
+
+  It is equivalent to NOW() for ordinary use.
+
+  Other current date/time expressions:
+
+      CURRENT_DATE()
+      CURRENT_TIME()
+      LOCALTIME()
+      LOCALTIMESTAMP()
+
+
+  # ================================================================
+  # 49. DATE() FUNCTION
+  # ================================================================
+
+  DATE() extracts the date part from a date-time value.
+
+  EXAMPLE:
+
+      SELECT DATE('2026-12-17 14:30:45');
+
+  OUTPUT:
+
+      2026-12-17
+
+
+  # ================================================================
+  # 50. TIME() FUNCTION
+  # ================================================================
+
+  TIME() extracts the time part from a date-time value.
+
+  EXAMPLE:
+
+      SELECT TIME('2026-12-17 14:30:45');
+
+  OUTPUT:
+
+      14:30:45
+
+
+  # ================================================================
+  # 51. YEAR() FUNCTION
+  # ================================================================
+
+  YEAR() extracts the year.
+
+  EXAMPLE:
+
+      SELECT YEAR('2026-12-17');
+
+  OUTPUT:
+
+      2026
+
+
+  # ================================================================
+  # 52. MONTH() FUNCTION
+  # ================================================================
+
+  MONTH() extracts the month number.
+
+  EXAMPLE:
+
+      SELECT MONTH('2026-12-17');
+
+  OUTPUT:
+
+      12
+
+
+  # ================================================================
+  # 53. DAY() FUNCTION
+  # ================================================================
+
+  DAY() extracts the day of the month.
+
+  EXAMPLE:
+
+      SELECT DAY('2026-12-17');
+
+  OUTPUT:
+
+      17
+
+
+  # ================================================================
+  # 54. HOUR(), MINUTE(), SECOND()
+  # ================================================================
+
+  HOUR():
+
+      SELECT HOUR('14:35:45');
+
+      OUTPUT:
+          14
+
+  MINUTE():
+
+      SELECT MINUTE('14:35:45');
+
+      OUTPUT:
+          35
+
+  SECOND():
+
+      SELECT SECOND('14:35:45');
+
+      OUTPUT:
+          45
+
+
+  # ================================================================
+  # 55. DAYNAME() FUNCTION
+  # ================================================================
+
+  DAYNAME() returns the name of the weekday.
+
+  EXAMPLE:
+
+      SELECT DAYNAME('2026-12-17');
+
+  OUTPUT:
+
+      Thursday
+
+
+  # ================================================================
+  # 56. MONTHNAME() FUNCTION
+  # ================================================================
+
+  MONTHNAME() returns the month name.
+
+  EXAMPLE:
+
+      SELECT MONTHNAME('2026-12-17');
+
+  OUTPUT:
+
+      December
+
+
+  # ================================================================
+  # 57. DAYOFWEEK() FUNCTION
+  # ================================================================
+
+  DAYOFWEEK() returns the weekday number.
+
+  Number mapping:
+
+      Sunday    = 1
+      Monday    = 2
+      Tuesday   = 3
+      Wednesday = 4
+      Thursday  = 5
+      Friday    = 6
+      Saturday  = 7
+
+  EXAMPLE:
+
+      SELECT DAYOFWEEK('2026-12-17');
+
+  OUTPUT:
+
+      5
+
+
+  # ================================================================
+  # 58. DAYOFYEAR() FUNCTION
+  # ================================================================
+
+  DAYOFYEAR() returns the day number within the year.
+
+  EXAMPLE:
+
+      SELECT DAYOFYEAR('2026-12-17');
+
+  OUTPUT:
+
+      351
+
+
+  # ================================================================
+  # 59. DATEDIFF() FUNCTION
+  # ================================================================
+
+  DATEDIFF() returns the number of days between two dates.
+
+  SYNTAX:
+
+      DATEDIFF(date1, date2);
+
+  EXAMPLE:
+
+      SELECT DATEDIFF(
+          '2026-12-20',
+          '2026-12-17'
+      );
+
+  OUTPUT:
+
+      3
+
+  IMPORTANT:
+
+      DATEDIFF() considers only the date parts.
+
+      It does not calculate the exact time difference.
+
+
+  # ================================================================
+  # 60. TIMEDIFF() FUNCTION
+  # ================================================================
+
+  TIMEDIFF() returns the difference between two time values.
+
+  EXAMPLE:
+
+      SELECT TIMEDIFF(
+          '18:30:00',
+          '16:00:00'
+      );
+
+  OUTPUT:
+
+      02:30:00
+
+  IMPORTANT:
+
+      TIMEDIFF() is intended for compatible time or date-time
+      values.
+
+
+  # ================================================================
+  # 61. DATE_ADD() FUNCTION
+  # ================================================================
+
+  DATE_ADD() adds an interval to a date.
+
+  SYNTAX:
+
+      DATE_ADD(date, INTERVAL value unit);
+
+  EXAMPLE:
+
+      SELECT DATE_ADD(
+          '2026-12-17',
+          INTERVAL 5 DAY
+      );
+
+  OUTPUT:
+
+      2026-12-22
+
+  Add months:
+
+      SELECT DATE_ADD(
+          '2026-12-17',
+          INTERVAL 2 MONTH
+      );
+
+  OUTPUT:
+
+      2027-02-17
+
+  Add years:
+
+      SELECT DATE_ADD(
+          '2026-12-17',
+          INTERVAL 1 YEAR
+      );
+
+  OUTPUT:
+
+      2027-12-17
+
+
+  # ================================================================
+  # 62. DATE_SUB() FUNCTION
+  # ================================================================
+
+  DATE_SUB() subtracts an interval from a date.
+
+  EXAMPLE:
+
+      SELECT DATE_SUB(
+          '2026-12-17',
+          INTERVAL 5 DAY
+      );
+
+  OUTPUT:
+
+      2026-12-12
+
+  Subtract months:
+
+      SELECT DATE_SUB(
+          '2026-12-17',
+          INTERVAL 2 MONTH
+      );
+
+  OUTPUT:
+
+      2026-10-17
+
+
+  # ================================================================
+  # 63. DATE_FORMAT() FUNCTION
+  # ================================================================
+
+  DATE_FORMAT() formats a date or date-time value.
+
+  SYNTAX:
+
+      DATE_FORMAT(date, format);
+
+  EXAMPLE:
+
+      SELECT DATE_FORMAT(
+          '2026-12-17',
+          '%d-%m-%Y'
+      );
+
+  OUTPUT:
+
+      17-12-2026
+
+  IMPORTANT FORMAT SPECIFIERS:
+
+      %Y = Four-digit year
+      %y = Two-digit year
+      %m = Month number
+      %M = Full month name
+      %b = Abbreviated month name
+      %d = Day of month
+      %e = Day of month without leading zero
+      %W = Full weekday name
+      %a = Abbreviated weekday name
+      %H = Hour (00-23)
+      %h = Hour (01-12)
+      %i = Minutes
+      %s = Seconds
+      %p = AM or PM
+
+  EXAMPLE:
+
+      SELECT DATE_FORMAT(
+          NOW(),
+          '%d %M %Y %h:%i %p'
+      );
+
+  POSSIBLE OUTPUT:
+
+      17 December 2026 02:30 PM
+
+
+  # ================================================================
+  # 64. STR_TO_DATE() FUNCTION
+  # ================================================================
+
+  STR_TO_DATE() converts a string into a date or date-time
+  value according to a specified format.
+
+  SYNTAX:
+
+      STR_TO_DATE(string, format);
+
+  EXAMPLE:
+
+      SELECT STR_TO_DATE(
+          '17-12-2026',
+          '%d-%m-%Y'
+      );
+
+  OUTPUT:
+
+      2026-12-17
+
+  ANOTHER EXAMPLE:
+
+      SELECT STR_TO_DATE(
+          '17/12/2026 14:30:00',
+          '%d/%m/%Y %H:%i:%s'
+      );
+
+
+  # ================================================================
+  # 65. LAST_DAY() FUNCTION
+  # ================================================================
+
+  LAST_DAY() returns the last day of the month.
+
+  EXAMPLE:
+
+      SELECT LAST_DAY('2026-02-10');
+
+  OUTPUT:
+
+      2026-02-28
+
+  ANOTHER EXAMPLE:
+
+      SELECT LAST_DAY('2026-12-17');
+
+  OUTPUT:
+
+      2026-12-31
+
+
+  # ================================================================
+  # 66. EXTRACT() FUNCTION
+  # ================================================================
+
+  EXTRACT() extracts a specified part from a date or time value.
+
+  SYNTAX:
+
+      EXTRACT(unit FROM date);
+
+  EXAMPLE:
+
+      SELECT EXTRACT(YEAR FROM '2026-12-17');
+
+  OUTPUT:
+
+      2026
+
+  Another example:
+
+      SELECT EXTRACT(MONTH FROM '2026-12-17');
+
+  OUTPUT:
+
+      12
+
+  Extract day:
+
+      SELECT EXTRACT(DAY FROM '2026-12-17');
+
+  OUTPUT:
+
+      17
+
+
+  # ================================================================
+  # 67. UNIX_TIMESTAMP() FUNCTION
+  # ================================================================
+
+  UNIX_TIMESTAMP() returns the number of seconds since
+  the Unix epoch.
+
+  The Unix epoch begins at:
+
+      1970-01-01 00:00:00 UTC
+
+  EXAMPLE:
+
+      SELECT UNIX_TIMESTAMP();
+
+  It returns the current Unix timestamp.
+
+  Convert a date:
+
+      SELECT UNIX_TIMESTAMP('2026-12-17 00:00:00');
+
+  IMPORTANT:
+
+      Time zone handling matters when converting between
+      MySQL date-time values and Unix timestamps.
+
+
+  # ================================================================
+  # 68. FROM_UNIXTIME() FUNCTION
+  # ================================================================
+
+  FROM_UNIXTIME() converts a Unix timestamp into a
+  date-time value in the session time zone.
+
+  EXAMPLE:
+
+      SELECT FROM_UNIXTIME(1765929600);
+
+  IMPORTANT:
+
+      The displayed result depends on the session time zone.
+
+
+  # ================================================================
+  # 69. DATE AND TIME FUNCTIONS SUMMARY
+  # ================================================================
+
+      +----------------------+--------------------------------+
+      | FUNCTION             | PURPOSE                        |
+      +----------------------+--------------------------------+
+      | NOW()                | Current date and time          |
+      | CURDATE()            | Current date                   |
+      | CURTIME()            | Current time                   |
+      | CURRENT_TIMESTAMP()  | Current date and time          |
+      | DATE()               | Extracts date                  |
+      | TIME()               | Extracts time                  |
+      | YEAR()               | Extracts year                  |
+      | MONTH()              | Extracts month                  |
+      | DAY()                | Extracts day                    |
+      | HOUR()               | Extracts hour                   |
+      | MINUTE()             | Extracts minute                 |
+      | SECOND()             | Extracts second                 |
+      | DAYNAME()            | Returns weekday name            |
+      | MONTHNAME()          | Returns month name               |
+      | DAYOFWEEK()          | Returns weekday number          |
+      | DAYOFYEAR()          | Returns day number in year       |
+      | DATEDIFF()            | Difference in days               |
+      | TIMEDIFF()            | Difference between times         |
+      | DATE_ADD()            | Adds date interval               |
+      | DATE_SUB()            | Subtracts date interval          |
+      | DATE_FORMAT()         | Formats date as text             |
+      | STR_TO_DATE()         | Converts string to date          |
+      | LAST_DAY()            | Last day of month                |
+      | EXTRACT()             | Extracts date/time part          |
+      | UNIX_TIMESTAMP()      | Converts date-time to timestamp  |
+      | FROM_UNIXTIME()       | Converts timestamp to date-time  |
+      +----------------------+--------------------------------+
+
+
+  # ================================================================
+  # PART 4: AGGREGATE FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 70. WHAT ARE AGGREGATE FUNCTIONS?
+  # ================================================================
+
+  Aggregate functions perform calculations on multiple rows
+  and return a single result for each group.
+
+  Examples:
+
+      COUNT()
+      SUM()
+      AVG()
+      MIN()
+      MAX()
+
+  Consider:
+
+      CREATE TABLE employee_salary (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          department VARCHAR(100),
+          salary DECIMAL(10,2)
+      );
+
+      INSERT INTO employee_salary VALUES
+      (1, 'Rahul', 'IT', 30000),
+      (2, 'Priya', 'HR', 40000),
+      (3, 'Arun', 'IT', 35000),
+      (4, 'Kiran', 'HR', 45000),
+      (5, 'Sneha', 'IT', 50000);
+
+
+  # ================================================================
+  # 71. COUNT() FUNCTION
+  # ================================================================
+
+  COUNT() counts rows or non-NULL values.
+
+  COUNT(*):
+
+      Counts all rows.
+
+      SELECT COUNT(*)
+      FROM employee_salary;
+
+  OUTPUT:
+
+      5
+
+  COUNT(column):
+
+      Counts non-NULL values in the specified column.
+
+      SELECT COUNT(salary)
+      FROM employee_salary;
+
+  COUNT(DISTINCT column):
+
+      Counts distinct non-NULL values.
+
+      SELECT COUNT(DISTINCT department)
+      FROM employee_salary;
+
+  OUTPUT:
+
+      2
+
+  IMPORTANT:
+
+      COUNT(*) includes rows even when some columns contain NULL.
+
+      COUNT(column) ignores NULL values in that column.
+
+
+  # ================================================================
+  # 72. SUM() FUNCTION
+  # ================================================================
+
+  SUM() calculates the total of numeric values.
+
+  EXAMPLE:
+
+      SELECT SUM(salary)
+      FROM employee_salary;
+
+  OUTPUT:
+
+      200000.00
+
+  IMPORTANT:
+
+      SUM() ignores NULL values.
+
+      If there are no matching non-NULL values, SUM() returns NULL.
+
+
+  # ================================================================
+  # 73. AVG() FUNCTION
+  # ================================================================
+
+  AVG() calculates the average of numeric values.
+
+  EXAMPLE:
+
+      SELECT AVG(salary)
+      FROM employee_salary;
+
+  OUTPUT:
+
+      40000.000000
+
+  Calculation:
+
+      Total salary = 200000
+
+      Number of non-NULL salary values = 5
+
+      Average = 200000 / 5
+
+      Average = 40000
+
+
+  # ================================================================
+  # 74. MIN() FUNCTION
+  # ================================================================
+
+  MIN() returns the smallest value.
+
+  EXAMPLE:
+
+      SELECT MIN(salary)
+      FROM employee_salary;
+
+  OUTPUT:
+
+      30000.00
+
+
+  # ================================================================
+  # 75. MAX() FUNCTION
+  # ================================================================
+
+  MAX() returns the largest value.
+
+  EXAMPLE:
+
+      SELECT MAX(salary)
+      FROM employee_salary;
+
+  OUTPUT:
+
+      50000.00
+
+
+  # ================================================================
+  # 76. GROUP_CONCAT() FUNCTION
+  # ================================================================
+
+  GROUP_CONCAT() combines values from multiple rows into
+  a single string.
+
+  EXAMPLE:
+
+      SELECT
+          department,
+          GROUP_CONCAT(name) AS employees
+      FROM employee_salary
+      GROUP BY department;
+
+  POSSIBLE OUTPUT:
+
+      +------------+-------------------+
+      | department | employees         |
+      +------------+-------------------+
+      | HR         | Priya,Kiran       |
+      | IT         | Rahul,Arun,Sneha  |
+      +------------+-------------------+
+
+  Use a custom separator:
+
+      SELECT
+          department,
+          GROUP_CONCAT(
+              name
+              SEPARATOR ' | '
+          ) AS employees
+      FROM employee_salary
+      GROUP BY department;
+
+  IMPORTANT:
+
+      GROUP_CONCAT() has a maximum output length controlled by
+      the group_concat_max_len system variable.
+
+
+  # ================================================================
+  # 77. AGGREGATE FUNCTIONS WITH GROUP BY
+  # ================================================================
+
+  GROUP BY groups rows with matching values.
+
+  Example:
+
+      SELECT
+          department,
+          COUNT(*) AS total_employees,
+          SUM(salary) AS total_salary,
+          AVG(salary) AS average_salary
+      FROM employee_salary
+      GROUP BY department;
+
+  OUTPUT:
+
+      +------------+-----------------+--------------+----------------+
+      | department | total_employees | total_salary | average_salary |
+      +------------+-----------------+--------------+----------------+
+      | IT         | 3               | 115000.00    | 38333.33       |
+      | HR         | 2               | 85000.00     | 42500.00       |
+      +------------+-----------------+--------------+----------------+
+
+
+  # ================================================================
+  # 78. AGGREGATE FUNCTIONS WITH HAVING
+  # ================================================================
+
+  HAVING filters groups after GROUP BY.
+
+  Example:
+
+      SELECT
+          department,
+          AVG(salary) AS average_salary
+      FROM employee_salary
+      GROUP BY department
+      HAVING AVG(salary) > 40000;
+
+  OUTPUT:
+
+      +------------+----------------+
+      | department | average_salary |
+      +------------+----------------+
+      | HR         | 42500.00       |
+      +------------+----------------+
+
+  IMPORTANT:
+
+      WHERE filters rows before grouping.
+
+      HAVING filters groups after grouping.
+
+
+  # ================================================================
+  # 79. AGGREGATE FUNCTIONS VS SCALAR FUNCTIONS
+  # ================================================================
+
+  SCALAR FUNCTION:
+
+      Works on individual values and returns one result
+      for each input row.
+
+      Examples:
+          UPPER()
+          LOWER()
+          ROUND()
+          LENGTH()
+
+  AGGREGATE FUNCTION:
+
+      Works on a set of rows and returns one result
+      per group.
+
+      Examples:
+          COUNT()
+          SUM()
+          AVG()
+          MIN()
+          MAX()
+
+  EXAMPLE:
+
+      SELECT
+          name,
+          UPPER(name)
+      FROM employee_salary;
+
+      UPPER() operates on each row.
+
+  EXAMPLE:
+
+      SELECT
+          AVG(salary)
+      FROM employee_salary;
+
+      AVG() operates on multiple rows.
+
+
+  # ================================================================
+  # PART 5: CONTROL-FLOW FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 80. WHAT ARE CONTROL-FLOW FUNCTIONS?
+  # ================================================================
+
+  Control-flow functions return different results depending
+  on specified conditions.
+
+  Important functions:
+
+      IF()
+      IFNULL()
+      NULLIF()
+      CASE
+
+
+  # ================================================================
+  # 81. IF() FUNCTION
+  # ================================================================
+
+  IF() checks a condition and returns one of two values.
+
+  SYNTAX:
+
+      IF(condition, value_if_true, value_if_false);
+
+  EXAMPLE:
+
+      SELECT IF(10 > 5, 'YES', 'NO');
+
+  OUTPUT:
+
+      YES
+
+  TABLE EXAMPLE:
+
+      SELECT
+          name,
+          salary,
+          IF(salary >= 40000, 'High', 'Low') AS salary_status
+      FROM employee_salary;
+
+
+  # ================================================================
+  # 82. IFNULL() FUNCTION
+  # ================================================================
+
+  IFNULL() returns an alternative value when the first
+  expression is NULL.
+
+  SYNTAX:
+
+      IFNULL(expression, alternative_value);
+
+  EXAMPLE:
+
+      SELECT IFNULL(NULL, 'Not Available');
+
+  OUTPUT:
+
+      Not Available
+
+  TABLE EXAMPLE:
+
+      SELECT
+          name,
+          IFNULL(department, 'Not Assigned') AS department
+      FROM employees;
+
+
+  # ================================================================
+  # 83. NULLIF() FUNCTION
+  # ================================================================
+
+  NULLIF() compares two expressions.
+
+  If they are equal, it returns NULL.
+
+  Otherwise, it returns the first expression.
+
+  SYNTAX:
+
+      NULLIF(expression1, expression2);
+
+  EXAMPLE:
+
+      SELECT NULLIF(10, 10);
+
+  OUTPUT:
+
+      NULL
+
+  ANOTHER EXAMPLE:
+
+      SELECT NULLIF(10, 20);
+
+  OUTPUT:
+
+      10
+
+  PRACTICAL EXAMPLE:
+
+      SELECT
+          salary / NULLIF(bonus, 0) AS salary_bonus_ratio
+      FROM employee_salary;
+
+  If bonus is zero, NULLIF() returns NULL and prevents
+  division by zero.
+
+
+  # ================================================================
+  # 84. CASE EXPRESSION
+  # ================================================================
+
+  CASE is used to perform conditional operations.
+
+  SYNTAX:
+
+      CASE
+          WHEN condition1 THEN result1
+          WHEN condition2 THEN result2
+          ELSE default_result
+      END
+
+  EXAMPLE:
+
+      SELECT
+          name,
+          salary,
+          CASE
+              WHEN salary >= 45000 THEN 'High'
+              WHEN salary >= 35000 THEN 'Medium'
+              ELSE 'Low'
+          END AS salary_category
+      FROM employee_salary;
+
+  IMPORTANT:
+
+      CASE is an SQL expression.
+
+      It is different from the CASE statement used inside
+      stored procedures.
+
+
+  # ================================================================
+  # 85. COALESCE() FUNCTION
+  # ================================================================
+
+  COALESCE() returns the first non-NULL value from a list.
+
+  SYNTAX:
+
+      COALESCE(value1, value2, value3, ...);
+
+  EXAMPLE:
+
+      SELECT COALESCE(
+          NULL,
+          NULL,
+          'MYSQL',
+          'SQL'
+      );
+
+  OUTPUT:
+
+      MYSQL
+
+  TABLE EXAMPLE:
+
+      SELECT
+          name,
+          COALESCE(
+              department,
+              'Not Assigned'
+          ) AS department_name
+      FROM employees;
+
+  IMPORTANT:
+
+      COALESCE() can accept multiple arguments.
+
+      IFNULL() accepts exactly two arguments.
+
+
+  # ================================================================
+  # 86. IFNULL VS COALESCE VS NULLIF
+  # ================================================================
+
+      +----------------+--------------------------------------+
+      | FUNCTION       | PURPOSE                              |
+      +----------------+--------------------------------------+
+      | IFNULL()       | Replaces NULL with another value     |
+      | COALESCE()     | Returns first non-NULL value         |
+      | NULLIF()       | Returns NULL if two values are equal |
+      | IF()           | Returns value based on a condition   |
+      | CASE           | Handles multiple conditions          |
+      +----------------+--------------------------------------+
+
+  EXAMPLES:
+
+      IFNULL(NULL, 10)
+          Result: 10
+
+      COALESCE(NULL, NULL, 20)
+          Result: 20
+
+      NULLIF(10, 10)
+          Result: NULL
+
+      IF(10 > 5, 'YES', 'NO')
+          Result: YES
+
+
+  # ================================================================
+  # PART 6: CONVERSION FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 87. WHAT ARE CONVERSION FUNCTIONS?
+  # ================================================================
+
+  Conversion functions are used to convert a value
+  from one data type or representation into another.
+
+  Examples:
+
+      STRING TO INTEGER
+      STRING TO DATE
+      INTEGER TO STRING
+      NUMBER TO DECIMAL
+
+
+  # ================================================================
+  # 88. CAST() FUNCTION
+  # ================================================================
+
+  CAST() converts a value into a specified data type.
+
+  SYNTAX:
+
+      CAST(expression AS data_type);
+
+  EXAMPLE:
+
+      SELECT CAST('100' AS UNSIGNED);
+
+  OUTPUT:
+
+      100
+
+  Convert number to character:
+
+      SELECT CAST(100 AS CHAR);
+
+  OUTPUT:
+
+      100
+
+  Convert to decimal:
+
+      SELECT CAST('123.45' AS DECIMAL(10,2));
+
+  OUTPUT:
+
+      123.45
+
+  Convert to date:
+
+      SELECT CAST('2026-12-17' AS DATE);
+
+  OUTPUT:
+
+      2026-12-17
+
+
+  # ================================================================
+  # 89. CONVERT() FUNCTION
+  # ================================================================
+
+  CONVERT() converts a value into a specified data type.
+
+  SYNTAX:
+
+      CONVERT(expression, data_type);
+
+  EXAMPLE:
+
+      SELECT CONVERT('100', UNSIGNED);
+
+  OUTPUT:
+
+      100
+
+  Another example:
+
+      SELECT CONVERT('2026-12-17', DATE);
+
+  OUTPUT:
+
+      2026-12-17
+
+  IMPORTANT:
+
+      CAST() and CONVERT() are both used for type conversion.
+
+      CONVERT() also has a separate character-set conversion form.
+
+
+  # ================================================================
+  # 90. BINARY CONVERSION
+  # ================================================================
+
+  BINARY can be used to make string comparisons byte-oriented
+  and case-sensitive.
+
+  EXAMPLE:
+
+      SELECT
+          'mysql' = 'MYSQL';
+
+  The result depends on the collation used for the comparison.
+
+  Case-sensitive comparison:
+
+      SELECT
+          BINARY 'mysql' = BINARY 'MYSQL';
+
+  OUTPUT:
+
+      0
+
+  IMPORTANT:
+
+      BINARY is a cast operator, not a general-purpose
+      numeric conversion function.
+
+
+  # ================================================================
+  # 91. CONVERT USING CHARACTER SET
+  # ================================================================
+
+  CONVERT() can convert a string into a specified character set.
+
+  SYNTAX:
+
+      CONVERT(string USING charset_name);
+
+  EXAMPLE:
+
+      SELECT CONVERT('MYSQL' USING utf8mb4);
+
+  IMPORTANT:
+
+      Character-set conversion changes the encoding of the string.
+
+      Character sets and collations are important when working
+      with multilingual text.
+
+
+  # ================================================================
+  # 92. HEX() FUNCTION
+  # ================================================================
+
+  HEX() returns a hexadecimal representation.
+
+  EXAMPLE:
+
+      SELECT HEX('A');
+
+  OUTPUT:
+
+      41
+
+  Another example:
+
+      SELECT HEX(255);
+
+  OUTPUT:
+
+      FF
+
+
+  # ================================================================
+  # 93. UNHEX() FUNCTION
+  # ================================================================
+
+  UNHEX() converts a hexadecimal string into its binary value.
+
+  EXAMPLE:
+
+      SELECT UNHEX('41');
+
+  OUTPUT:
+
+      A
+
+  IMPORTANT:
+
+      HEX() and UNHEX() are useful when working with binary
+      representations and encoded data.
+
+
+  # ================================================================
+  # 94. CONVERSION FUNCTIONS SUMMARY
+  # ================================================================
+
+      +----------------+--------------------------------------+
+      | FUNCTION       | PURPOSE                              |
+      +----------------+--------------------------------------+
+      | CAST()         | Converts value to a data type        |
+      | CONVERT()      | Converts value to a data type        |
+      | BINARY         | Performs byte-oriented string cast   |
+      | HEX()          | Returns hexadecimal representation   |
+      | UNHEX()        | Converts hexadecimal to binary       |
+      +----------------+--------------------------------------+
+
+
+  # ================================================================
+  # PART 7: NULL-HANDLING AND OTHER USEFUL FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 95. WHAT IS NULL?
+  # ================================================================
+
+  NULL represents a missing or unknown value.
+
+  NULL is different from:
+
+      0
+      ''
+      'NULL'
+
+  Example:
+
+      CREATE TABLE users (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          phone VARCHAR(20)
+      );
+
+      INSERT INTO users VALUES
+      (1, 'Rahul', NULL),
+      (2, 'Priya', '9876543210');
+
+  To check NULL values:
+
+      SELECT *
+      FROM users
+      WHERE phone IS NULL;
+
+  To check non-NULL values:
+
+      SELECT *
+      FROM users
+      WHERE phone IS NOT NULL;
+
+  IMPORTANT:
+
+      Never use:
+
+          WHERE phone = NULL
+
+      Use:
+
+          WHERE phone IS NULL
+
+
+  # ================================================================
+  # 96. ISNULL() FUNCTION
+  # ================================================================
+
+  ISNULL() checks whether an expression is NULL.
+
+  It returns:
+
+      1 = Expression is NULL.
+      0 = Expression is not NULL.
+
+  EXAMPLE:
+
+      SELECT ISNULL(NULL);
+
+  OUTPUT:
+
+      1
+
+  ANOTHER EXAMPLE:
+
+      SELECT ISNULL(100);
+
+  OUTPUT:
+
+      0
+
+
+  # ================================================================
+  # 97. DEFAULT() FUNCTION
+  # ================================================================
+
+  DEFAULT() returns the default value of a table column.
+
+  Example:
+
+      CREATE TABLE products (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          status VARCHAR(30) DEFAULT 'ACTIVE'
+      );
+
+  Query:
+
+      SELECT DEFAULT(status)
+      FROM products
+      LIMIT 1;
+
+  This returns the declared default value for status.
+
+  IMPORTANT:
+
+      DEFAULT(column_name) refers to a column's defined default.
+      It does not retrieve the current row's value.
+
+
+  # ================================================================
+  # PART 8: INFORMATION FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 98. DATABASE() FUNCTION
+  # ================================================================
+
+  DATABASE() returns the name of the current default database.
+
+  EXAMPLE:
+
+      SELECT DATABASE();
+
+
+  # ================================================================
+  # 99. USER() FUNCTION
+  # ================================================================
+
+  USER() returns the MySQL client user and host used
+  to connect to the server.
+
+  EXAMPLE:
+
+      SELECT USER();
+
+
+  # ================================================================
+  # 100. CURRENT_USER() FUNCTION
+  # ================================================================
+
+  CURRENT_USER() returns the MySQL account used for
+  privilege checking.
+
+  EXAMPLE:
+
+      SELECT CURRENT_USER();
+
+  IMPORTANT:
+
+      USER() and CURRENT_USER() can return different values.
+
+      USER():
+          Identifies the client connection user and host.
+
+      CURRENT_USER():
+          Identifies the account MySQL uses for privilege checks.
+
+
+  # ================================================================
+  # 101. VERSION() FUNCTION
+  # ================================================================
+
+  VERSION() returns the MySQL server version.
+
+  EXAMPLE:
+
+      SELECT VERSION();
+
+
+  # ================================================================
+  # 102. CONNECTION_ID() FUNCTION
+  # ================================================================
+
+  CONNECTION_ID() returns the current connection identifier.
+
+  EXAMPLE:
+
+      SELECT CONNECTION_ID();
+
+
+  # ================================================================
+  # 103. ROW_COUNT() FUNCTION
+  # ================================================================
+
+  ROW_COUNT() returns the number of rows affected by the
+  most recent relevant statement in the current connection.
+
+  Example:
+
+      UPDATE students
+      SET marks = 90
+      WHERE id = 1;
+
+      SELECT ROW_COUNT();
+
+  This returns the number of rows changed by the UPDATE.
+
+  IMPORTANT:
+
+      The exact behavior depends on the preceding statement.
+
+      For SELECT statements, ROW_COUNT() generally returns -1.
+
+      For UPDATE statements, MySQL normally reports rows actually
+      changed, unless client connection options change reporting
+      behavior.
+
+
+  # ================================================================
+  # PART 9: USER-DEFINED FUNCTIONS (UDFs)
+  # ================================================================
+
+
+  # ================================================================
+  # 104. WHAT IS A USER-DEFINED FUNCTION?
+  # ================================================================
+
+  A USER-DEFINED FUNCTION is a function created by a developer
+  to perform a custom operation.
+
+  Instead of repeatedly writing the same calculation,
+  we can create a function and reuse it.
+
+  Example:
+
+      calculate_square(5)
+
+      OUTPUT:
+
+          25
+
+  MySQL supports two important concepts:
+
+      1. STORED FUNCTIONS
+      2. LOADABLE USER-DEFINED FUNCTIONS (UDFs)
+
+  STORED FUNCTION:
+
+      Created using SQL:
+
+          CREATE FUNCTION
+
+      Stored and managed inside the database.
+
+  LOADABLE UDF:
+
+      Implemented in compiled code, typically C or C++,
+      and loaded into the MySQL server.
+
+  IMPORTANT:
+
+      In normal SQL learning, application development,
+      and database projects, CREATE FUNCTION generally refers
+      to stored functions.
+
+
+  # ================================================================
+  # 105. CREATE FUNCTION
+  # ================================================================
+
+  CREATE FUNCTION is used to create a stored function.
+
+  SYNTAX:
+
+      CREATE FUNCTION function_name(
+          parameter_name datatype
+      )
+      RETURNS return_datatype
+      DETERMINISTIC
+      BEGIN
+          DECLARE result datatype;
+
+          SQL statements;
+
+          RETURN result;
+      END;
+
+  IMPORTANT:
+
+      A stored function must declare a RETURNS data type.
+
+      It must return a value using RETURN.
+
+
+  # ================================================================
+  # 106. SIMPLE USER-DEFINED FUNCTION
+  # ================================================================
+
+  Create a function that calculates the square of a number.
+
+      DELIMITER //
+
+      CREATE FUNCTION calculate_square(
+          num INT
+      )
+      RETURNS INT
+      DETERMINISTIC
+      BEGIN
+          RETURN num * num;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      SELECT calculate_square(5);
+
+  OUTPUT:
+
+      25
+
+  Another example:
+
+      SELECT calculate_square(10);
+
+  OUTPUT:
+
+      100
+
+
+  # ================================================================
+  # 107. FUNCTION WITH MULTIPLE PARAMETERS
+  # ================================================================
+
+  Create a function that adds two numbers.
+
+      DELIMITER //
+
+      CREATE FUNCTION add_numbers(
+          num1 INT,
+          num2 INT
+      )
+      RETURNS INT
+      DETERMINISTIC
+      BEGIN
+          RETURN num1 + num2;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      SELECT add_numbers(10, 20);
+
+  OUTPUT:
+
+      30
+
+
+  # ================================================================
+  # 108. FUNCTION TO CALCULATE BONUS
+  # ================================================================
+
+  Create a function that calculates 10% bonus.
+
+      DELIMITER //
+
+      CREATE FUNCTION calculate_bonus(
+          salary DECIMAL(10,2)
+      )
+      RETURNS DECIMAL(10,2)
+      DETERMINISTIC
+      BEGIN
+          RETURN salary * 0.10;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      SELECT calculate_bonus(30000);
+
+  OUTPUT:
+
+      3000.00
+
+
+  # ================================================================
+  # 109. FUNCTION WITH DECLARE
+  # ================================================================
+
+  A function can use local variables.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE FUNCTION calculate_total(
+          price DECIMAL(10,2),
+          quantity INT
+      )
+      RETURNS DECIMAL(10,2)
+      DETERMINISTIC
+      BEGIN
+          DECLARE total DECIMAL(10,2);
+
+          SET total = price * quantity;
+
+          RETURN total;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      SELECT calculate_total(100, 5);
+
+  OUTPUT:
+
+      500.00
+
+
+  # ================================================================
+  # 110. FUNCTION WITH IF ELSE
+  # ================================================================
+
+  Example:
+
+      DELIMITER //
+
+      CREATE FUNCTION get_result(
+          marks INT
+      )
+      RETURNS VARCHAR(20)
+      DETERMINISTIC
+      BEGIN
+          IF marks >= 50 THEN
+              RETURN 'PASS';
+          ELSE
+              RETURN 'FAIL';
+          END IF;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      SELECT get_result(80);
+
+  OUTPUT:
+
+      PASS
+
+  Another example:
+
+      SELECT get_result(30);
+
+  OUTPUT:
+
+      FAIL
+
+
+  # ================================================================
+  # 111. FUNCTION WITH CASE
+  # ================================================================
+
+  Example:
+
+      DELIMITER //
+
+      CREATE FUNCTION get_grade(
+          marks INT
+      )
+      RETURNS VARCHAR(20)
+      DETERMINISTIC
+      BEGIN
+          CASE
+              WHEN marks >= 90 THEN
+                  RETURN 'A';
+
+              WHEN marks >= 75 THEN
+                  RETURN 'B';
+
+              WHEN marks >= 50 THEN
+                  RETURN 'C';
+
+              ELSE
+                  RETURN 'FAIL';
+          END CASE;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      SELECT get_grade(85);
+
+  OUTPUT:
+
+      B
+
+
+  # ================================================================
+  # 112. FUNCTION WITH TABLE DATA
+  # ================================================================
+
+  A stored function can read data from tables, subject to
+  MySQL stored-function restrictions.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE FUNCTION get_student_count()
+      RETURNS INT
+      READS SQL DATA
+      BEGIN
+          DECLARE total INT;
+
+          SELECT COUNT(*)
+          INTO total
+          FROM students;
+
+          RETURN total;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      SELECT get_student_count();
+
+  IMPORTANT:
+
+      Stored functions can read table data.
+
+      They have restrictions on statements and side effects.
+
+      In particular, they cannot freely perform transaction
+      control operations or return result sets like procedures.
+
+
+  # ================================================================
+  # 113. DETERMINISTIC VS NOT DETERMINISTIC
+  # ================================================================
+
+  DETERMINISTIC:
+
+      A function is deterministic when the same input values
+      always produce the same result.
+
+  Example:
+
+      calculate_square(5)
+
+      Always returns:
+
+          25
+
+  NOT DETERMINISTIC:
+
+      A function is non-deterministic when the same inputs
+      may produce different results.
+
+  Example:
+
+      A function that uses RAND() or current time.
+
+  Example declaration:
+
+      CREATE FUNCTION get_random_number()
+      RETURNS DOUBLE
+      NOT DETERMINISTIC
+      RETURN RAND();
+
+  IMPORTANT:
+
+      DETERMINISTIC is a declaration about function behavior.
+
+      Do not declare a function DETERMINISTIC if it depends
+      on changing table data, current time, random values,
+      or other changing external state.
+
+      Stored-function characteristics can affect binary logging
+      and replication safety.
+
+
+  # ================================================================
+  # 114. DROP FUNCTION
+  # ================================================================
+
+  DROP FUNCTION removes a stored function.
+
+  SYNTAX:
+
+      DROP FUNCTION function_name;
+
+  EXAMPLE:
+
+      DROP FUNCTION calculate_square;
+
+  To avoid errors:
+
+      DROP FUNCTION IF EXISTS calculate_square;
+
+  IMPORTANT:
+
+      Dropping a stored function does not delete table data.
+
+
+  # ================================================================
+  # 115. SHOW FUNCTION STATUS
+  # ================================================================
+
+  To display stored functions:
+
+      SHOW FUNCTION STATUS;
+
+  For the current database:
+
+      SHOW FUNCTION STATUS
+      WHERE Db = DATABASE();
+
+
+  # ================================================================
+  # 116. SHOW CREATE FUNCTION
+  # ================================================================
+
+  To display the function definition:
+
+      SHOW CREATE FUNCTION calculate_square;
+
+
+  # ================================================================
+  # 117. FUNCTION VS STORED PROCEDURE
+  # ================================================================
+
+      +----------------------+-------------------------+
+      | FUNCTION             | PROCEDURE               |
+      +----------------------+-------------------------+
+      | Returns one value    | Can return result sets  |
+      +----------------------+-------------------------+
+      | Used in expressions  | Executed using CALL     |
+      +----------------------+-------------------------+
+      | Requires RETURNS    | No RETURNS clause       |
+      | data type             | required                |
+      +----------------------+-------------------------+
+      | Uses RETURN          | Can use OUT parameters  |
+      +----------------------+-------------------------+
+      | Has restrictions on  | Supports a wider range  |
+      | SQL operations        | of SQL operations       |
+      +----------------------+-------------------------+
+
+  EXAMPLE:
+
+      FUNCTION:
+
+          SELECT calculate_square(5);
+
+      PROCEDURE:
+
+          CALL get_all_students();
+
+
+  # ================================================================
+  # PART 10: WINDOW FUNCTIONS
+  # ================================================================
+
+
+  # ================================================================
+  # 118. WHAT ARE WINDOW FUNCTIONS?
+  # ================================================================
+
+  Window functions perform calculations across a set of related
+  rows while keeping individual rows in the result.
+
+  Unlike ordinary aggregate functions, window functions do not
+  collapse all grouped rows into one result row.
+
+  Example:
+
+      SELECT
+          name,
+          department,
+          salary,
+          AVG(salary) OVER (
+              PARTITION BY department
+          ) AS department_average
+      FROM employee_salary;
+
+  Each employee remains in the output.
+
+  The department average is calculated and displayed
+  alongside each employee.
+
+  IMPORTANT:
+
+      Window functions are available in MySQL 8.0 and later.
+
+
+  # ================================================================
+  # 119. ROW_NUMBER() FUNCTION
+  # ================================================================
+
+  ROW_NUMBER() assigns a unique sequential number to each row
+  within a window.
+
+  Example:
+
+      SELECT
+          name,
+          salary,
+          ROW_NUMBER() OVER (
+              ORDER BY salary DESC
+          ) AS row_num
+      FROM employee_salary;
+
+  The employee with the highest salary receives row number 1.
+
+  IMPORTANT:
+
+      Add a unique tie-breaker to ORDER BY if you require
+      deterministic ordering for equal salary values.
+
+  Example:
+
+      ROW_NUMBER() OVER (
+          ORDER BY salary DESC, id
+      )
+
+
+  # ================================================================
+  # 120. RANK() FUNCTION
+  # ================================================================
+
+  RANK() assigns ranks to rows.
+
+  Rows with equal values receive the same rank.
+
+  Example:
+
+      SELECT
+          name,
+          salary,
+          RANK() OVER (
+              ORDER BY salary DESC
+          ) AS salary_rank
+      FROM employee_salary;
+
+  IMPORTANT:
+
+      RANK() leaves gaps after tied ranks.
+
+
+  # ================================================================
+  # 121. DENSE_RANK() FUNCTION
+  # ================================================================
+
+  DENSE_RANK() assigns ranks without gaps after tied values.
+
+  Example:
+
+      SELECT
+          name,
+          salary,
+          DENSE_RANK() OVER (
+              ORDER BY salary DESC
+          ) AS salary_rank
+      FROM employee_salary;
+
+
+  # ================================================================
+  # 122. ROW_NUMBER VS RANK VS DENSE_RANK
+  # ================================================================
+
+  Suppose the salaries are:
+
+      50000
+      50000
+      40000
+      30000
+
+      +--------+------------+------+-------------+
+      | Salary | ROW_NUMBER | RANK | DENSE_RANK  |
+      +--------+------------+------+-------------+
+      | 50000  | 1          | 1    | 1           |
+      | 50000  | 2          | 1    | 1           |
+      | 40000  | 3          | 3    | 2           |
+      | 30000  | 4          | 4    | 3           |
+      +--------+------------+------+-------------+
+
+
+  # ================================================================
+  # 123. PARTITION BY
+  # ================================================================
+
+  PARTITION BY divides rows into groups for window calculations.
+
+  Example:
+
+      SELECT
+          name,
+          department,
+          salary,
+          RANK() OVER (
+              PARTITION BY department
+              ORDER BY salary DESC
+          ) AS department_rank
+      FROM employee_salary;
+
+  This calculates salary rankings separately within
+  each department.
+
+
+  # ================================================================
+  # 124. WINDOW FUNCTIONS SUMMARY
+  # ================================================================
+
+      +----------------+--------------------------------------+
+      | FUNCTION       | PURPOSE                              |
+      +----------------+--------------------------------------+
+      | ROW_NUMBER()   | Assigns unique row numbers           |
+      | RANK()         | Assigns ranks with gaps              |
+      | DENSE_RANK()   | Assigns ranks without gaps           |
+      | NTILE()        | Divides rows into buckets            |
+      | LAG()          | Accesses a previous row's value      |
+      | LEAD()         | Accesses a following row's value     |
+      | FIRST_VALUE()  | Returns first value in a window      |
+      | LAST_VALUE()   | Returns last value in a window       |
+      | NTH_VALUE()    | Returns a value at a specified row   |
+      +----------------+--------------------------------------+
+
+
+  # ================================================================
+  # PART 11: PRACTICAL FUNCTION EXAMPLES
+  # ================================================================
+
+
+  # ================================================================
+  # 125. PRACTICAL STUDENT REPORT
+  # ================================================================
+
+  Create table:
+
+      CREATE TABLE student_results (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          marks DECIMAL(5,2),
+          admission_date DATE
+      );
+
+  Insert records:
+
+      INSERT INTO student_results VALUES
+      (1, 'rahul', 85, '2026-01-10'),
+      (2, 'priya', 92, '2026-02-15'),
+      (3, 'arun', 75, '2026-03-20'),
+      (4, 'kiran', 60, '2026-04-10'),
+      (5, 'sneha', 95, '2026-05-05');
+
+  EXAMPLE 1: DISPLAY UPPERCASE NAMES
+
+      SELECT UPPER(name)
+      FROM student_results;
+
+  EXAMPLE 2: DISPLAY NAME LENGTH
+
+      SELECT
+          name,
+          CHAR_LENGTH(name) AS name_length
+      FROM student_results;
+
+  EXAMPLE 3: DISPLAY GRADE
+
+      SELECT
+          name,
+          marks,
+          CASE
+              WHEN marks >= 90 THEN 'A'
+              WHEN marks >= 75 THEN 'B'
+              WHEN marks >= 60 THEN 'C'
+              ELSE 'FAIL'
+          END AS grade
+      FROM student_results;
+
+  EXAMPLE 4: CALCULATE AVERAGE MARKS
+
+      SELECT AVG(marks)
+      FROM student_results;
+
+  EXAMPLE 5: DISPLAY TOTAL STUDENTS
+
+      SELECT COUNT(*)
+      FROM student_results;
+
+  EXAMPLE 6: DISPLAY HIGHEST MARKS
+
+      SELECT MAX(marks)
+      FROM student_results;
+
+  EXAMPLE 7: DISPLAY ADMISSION YEAR
+
+      SELECT
+          name,
+          YEAR(admission_date) AS admission_year
+      FROM student_results;
+
+  EXAMPLE 8: DISPLAY FORMATTED DATE
+
+      SELECT
+          name,
+          DATE_FORMAT(
+              admission_date,
+              '%d-%m-%Y'
+          ) AS formatted_date
+      FROM student_results;
+
+  EXAMPLE 9: CALCULATE DAYS SINCE ADMISSION
+
+      SELECT
+          name,
+          DATEDIFF(
+              CURDATE(),
+              admission_date
+          ) AS days_since_admission
+      FROM student_results;
+
+  EXAMPLE 10: DISPLAY RESULT
+
+      SELECT
+          name,
+          IF(marks >= 50, 'PASS', 'FAIL') AS result
+      FROM student_results;
+
+
+  # ================================================================
+  # 126. PRACTICAL E-COMMERCE EXAMPLES
+  # ================================================================
+
+  Consider an orders table:
+
+      CREATE TABLE orders (
+          id INT PRIMARY KEY,
+          user_id INT,
+          total_amount DECIMAL(10,2),
+          status VARCHAR(50),
+          order_date DATETIME
+      );
+
+  EXAMPLE 1: TOTAL REVENUE
+
+      SELECT SUM(total_amount)
+      FROM orders
+      WHERE status = 'COMPLETED';
+
+  EXAMPLE 2: AVERAGE ORDER VALUE
+
+      SELECT AVG(total_amount)
+      FROM orders
+      WHERE status = 'COMPLETED';
+
+  EXAMPLE 3: TOTAL ORDERS
+
+      SELECT COUNT(*)
+      FROM orders;
+
+  EXAMPLE 4: ORDERS BY STATUS
+
+      SELECT
+          status,
+          COUNT(*) AS total_orders
+      FROM orders
+      GROUP BY status;
+
+  EXAMPLE 5: MONTHLY REVENUE
+
+      SELECT
+          YEAR(order_date) AS order_year,
+          MONTH(order_date) AS order_month,
+          SUM(total_amount) AS monthly_revenue
+      FROM orders
+      WHERE status = 'COMPLETED'
+      GROUP BY
+          YEAR(order_date),
+          MONTH(order_date)
+      ORDER BY
+          order_year,
+          order_month;
+
+  EXAMPLE 6: FORMAT ORDER DATE
+
+      SELECT
+          id,
+          DATE_FORMAT(
+              order_date,
+              '%d %M %Y'
+          ) AS formatted_order_date
+      FROM orders;
+
+  EXAMPLE 7: HANDLE NULL STATUS
+
+      SELECT
+          id,
+          COALESCE(status, 'PENDING') AS order_status
+      FROM orders;
+
+
+  # ================================================================
+  # PART 12: IMPORTANT MYSQL FUNCTION RULES
+  # ================================================================
+
+      1. UPPER() converts text to uppercase.
+
+      2. LOWER() converts text to lowercase.
+
+      3. LENGTH() returns bytes.
+
+      4. CHAR_LENGTH() returns characters.
+
+      5. CONCAT() returns NULL if any argument is NULL.
+
+      6. CONCAT_WS() skips NULL values after the separator.
+
+      7. SUBSTRING() uses positions beginning at 1.
+
+      8. TRIM() removes characters from the ends of a string.
+
+      9. ROUND() rounds a number.
+
+      10. TRUNCATE() removes decimal digits without rounding.
+
+      11. CEIL() rounds toward positive infinity.
+
+      12. FLOOR() rounds toward negative infinity.
+
+      13. ABS() returns an absolute value.
+
+      14. MOD() returns the remainder.
+
+      15. NOW() returns the current date and time.
+
+      16. CURDATE() returns the current date.
+
+      17. CURTIME() returns the current time.
+
+      18. DATEDIFF() calculates the difference in days.
+
+      19. DATE_ADD() adds an interval.
+
+      20. DATE_SUB() subtracts an interval.
+
+      21. DATE_FORMAT() formats date values as strings.
+
+      22. STR_TO_DATE() parses strings into date values.
+
+      23. COUNT(*) counts rows.
+
+      24. COUNT(column) ignores NULL values.
+
+      25. SUM() calculates a total.
+
+      26. AVG() calculates an average.
+
+      27. MIN() returns the smallest value.
+
+      28. MAX() returns the largest value.
+
+      29. IF() returns a result based on a condition.
+
+      30. IFNULL() replaces NULL with an alternative value.
+
+      31. COALESCE() returns the first non-NULL value.
+
+      32. NULLIF() returns NULL when two expressions are equal.
+
+      33. CASE supports conditional expressions.
+
+      34. CAST() converts values into specified data types.
+
+      35. CONVERT() performs data type or character-set conversion.
+
+      36. CREATE FUNCTION creates a stored function.
+
+      37. A stored function must declare a RETURNS data type.
+
+      38. A stored function must return a value.
+
+      39. Stored functions have restrictions on SQL statements
+          and side effects.
+
+      40. Window functions calculate across related rows without
+          collapsing all rows into one result per group.
+
+
+  # ================================================================
+  # PART 13: INTERVIEW QUESTIONS
+  # ================================================================
+
+  Q1. What is a function in MySQL?
+
+      A function performs an operation and returns a value.
+
+  Q2. What are built-in functions?
+
+      Functions already provided by MySQL.
+
+  Q3. What are user-defined functions?
+
+      Functions created by developers to perform custom operations.
+
+  Q4. What is the difference between LENGTH() and CHAR_LENGTH()?
+
+      LENGTH() returns bytes.
+
+      CHAR_LENGTH() returns characters.
+
+  Q5. What is the difference between CONCAT() and CONCAT_WS()?
+
+      CONCAT() joins strings directly.
+
+      CONCAT_WS() joins strings using a separator and skips
+      NULL values after the separator.
+
+  Q6. What is the difference between ROUND() and TRUNCATE()?
+
+      ROUND() rounds a number.
+
+      TRUNCATE() removes decimal digits without rounding.
+
+  Q7. What is the difference between CEIL() and FLOOR()?
+
+      CEIL() returns the smallest integer greater than or equal
+      to the number.
+
+      FLOOR() returns the largest integer less than or equal
+      to the number.
+
+  Q8. What is DATEDIFF()?
+
+      It calculates the difference between two dates in days.
+
+  Q9. What is the difference between NOW() and CURDATE()?
+
+      NOW() returns date and time.
+
+      CURDATE() returns only the date.
+
+  Q10. What is DATE_FORMAT()?
+
+      It formats a date or date-time value as text.
+
+  Q11. What is STR_TO_DATE()?
+
+      It converts a formatted string into a date or date-time value.
+
+  Q12. What is an aggregate function?
+
+      A function that calculates a result over multiple rows
+      or a group of rows.
+
+  Q13. What is the difference between COUNT(*) and COUNT(column)?
+
+      COUNT(*) counts all rows.
+
+      COUNT(column) counts non-NULL values in that column.
+
+  Q14. What is the difference between WHERE and HAVING?
+
+      WHERE filters individual rows.
+
+      HAVING filters groups.
+
+  Q15. What is GROUP_CONCAT()?
+
+      It combines multiple values into a single string.
+
+  Q16. What is IFNULL()?
+
+      It returns an alternative value when the expression is NULL.
+
+  Q17. What is COALESCE()?
+
+      It returns the first non-NULL value from a list.
+
+  Q18. What is NULLIF()?
+
+      It returns NULL if two expressions are equal.
+
+  Q19. What is CASE?
+
+      It is an SQL expression used for conditional results.
+
+  Q20. What is CAST()?
+
+      It converts a value into a specified data type.
+
+  Q21. What is a stored function?
+
+      A reusable SQL routine created using CREATE FUNCTION.
+
+  Q22. What is the difference between a function and procedure?
+
+      A function returns a value and can be used in expressions.
+
+      A procedure is executed using CALL and can return result sets.
+
+  Q23. What is DETERMINISTIC?
+
+      It declares that the same function inputs always produce
+      the same result.
+
+  Q24. What is a window function?
+
+      It performs calculations across related rows while
+      preserving individual rows in the output.
+
+  Q25. What is the difference between RANK() and DENSE_RANK()?
+
+      RANK() leaves gaps after tied values.
+
+      DENSE_RANK() does not leave gaps.
+
+  Q26. What is ROW_NUMBER()?
+
+      It assigns a unique sequential number to each row
+      in a window.
+
+  Q27. What is the difference between a stored function and
+  a loadable UDF?
+
+      A stored function is created using SQL inside MySQL.
+
+      A loadable UDF is implemented in compiled code and
+      loaded into the MySQL server.
+
+
+  # ================================================================
+  # PART 14: PRACTICE TASKS
+  # ================================================================
+
+  STRING FUNCTIONS:
+
+  TASK 1:
+
+      Convert all student names into uppercase.
+
+  TASK 2:
+
+      Convert all student names into lowercase.
+
+  TASK 3:
+
+      Find the character length of each student name.
+
+  TASK 4:
+
+      Combine student name and city using CONCAT().
+
+  TASK 5:
+
+      Extract the first three characters of each student name.
+
+  TASK 6:
+
+      Remove leading and trailing spaces using TRIM().
+
+  TASK 7:
+
+      Replace 'chennai' with 'Chennai'.
+
+  TASK 8:
+
+      Find the position of 'gmail' in email addresses.
+
+  NUMERIC FUNCTIONS:
+
+  TASK 9:
+
+      Find the absolute value of -100.
+
+  TASK 10:
+
+      Round 123.45678 to two decimal places.
+
+  TASK 11:
+
+      Find the ceiling and floor of 45.78.
+
+  TASK 12:
+
+      Calculate the remainder of 25 divided by 4.
+
+  TASK 13:
+
+      Calculate the square root of 144.
+
+  TASK 14:
+
+      Calculate 5 raised to the power of 3.
+
+  DATE AND TIME FUNCTIONS:
+
+  TASK 15:
+
+      Display the current date and time.
+
+  TASK 16:
+
+      Extract year, month, and day from a date.
+
+  TASK 17:
+
+      Find the difference between two dates.
+
+  TASK 18:
+
+      Add 30 days to the current date.
+
+  TASK 19:
+
+      Subtract 2 months from a date.
+
+  TASK 20:
+
+      Format a date as DD-MM-YYYY.
+
+  AGGREGATE FUNCTIONS:
+
+  TASK 21:
+
+      Count all employees.
+
+  TASK 22:
+
+      Calculate total salary.
+
+  TASK 23:
+
+      Calculate average salary.
+
+  TASK 24:
+
+      Find the highest salary.
+
+  TASK 25:
+
+      Find the lowest salary.
+
+  TASK 26:
+
+      Count employees in each department.
+
+  TASK 27:
+
+      Find departments with an average salary above 40000.
+
+  CONTROL-FLOW FUNCTIONS:
+
+  TASK 28:
+
+      Use IF() to check whether marks are greater than or equal to 50.
+
+  TASK 29:
+
+      Use IFNULL() to replace NULL phone numbers.
+
+  TASK 30:
+
+      Use COALESCE() to return the first available value.
+
+  TASK 31:
+
+      Use NULLIF() to avoid division by zero.
+
+  TASK 32:
+
+      Use CASE to assign student grades.
+
+  CONVERSION FUNCTIONS:
+
+  TASK 33:
+
+      Convert '100' into an integer.
+
+  TASK 34:
+
+      Convert 123 into a character value.
+
+  TASK 35:
+
+      Convert a string into a DATE.
+
+  USER-DEFINED FUNCTIONS:
+
+  TASK 36:
+
+      Create a function to calculate the square of a number.
+
+  TASK 37:
+
+      Create a function to add two numbers.
+
+  TASK 38:
+
+      Create a function to calculate 10% bonus.
+
+  TASK 39:
+
+      Create a function to calculate total price using price
+      and quantity.
+
+  TASK 40:
+
+      Create a function to return PASS or FAIL based on marks.
+
+  WINDOW FUNCTIONS:
+
+  TASK 41:
+
+      Assign row numbers to employees based on salary.
+
+  TASK 42:
+
+      Rank employees based on salary.
+
+  TASK 43:
+
+      Use DENSE_RANK() to rank employees.
+
+  TASK 44:
+
+      Rank employees separately within each department.
+
+  TASK 45:
+
+      Find the previous employee salary using LAG().
+
+
+  # ================================================================
+  #                    FINAL SUMMARY
+  # ================================================================
+
+  STRING FUNCTIONS:
+
+      Used to manipulate text.
+
+      Examples:
+          UPPER()
+          LOWER()
+          CONCAT()
+          SUBSTRING()
+          TRIM()
+          REPLACE()
+
+  NUMERIC FUNCTIONS:
+
+      Used for mathematical calculations.
+
+      Examples:
+          ABS()
+          ROUND()
+          CEIL()
+          FLOOR()
+          MOD()
+          POWER()
+          SQRT()
+
+  DATE AND TIME FUNCTIONS:
+
+      Used to manipulate dates and times.
+
+      Examples:
+          NOW()
+          CURDATE()
+          DATE_ADD()
+          DATE_SUB()
+          DATEDIFF()
+          DATE_FORMAT()
+
+  AGGREGATE FUNCTIONS:
+
+      Used to calculate values across multiple rows.
+
+      Examples:
+          COUNT()
+          SUM()
+          AVG()
+          MIN()
+          MAX()
+          GROUP_CONCAT()
+
+  CONTROL-FLOW FUNCTIONS:
+
+      Used for conditional results.
+
+      Examples:
+          IF()
+          IFNULL()
+          NULLIF()
+          COALESCE()
+          CASE
+
+  CONVERSION FUNCTIONS:
+
+      Used to convert data types.
+
+      Examples:
+          CAST()
+          CONVERT()
+          HEX()
+          UNHEX()
+
+  USER-DEFINED FUNCTIONS:
+
+      Used to create reusable custom calculations.
+
+      Examples:
+          calculate_square()
+          calculate_bonus()
+          get_grade()
+
+  WINDOW FUNCTIONS:
+
+      Used to calculate across related rows while preserving
+      individual rows.
+
+      Examples:
+          ROW_NUMBER()
+          RANK()
+          DENSE_RANK()
+          LAG()
+          LEAD()
+
+  FINAL RULE:
+
+      Functions help you write shorter, cleaner, reusable,
+      and more powerful SQL queries.
+
+      Learn what each function returns, how it handles NULL,
+      and how it behaves with different data types.
+
+
+  # ================================================================
+  #                  END OF MYSQL FUNCTIONS
+  # ================================================================
