@@ -17941,3 +17941,2114 @@
   ======================================================================
   END OF TOPIC: SQL TRIGGERS AND EVENTS
   ======================================================================
+12. SQL TRANSACTIONS AND CONCURRENCY CONTROL
+  ======================================================================
+  1. INTRODUCTION TO DATABASE TRANSACTIONS
+  ======================================================================
+
+  A TRANSACTION is a group of SQL operations treated as one logical
+  unit of work.
+
+  A transaction ensures that related database operations are
+  completed successfully together.
+
+  If something goes wrong, the transaction can be rolled back.
+
+  REAL-WORLD EXAMPLE:
+
+  Consider transferring Rs. 5,000 from Account A to Account B.
+
+  Initially:
+
+  +-------------+---------+
+  | ACCOUNT     | BALANCE |
+  +-------------+---------+
+  | Account A   | 10000   |
+  | Account B   | 5000    |
+  +-------------+---------+
+
+  Transfer Rs. 5,000:
+
+  Operation 1:
+      Deduct Rs. 5,000 from Account A.
+
+  Operation 2:
+      Add Rs. 5,000 to Account B.
+
+  Final result:
+
+  +-------------+---------+
+  | ACCOUNT     | BALANCE |
+  +-------------+---------+
+  | Account A   | 5000    |
+  | Account B   | 10000   |
+  +-------------+---------+
+
+  Both operations must succeed.
+
+  What happens if the first operation succeeds but the second fails?
+
+  Account A loses Rs. 5,000, but Account B does not receive it.
+
+  This creates inconsistent data.
+
+  TRANSACTIONS SOLVE THIS PROBLEM.
+
+  Either:
+      Both operations succeed.
+
+  OR:
+      Both operations are rolled back.
+
+
+  ======================================================================
+  2. ACID PROPERTIES
+  ======================================================================
+
+  ACID represents four important properties of database transactions.
+
+  A = ATOMICITY
+  C = CONSISTENCY
+  I = ISOLATION
+  D = DURABILITY
+
+  A. ATOMICITY
+
+  Atomicity means a transaction is treated as one indivisible unit.
+
+  Either all operations succeed or none of them are committed.
+
+  Example:
+
+      Deduct money from Account A.
+      Add money to Account B.
+
+  If the second operation fails, the first operation must also
+  be rolled back.
+
+  B. CONSISTENCY
+
+  Consistency means a transaction must move the database from one
+  valid state to another valid state.
+
+  Example:
+
+      Account balance should not become negative if the application
+      has a rule preventing negative balances.
+
+  C. ISOLATION
+
+  Isolation means concurrent transactions should not interfere
+  with one another in a way that violates the configured isolation
+  rules.
+
+  Example:
+
+      Two users attempt to purchase the last available product.
+
+  The database must coordinate their operations to avoid selling
+  more products than are available.
+
+  D. DURABILITY
+
+  Durability means committed changes are preserved even if the
+  database server crashes afterward, subject to the database's
+  storage and durability configuration.
+
+
+  ======================================================================
+  3. TRANSACTION COMMANDS IN MYSQL
+  ======================================================================
+
+  Important transaction commands:
+
+      1. START TRANSACTION
+      2. BEGIN
+      3. COMMIT
+      4. ROLLBACK
+      5. SAVEPOINT
+      6. ROLLBACK TO SAVEPOINT
+      7. RELEASE SAVEPOINT
+      8. SET TRANSACTION
+
+  A. START TRANSACTION
+
+  Starts a new transaction.
+
+  Syntax:
+
+  START TRANSACTION;
+
+  You can also use:
+
+  BEGIN;
+
+  B. COMMIT
+
+  Permanently commits the changes made in the current transaction.
+
+  Syntax:
+
+  COMMIT;
+
+  C. ROLLBACK
+
+  Cancels the uncommitted changes made in the current transaction.
+
+  Syntax:
+
+  ROLLBACK;
+
+  D. SAVEPOINT
+
+  Creates a named point inside a transaction.
+
+  Syntax:
+
+  SAVEPOINT savepoint_name;
+
+  E. ROLLBACK TO SAVEPOINT
+
+  Rolls back changes made after a specified savepoint.
+
+  Syntax:
+
+  ROLLBACK TO SAVEPOINT savepoint_name;
+
+  F. RELEASE SAVEPOINT
+
+  Removes a savepoint.
+
+  Syntax:
+
+  RELEASE SAVEPOINT savepoint_name;
+
+
+  ======================================================================
+  4. AUTO-COMMIT IN MYSQL
+  ======================================================================
+
+  MySQL normally operates with autocommit enabled.
+
+  Check its status:
+
+  SELECT @@autocommit;
+
+  Possible values:
+
+  1 = Autocommit enabled.
+  0 = Autocommit disabled.
+
+  WHAT IS AUTOCOMMIT?
+
+  When autocommit is enabled, each successful standalone SQL
+  statement is automatically committed.
+
+  Example:
+
+  INSERT INTO employees (name, salary)
+  VALUES ('Rahul', 30000);
+
+  If this statement succeeds outside an explicit transaction,
+  MySQL commits it automatically.
+
+  DISABLE AUTOCOMMIT:
+
+  SET autocommit = 0;
+
+  Now statements are not automatically committed individually.
+
+  You can explicitly commit:
+
+  COMMIT;
+
+  Or cancel uncommitted changes:
+
+  ROLLBACK;
+
+  ENABLE AUTOCOMMIT:
+
+  SET autocommit = 1;
+
+  IMPORTANT:
+
+  Changing autocommit from 0 to 1 commits any currently open
+  transaction.
+
+  Always understand the transaction state before changing it.
+
+  Also, DDL statements such as CREATE TABLE, ALTER TABLE and
+  DROP TABLE generally cause implicit commits in MySQL.
+
+  Therefore, do not assume every SQL statement can be rolled back.
+
+
+  ======================================================================
+  5. PRACTICAL EXAMPLE: COMMIT
+  ======================================================================
+
+  STEP 1: CREATE ACCOUNTS TABLE
+
+  CREATE TABLE accounts (
+      account_id INT PRIMARY KEY,
+      account_name VARCHAR(100),
+      balance DECIMAL(12,2)
+  ) ENGINE = InnoDB;
+
+  STEP 2: INSERT DATA
+
+  INSERT INTO accounts
+  (account_id, account_name, balance)
+  VALUES
+  (1, 'Rahul', 10000),
+  (2, 'Priya', 5000);
+
+  STEP 3: START TRANSACTION
+
+  START TRANSACTION;
+
+  STEP 4: DEDUCT MONEY
+
+  UPDATE accounts
+  SET balance = balance - 5000
+  WHERE account_id = 1;
+
+  STEP 5: ADD MONEY
+
+  UPDATE accounts
+  SET balance = balance + 5000
+  WHERE account_id = 2;
+
+  STEP 6: COMMIT
+
+  COMMIT;
+
+  STEP 7: CHECK DATA
+
+  SELECT * FROM accounts;
+
+  EXPECTED RESULT:
+
+  +------------+--------------+---------+
+  | account_id | account_name | balance |
+  +------------+--------------+---------+
+  | 1          | Rahul        | 5000    |
+  | 2          | Priya        | 10000   |
+  +------------+--------------+---------+
+
+  EXPLANATION:
+
+  START TRANSACTION:
+      Begins the transaction.
+
+  UPDATE:
+      Performs the balance changes.
+
+  COMMIT:
+      Makes the changes permanent.
+
+
+  ======================================================================
+  6. PRACTICAL EXAMPLE: ROLLBACK
+  ======================================================================
+
+  ROLLBACK cancels uncommitted transactional changes.
+
+  Example:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = balance - 2000
+  WHERE account_id = 1;
+
+  UPDATE accounts
+  SET balance = balance + 2000
+  WHERE account_id = 2;
+
+  ROLLBACK;
+
+  Now check:
+
+  SELECT * FROM accounts;
+
+  The balances remain unchanged from their state before this
+  transaction started.
+
+  WHY?
+
+  Because ROLLBACK cancelled both uncommitted updates.
+
+  IMPORTANT:
+
+  ROLLBACK works for transactional storage engines such as InnoDB.
+
+  It cannot undo changes that were already committed.
+
+  It also cannot reliably undo nontransactional table changes.
+
+
+  ======================================================================
+  7. PRACTICAL EXAMPLE: SAVEPOINT
+  ======================================================================
+
+  SAVEPOINT creates a checkpoint inside a transaction.
+
+  You can roll back to that checkpoint without cancelling the
+  entire transaction.
+
+  EXAMPLE:
+
+  START TRANSACTION;
+
+  -- First operation
+  UPDATE accounts
+  SET balance = balance - 1000
+  WHERE account_id = 1;
+
+  -- Create checkpoint
+  SAVEPOINT first_checkpoint;
+
+  -- Second operation
+  UPDATE accounts
+  SET balance = balance + 1000
+  WHERE account_id = 2;
+
+  -- Create another checkpoint
+  SAVEPOINT second_checkpoint;
+
+  -- Third operation
+  UPDATE accounts
+  SET balance = balance - 500
+  WHERE account_id = 1;
+
+  Now suppose you want to cancel only the third operation.
+
+  ROLLBACK TO SAVEPOINT second_checkpoint;
+
+  This cancels changes made after second_checkpoint.
+
+  The first and second operations remain pending.
+
+  Now:
+
+  COMMIT;
+
+  The changes before the second checkpoint are committed.
+
+  SAVEPOINT FLOW:
+
+  START TRANSACTION
+          |
+          v
+      OPERATION 1
+          |
+          v
+      SAVEPOINT A
+          |
+          v
+      OPERATION 2
+          |
+          v
+      SAVEPOINT B
+          |
+          v
+      OPERATION 3
+          |
+          v
+      ROLLBACK TO B
+          |
+          v
+      OPERATION 3 CANCELLED
+          |
+          v
+        COMMIT
+
+  IMPORTANT:
+
+  1. ROLLBACK TO SAVEPOINT does not end the transaction.
+
+  2. COMMIT removes all savepoints.
+
+  3. Full ROLLBACK removes all savepoints.
+
+  4. SAVEPOINT names must be unique within the transaction in
+    practical use. Reusing a name replaces the existing savepoint
+    with that name.
+
+  5. RELEASE SAVEPOINT removes a savepoint without rolling back.
+
+
+  ======================================================================
+  8. COMPLETE DIFFERENCE: COMMIT, ROLLBACK AND SAVEPOINT
+  ======================================================================
+
+  +----------------------+------------------------------------------+
+  | COMMAND              | PURPOSE                                  |
+  +----------------------+------------------------------------------+
+  | COMMIT               | Permanently saves transaction changes   |
+  | ROLLBACK             | Cancels all uncommitted changes         |
+  | SAVEPOINT            | Creates a checkpoint                    |
+  | ROLLBACK TO          | Cancels changes after a checkpoint      |
+  | RELEASE SAVEPOINT    | Removes a checkpoint                    |
+  +----------------------+------------------------------------------+
+
+
+  ======================================================================
+  9. TRANSACTION STATES
+  ======================================================================
+
+  A transaction passes through different stages.
+
+  1. ACTIVE
+
+  The transaction is executing SQL operations.
+
+  2. PARTIALLY COMMITTED
+
+  The final statement has executed, but the transaction has not
+  necessarily completed its commit process.
+
+  3. COMMITTED
+
+  The transaction has successfully committed.
+
+  4. FAILED
+
+  The transaction cannot continue normally because of an error
+  or failure.
+
+  5. ABORTED
+
+  The transaction has been rolled back.
+
+  SIMPLIFIED FLOW:
+
+  START
+    |
+    v
+  ACTIVE
+    |
+    +----------------------+
+    |                      |
+    v                      v
+  COMMIT                 ERROR
+    |                      |
+    v                      v
+  COMMITTED             FAILED
+                          |
+                          v
+                        ROLLBACK
+                          |
+                          v
+                        ABORTED
+
+
+  ======================================================================
+  10. INTRODUCTION TO CONCURRENCY CONTROL
+  ======================================================================
+
+  Concurrency means multiple transactions execute at the same time
+  or overlap in their execution.
+
+  Concurrency control manages these simultaneous transactions.
+
+  WHY IS IT REQUIRED?
+
+  Suppose a product has only one unit in stock.
+
+  Two customers try to purchase it simultaneously.
+
+  Transaction A:
+      Reads stock = 1.
+
+  Transaction B:
+      Reads stock = 1.
+
+  Transaction A:
+      Purchases one unit.
+
+  Transaction B:
+      Purchases one unit.
+
+  Without proper concurrency control, both transactions might
+  believe that the product is available.
+
+  This can result in incorrect stock values or overselling.
+
+  Concurrency control helps prevent such problems.
+
+
+  ======================================================================
+  11. COMMON CONCURRENCY PROBLEMS
+  ======================================================================
+
+  There are several important concurrency problems.
+
+      1. Dirty Read
+      2. Non-Repeatable Read
+      3. Phantom Read
+      4. Lost Update
+
+  --------------------------------------------------
+  A. DIRTY READ
+  --------------------------------------------------
+
+  A dirty read happens when one transaction reads data modified
+  by another transaction that has not yet committed.
+
+  EXAMPLE:
+
+  Initial balance:
+
+  Account A = 10000
+
+  Transaction A:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = 5000
+  WHERE account_id = 1;
+
+  The change is not committed yet.
+
+  Transaction B:
+
+  SELECT balance
+  FROM accounts
+  WHERE account_id = 1;
+
+  Suppose Transaction B reads 5000.
+
+  Now Transaction A executes:
+
+  ROLLBACK;
+
+  The actual balance returns to 10000.
+
+  But Transaction B already read the uncommitted value 5000.
+
+  That is a DIRTY READ.
+
+  FLOW:
+
+  TRANSACTION A                 TRANSACTION B
+  -------------                 -------------
+  UPDATE balance = 5000
+                                READ balance = 5000
+  ROLLBACK
+                                Uses incorrect value
+
+  SOLUTION:
+
+  Use an isolation level that prevents dirty reads.
+
+  InnoDB's default REPEATABLE READ isolation level prevents dirty
+  reads.
+
+
+  --------------------------------------------------
+  B. NON-REPEATABLE READ
+  --------------------------------------------------
+
+  A non-repeatable read happens when the same transaction reads
+  the same row twice and gets different values because another
+  transaction committed an update in between.
+
+  EXAMPLE:
+
+  Initial balance = 10000
+
+  TRANSACTION A:
+
+  START TRANSACTION;
+
+  SELECT balance
+  FROM accounts
+  WHERE account_id = 1;
+
+  Result:
+  10000
+
+  TRANSACTION B:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = 7000
+  WHERE account_id = 1;
+
+  COMMIT;
+
+  TRANSACTION A:
+
+  SELECT balance
+  FROM accounts
+  WHERE account_id = 1;
+
+  Under READ COMMITTED, Transaction A may now read:
+
+  7000
+
+  First read  = 10000
+  Second read = 7000
+
+  This is a NON-REPEATABLE READ.
+
+  SOLUTION:
+
+  Use REPEATABLE READ or SERIALIZABLE isolation.
+
+  InnoDB's default REPEATABLE READ isolation provides a consistent
+  snapshot for ordinary consistent reads within the transaction.
+
+
+  --------------------------------------------------
+  C. PHANTOM READ
+  --------------------------------------------------
+
+  A phantom read happens when the same transaction executes the
+  same range query twice and sees a different set of rows because
+  another transaction inserted or deleted matching rows and
+  committed in between.
+
+  EXAMPLE:
+
+  Transaction A:
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM employees
+  WHERE salary > 50000;
+
+  First result:
+
+  +----+---------+--------+
+  | id | name    | salary |
+  +----+---------+--------+
+  | 1  | Rahul   | 60000  |
+  | 2  | Priya   | 70000  |
+  +----+---------+--------+
+
+  Transaction B:
+
+  INSERT INTO employees (name, salary)
+  VALUES ('Arun', 65000);
+
+  COMMIT;
+
+  Transaction A executes the same query again.
+
+  Under READ COMMITTED, the second query may return:
+
+  +----+---------+--------+
+  | id | name    | salary |
+  +----+---------+--------+
+  | 1  | Rahul   | 60000  |
+  | 2  | Priya   | 70000  |
+  | 3  | Arun    | 65000  |
+  +----+---------+--------+
+
+  The new matching row is called a PHANTOM ROW.
+
+  IMPORTANT:
+
+  InnoDB's default REPEATABLE READ isolation uses a consistent
+  snapshot for ordinary SELECT statements, so repeated consistent
+  reads do not normally see newly committed phantom rows.
+
+  InnoDB also uses next-key locking for relevant locking range
+  reads to prevent certain phantom inserts.
+
+
+  --------------------------------------------------
+  D. LOST UPDATE
+  --------------------------------------------------
+
+  A lost update happens when two transactions read the same value
+  and then update it, causing one transaction's change to overwrite
+  the other's change.
+
+  EXAMPLE:
+
+  Initial stock = 10
+
+  Transaction A reads stock = 10.
+
+  Transaction B reads stock = 10.
+
+  Transaction A calculates:
+
+  10 - 2 = 8
+
+  Transaction B calculates:
+
+  10 - 3 = 7
+
+  Transaction A writes stock = 8.
+
+  Transaction B writes stock = 7.
+
+  Final stock = 7.
+
+  Expected stock = 5.
+
+  Transaction A's update is lost.
+
+  SOLUTION:
+
+  Use proper locking or atomic SQL updates.
+
+  Example:
+
+  UPDATE products
+  SET stock = stock - 2
+  WHERE id = 1
+  AND stock >= 2;
+
+  This performs the decrement inside the database.
+
+  For more complex operations, use transactions with SELECT ...
+  FOR UPDATE.
+
+
+  ======================================================================
+  12. TRANSACTION ISOLATION LEVELS
+  ======================================================================
+
+  An isolation level controls how much one transaction is isolated
+  from changes made by other concurrent transactions.
+
+  MySQL InnoDB supports four standard isolation levels:
+
+      1. READ UNCOMMITTED
+      2. READ COMMITTED
+      3. REPEATABLE READ
+      4. SERIALIZABLE
+
+  --------------------------------------------------
+  A. READ UNCOMMITTED
+  --------------------------------------------------
+
+  This is the lowest isolation level.
+
+  A transaction may read uncommitted changes from another
+  transaction.
+
+  Possible problems:
+
+      Dirty Read
+      Non-Repeatable Read
+      Phantom Read
+
+  Example:
+
+  SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts;
+
+  COMMIT;
+
+  Use carefully because it can expose uncommitted data.
+
+
+  --------------------------------------------------
+  B. READ COMMITTED
+  --------------------------------------------------
+
+  A transaction reads only committed data.
+
+  It prevents:
+
+      Dirty Read
+
+  It can still allow:
+
+      Non-Repeatable Read
+      Phantom Read
+
+  Each consistent read gets a fresh snapshot of committed data.
+
+  Example:
+
+  SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts;
+
+  COMMIT;
+
+
+  --------------------------------------------------
+  C. REPEATABLE READ
+  --------------------------------------------------
+
+  This is the default isolation level for MySQL InnoDB.
+
+  It prevents:
+
+      Dirty Read
+      Non-Repeatable Read
+
+  Ordinary consistent reads within the same transaction use the
+  same snapshot.
+
+  InnoDB also uses next-key locking for relevant locking range
+  reads to prevent phantom inserts.
+
+  Example:
+
+  SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts;
+
+  COMMIT;
+
+
+  --------------------------------------------------
+  D. SERIALIZABLE
+  --------------------------------------------------
+
+  This is the strictest standard isolation level.
+
+  It makes transactions behave as though they were executed
+  in a serial order.
+
+  It provides strong protection against concurrency anomalies.
+
+  However, it can reduce concurrency and increase blocking.
+
+  Example:
+
+  SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts;
+
+  COMMIT;
+
+
+  ======================================================================
+  13. ISOLATION LEVEL COMPARISON
+  ======================================================================
+
+  +------------------+-------------+------------------+----------+
+  | ISOLATION LEVEL  | DIRTY READ  | NON-REPEATABLE   | PHANTOM  |
+  |                  |             | READ             | READ     |
+  +------------------+-------------+------------------+----------+
+  | READ UNCOMMITTED | Possible    | Possible         | Possible |
+  | READ COMMITTED   | Prevented   | Possible         | Possible |
+  | REPEATABLE READ  | Prevented   | Prevented        | Prevented|
+  | SERIALIZABLE     | Prevented   | Prevented        | Prevented|
+  +------------------+-------------+------------------+----------+
+
+  NOTE:
+
+  This table describes the standard isolation-level behavior
+  relevant to MySQL InnoDB.
+
+  InnoDB's REPEATABLE READ has additional implementation details:
+  ordinary consistent reads use MVCC snapshots, while locking reads
+  use locks, including next-key locks for relevant ranges.
+
+
+  ======================================================================
+  14. CHECKING AND CHANGING ISOLATION LEVEL
+  ======================================================================
+
+  CHECK CURRENT ISOLATION LEVEL:
+
+  SELECT @@transaction_isolation;
+
+  CHANGE SESSION ISOLATION LEVEL:
+
+  SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+  Other options:
+
+  SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+  SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+  SET SESSION TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+  CHANGE GLOBAL ISOLATION LEVEL:
+
+  SET GLOBAL TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+  IMPORTANT:
+
+  SESSION:
+      Changes the default isolation level for the current connection.
+
+  GLOBAL:
+      Changes the default for new connections.
+
+  Changing the global setting does not change the isolation level
+  of existing sessions.
+
+  You can also set the isolation level for the next transaction:
+
+  SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+  This setting applies to the next transaction in the current
+  session, rather than changing the session default.
+
+
+  ======================================================================
+  15. INTRODUCTION TO LOCKING
+  ======================================================================
+
+  Locking is a concurrency control mechanism that controls access
+  to database records while transactions are executing.
+
+  It helps prevent conflicting operations.
+
+  Example:
+
+  Two users want to update the same bank account.
+
+  Locking helps coordinate their operations so that updates do
+  not incorrectly overwrite each other.
+
+  IMPORTANT LOCK TYPES:
+
+      1. Shared Lock
+      2. Exclusive Lock
+      3. Intention Locks
+      4. Record Locks
+      5. Gap Locks
+      6. Next-Key Locks
+
+
+  ======================================================================
+  16. SHARED LOCK (S LOCK)
+  ======================================================================
+
+  A shared lock allows a transaction to read a record.
+
+  Multiple transactions can hold shared locks on the same record.
+
+  However, a conflicting exclusive lock cannot be acquired while
+  the shared locks are held.
+
+  SYNTAX:
+
+  SELECT *
+  FROM accounts
+  WHERE account_id = 1
+  FOR SHARE;
+
+  EXAMPLE:
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts
+  WHERE account_id = 1
+  FOR SHARE;
+
+  COMMIT;
+
+  EXPLANATION:
+
+  FOR SHARE requests shared locks on the rows read.
+
+  Other transactions may also read the locked rows using compatible
+  locks, but conflicting updates or exclusive locks must wait.
+
+
+  ======================================================================
+  17. EXCLUSIVE LOCK (X LOCK)
+  ======================================================================
+
+  An exclusive lock is used when a transaction needs to modify
+  a record.
+
+  Only one transaction can hold a conflicting exclusive lock
+  on a particular record at a time.
+
+  SYNTAX:
+
+  SELECT *
+  FROM accounts
+  WHERE account_id = 1
+  FOR UPDATE;
+
+  EXAMPLE:
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts
+  WHERE account_id = 1
+  FOR UPDATE;
+
+  UPDATE accounts
+  SET balance = balance - 1000
+  WHERE account_id = 1;
+
+  COMMIT;
+
+  EXPLANATION:
+
+  FOR UPDATE requests exclusive locks on the rows read.
+
+  Other transactions attempting conflicting updates must wait
+  until the lock is released.
+
+  IMPORTANT:
+
+  FOR UPDATE should be used inside an active transaction when
+  you need to protect rows across multiple statements.
+
+  In autocommit mode, a locking read without an explicit transaction
+  does not provide the same multi-statement protection.
+
+
+  ======================================================================
+  18. SHARED LOCK VS EXCLUSIVE LOCK
+  ======================================================================
+
+  +----------------------+----------------------+------------------+
+  | FEATURE              | SHARED LOCK          | EXCLUSIVE LOCK   |
+  +----------------------+----------------------+------------------+
+  | Main purpose         | Reading              | Modification     |
+  | Multiple holders     | Compatible S locks   | One X lock       |
+  | Conflicting updates  | Must wait            | Must wait        |
+  | SQL example          | FOR SHARE            | FOR UPDATE       |
+  +----------------------+----------------------+------------------+
+
+  NOTE:
+
+  Lock compatibility is more detailed than this simple table.
+  InnoDB also uses intention locks and other lock types internally.
+
+
+  ======================================================================
+  19. RECORD LOCK
+  ======================================================================
+
+  A record lock locks an index record.
+
+  Example:
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts
+  WHERE account_id = 1
+  FOR UPDATE;
+
+  COMMIT;
+
+  Because account_id is a primary key, InnoDB can use an index
+  record lock for the matching record.
+
+  Record locks help protect specific rows from conflicting
+  concurrent modifications.
+
+
+  ======================================================================
+  20. GAP LOCK
+  ======================================================================
+
+  A gap lock locks a gap between index records.
+
+  It prevents other transactions from inserting records into
+  that protected index range.
+
+  Example:
+
+  Suppose indexed employee IDs are:
+
+  10, 20, 30, 40
+
+  There are gaps between these records.
+
+  A gap lock may protect a range such as the gap between 20 and 30.
+
+  This can prevent another transaction from inserting a matching
+  index value into that protected gap.
+
+  Gap locks are important for preventing phantom inserts in
+  relevant InnoDB locking reads.
+
+  NOTE:
+
+  Gap locking behavior depends on the isolation level, query,
+  index and execution plan.
+
+  Under READ COMMITTED, InnoDB generally disables gap locking
+  for searches and index scans, except for foreign-key and
+  duplicate-key checking.
+
+
+  ======================================================================
+  21. NEXT-KEY LOCK
+  ======================================================================
+
+  A next-key lock combines:
+
+      1. Record lock
+      2. Gap lock before the record
+
+  It protects an index record and the gap preceding it.
+
+  InnoDB uses next-key locking in relevant locking range reads
+  under REPEATABLE READ.
+
+  PURPOSE:
+
+      Prevent conflicting modifications.
+      Prevent certain phantom inserts.
+      Maintain range consistency.
+
+
+  ======================================================================
+  22. INTENTION LOCKS
+  ======================================================================
+
+  Intention locks indicate that a transaction intends to lock
+  rows within a table.
+
+  Two important types:
+
+      1. Intention Shared (IS)
+      2. Intention Exclusive (IX)
+
+  IS:
+      Indicates that a transaction intends to acquire shared
+      locks on rows in the table.
+
+  IX:
+      Indicates that a transaction intends to acquire exclusive
+      locks on rows in the table.
+
+  These locks help InnoDB coordinate row-level and table-level
+  locking.
+
+  They are generally managed automatically by InnoDB.
+
+
+  ======================================================================
+  23. ROW-LEVEL LOCKING VS TABLE-LEVEL LOCKING
+  ======================================================================
+
+  ROW-LEVEL LOCKING:
+
+  Locks individual index records or ranges.
+
+  Advantages:
+
+      1. Better concurrency for independent rows.
+      2. Multiple transactions can work on different records.
+      3. Useful for transactional applications.
+
+  TABLE-LEVEL LOCKING:
+
+  Locks an entire table.
+
+  Example:
+
+  LOCK TABLES employees WRITE;
+
+  This requests a table-level write lock.
+
+  Unlock:
+
+  UNLOCK TABLES;
+
+  IMPORTANT:
+
+  LOCK TABLES has special transaction and implicit-commit
+  behavior in MySQL. Do not mix it casually with ordinary
+  InnoDB transactions.
+
+  InnoDB mainly uses row-level locking for normal data operations,
+  but also uses table-level intention locks and metadata locks.
+
+
+  ======================================================================
+  24. DEADLOCK
+  ======================================================================
+
+  A deadlock occurs when two or more transactions are waiting
+  for locks held by each other.
+
+  EXAMPLE:
+
+  Suppose there are two accounts:
+
+  Account A
+  Account B
+
+  TRANSACTION 1:
+
+  Locks Account A.
+
+  Then requests a lock on Account B.
+
+  TRANSACTION 2:
+
+  Locks Account B.
+
+  Then requests a lock on Account A.
+
+  Now:
+
+  Transaction 1 waits for Transaction 2.
+
+  Transaction 2 waits for Transaction 1.
+
+  Neither can continue.
+
+  This is a DEADLOCK.
+
+  FLOW:
+
+  TRANSACTION 1              TRANSACTION 2
+  -------------              -------------
+  LOCK ACCOUNT A
+                            LOCK ACCOUNT B
+  REQUEST ACCOUNT B
+                            REQUEST ACCOUNT A
+  WAITING                    WAITING
+
+  DEADLOCK OCCURS.
+
+  MySQL InnoDB detects deadlocks and normally chooses one
+  transaction as the victim.
+
+  The victim transaction is rolled back so the other transaction
+  can continue.
+
+  IMPORTANT:
+
+  Your application must be prepared to retry a transaction
+  that fails due to a deadlock.
+
+
+  ======================================================================
+  25. PRACTICAL DEADLOCK EXAMPLE
+  ======================================================================
+
+  Use two separate MySQL connections.
+
+  CONNECTION 1:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = balance - 100
+  WHERE account_id = 1;
+
+  CONNECTION 2:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = balance - 100
+  WHERE account_id = 2;
+
+  Now execute in CONNECTION 1:
+
+  UPDATE accounts
+  SET balance = balance + 100
+  WHERE account_id = 2;
+
+  This waits because Connection 2 holds the conflicting lock.
+
+  Now execute in CONNECTION 2:
+
+  UPDATE accounts
+  SET balance = balance + 100
+  WHERE account_id = 1;
+
+  This creates a circular waiting condition.
+
+  InnoDB detects the deadlock and rolls back one transaction.
+
+  The exact victim is chosen by InnoDB; it is not guaranteed to
+  be a particular connection.
+
+
+  ======================================================================
+  26. HOW TO PREVENT DEADLOCKS
+  ======================================================================
+
+  1. Access rows in a consistent order.
+
+  Example:
+
+  Always lock Account A before Account B.
+
+  2. Keep transactions short.
+
+  3. Avoid unnecessary queries inside transactions.
+
+  4. Use proper indexes.
+
+  5. Avoid locking more rows than necessary.
+
+  6. Commit transactions as soon as the work is complete.
+
+  7. Handle deadlock errors in application code.
+
+  8. Retry failed transactions when appropriate.
+
+  9. Avoid user interaction while holding database locks.
+
+  10. Design queries carefully to reduce unnecessary lock ranges.
+
+
+  ======================================================================
+  27. MVCC (MULTI-VERSION CONCURRENCY CONTROL)
+  ======================================================================
+
+  MVCC stands for:
+
+  MULTI-VERSION CONCURRENCY CONTROL.
+
+  It is a database technique that allows multiple transactions
+  to access different versions of data.
+
+  MySQL InnoDB uses MVCC.
+
+  PURPOSE:
+
+  MVCC helps readers access a consistent version of data without
+  blocking ordinary writers in many situations.
+
+  EXAMPLE:
+
+  Initial balance = 10000
+
+  Transaction A reads the balance.
+
+  Transaction B updates the balance to 7000 and commits.
+
+  Under an appropriate consistent-read snapshot, Transaction A
+  can continue reading the older version of the row.
+
+  Transaction A does not necessarily need to wait for Transaction B.
+
+  HOW DOES MVCC WORK?
+
+  InnoDB maintains internal information about row versions.
+
+  Important concepts:
+
+      1. Transaction ID
+      2. Undo Log
+      3. Read View
+      4. Consistent Read
+
+  A. TRANSACTION ID
+
+  InnoDB assigns transaction identifiers to transactions.
+
+  These identifiers help determine which changes are visible
+  to a transaction.
+
+  B. UNDO LOG
+
+  Undo logs store information needed to reconstruct previous
+  versions of modified rows.
+
+  They support:
+
+      1. Transaction rollback.
+      2. Consistent reads.
+      3. MVCC.
+
+  C. READ VIEW
+
+  A read view determines which transaction changes are visible
+  to a consistent read.
+
+  D. CONSISTENT READ
+
+  A normal SELECT under InnoDB's consistent-read behavior can
+  read a version of the data based on its snapshot.
+
+  SIMPLIFIED FLOW:
+
+  TRANSACTION A STARTS
+          |
+          v
+  CREATES / USES READ VIEW
+          |
+          v
+  TRANSACTION B UPDATES ROW
+          |
+          v
+  NEW ROW VERSION CREATED
+          |
+          v
+  OLD VERSION INFORMATION IN UNDO LOG
+          |
+          v
+  TRANSACTION A CAN READ ITS VISIBLE VERSION
+
+  IMPORTANT:
+
+  MVCC does not mean every read is lock-free.
+
+  SELECT ... FOR UPDATE and SELECT ... FOR SHARE are locking reads.
+
+  UPDATE and DELETE also acquire locks.
+
+  MVCC works together with locking to provide concurrency control.
+
+
+  ======================================================================
+  28. MVCC VS LOCKING
+  ======================================================================
+
+  +----------------------+------------------------------------------+
+  | MVCC                 | LOCKING                                  |
+  +----------------------+------------------------------------------+
+  | Uses row versions    | Uses locks                               |
+  | Supports snapshots   | Coordinates conflicting operations       |
+  | Helps consistent    | Protects rows and index ranges           |
+  | reads                |                                          |
+  | Reduces read/write   | May cause transactions to wait           |
+  | blocking             |                                          |
+  +----------------------+------------------------------------------+
+
+  IMPORTANT:
+
+  MVCC and locking are not competing technologies.
+
+  InnoDB uses both.
+
+  MVCC helps ordinary consistent reads.
+
+  Locks protect modifications and locking reads.
+
+
+  ======================================================================
+  29. CONSISTENT READ VS LOCKING READ
+  ======================================================================
+
+  CONSISTENT READ:
+
+  A normal SELECT statement.
+
+  Example:
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts
+  WHERE account_id = 1;
+
+  COMMIT;
+
+  Under InnoDB REPEATABLE READ, ordinary consistent reads
+  normally use the transaction's snapshot.
+
+  LOCKING READ:
+
+  A SELECT statement that requests locks.
+
+  Example:
+
+  START TRANSACTION;
+
+  SELECT *
+  FROM accounts
+  WHERE account_id = 1
+  FOR UPDATE;
+
+  COMMIT;
+
+  This requests an exclusive lock on the matching records.
+
+  DIFFERENCE:
+
+  +----------------------+----------------------+------------------+
+  | FEATURE              | CONSISTENT READ      | LOCKING READ     |
+  +----------------------+----------------------+------------------+
+  | Example              | SELECT               | SELECT FOR UPDATE|
+  | Main purpose         | Read a snapshot      | Lock records     |
+  | Uses MVCC            | Yes                  | Not as a normal  |
+  |                      |                      | snapshot read    |
+  | Requests row locks   | No                   | Yes              |
+  +----------------------+----------------------+------------------+
+
+
+  ======================================================================
+  30. PRACTICAL PROJECT: SAFE BANK TRANSFER
+  ======================================================================
+
+  REQUIREMENT:
+
+  Transfer Rs. 2,000 from Account A to Account B.
+
+  Conditions:
+
+      1. Account A must exist.
+      2. Account B must exist.
+      3. Account A must have sufficient balance.
+      4. Both updates must succeed.
+      5. If any operation fails, roll back everything.
+
+  SQL:
+
+  START TRANSACTION;
+
+  -- Lock the sender account
+  SELECT balance
+  FROM accounts
+  WHERE account_id = 1
+  FOR UPDATE;
+
+  -- Check that the sender has sufficient balance
+  UPDATE accounts
+  SET balance = balance - 2000
+  WHERE account_id = 1
+  AND balance >= 2000;
+
+  -- Add money to receiver account
+  UPDATE accounts
+  SET balance = balance + 2000
+  WHERE account_id = 2;
+
+  COMMIT;
+
+  IMPORTANT:
+
+  This is an illustrative transaction sequence.
+
+  In production, application code must check that the sender
+  UPDATE affected exactly one row and that the receiver exists
+  and was updated exactly once.
+
+  If either condition fails, issue ROLLBACK instead of COMMIT.
+
+  Also, handle errors and deadlocks in the application.
+
+  For a more robust implementation, use a stored procedure or
+  backend transaction logic that checks all required conditions
+  before committing.
+
+
+  ======================================================================
+  31. MYSQL TRANSACTION ERROR HANDLING
+  ======================================================================
+
+  When a transaction fails, the application must handle the error.
+
+  Example:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = balance - 1000
+  WHERE account_id = 1;
+
+  -- Suppose an error occurs here.
+
+  ROLLBACK;
+
+  The uncommitted changes are cancelled.
+
+  IMPORTANT MYSQL BEHAVIOR:
+
+  Not every SQL error automatically rolls back the entire
+  transaction.
+
+  Some errors roll back only the failing statement.
+
+  Deadlocks normally cause InnoDB to roll back the entire
+  chosen victim transaction.
+
+  Lock wait timeouts normally roll back the waiting statement
+  by default, not necessarily the entire transaction.
+
+  Therefore, application code should explicitly decide whether
+  to roll back the transaction after an error.
+
+
+  ======================================================================
+  32. MYSQL LOCK WAIT TIMEOUT
+  ======================================================================
+
+  A lock wait timeout occurs when a transaction waits too long
+  to acquire a lock.
+
+  MySQL has a setting:
+
+  innodb_lock_wait_timeout
+
+  Check:
+
+  SHOW VARIABLES LIKE 'innodb_lock_wait_timeout';
+
+  Example:
+
+  Transaction A:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = balance - 100
+  WHERE account_id = 1;
+
+  Do not commit yet.
+
+  Transaction B:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = balance + 100
+  WHERE account_id = 1;
+
+  Transaction B must wait for Transaction A's conflicting lock.
+
+  If the wait exceeds the configured timeout, MySQL returns a
+  lock wait timeout error.
+
+  NOTE:
+
+  A lock wait timeout is different from a deadlock.
+
+  Deadlock:
+      Circular waiting between transactions.
+
+  Lock wait timeout:
+      A transaction waits longer than the allowed duration.
+
+
+  ======================================================================
+  33. USEFUL MYSQL COMMANDS FOR LOCK INSPECTION
+  ======================================================================
+
+  A. CHECK INNODB STATUS
+
+  SHOW ENGINE INNODB STATUS;
+
+  Displays useful InnoDB diagnostic information, including
+  recent deadlock information.
+
+  B. CHECK PROCESS LIST
+
+  SHOW FULL PROCESSLIST;
+
+  Displays running database sessions and their states.
+
+  C. CHECK TRANSACTION INFORMATION
+
+  SELECT *
+  FROM INFORMATION_SCHEMA.INNODB_TRX;
+
+  D. CHECK LOCK INFORMATION
+
+  SELECT *
+  FROM performance_schema.data_locks;
+
+  E. CHECK LOCK WAIT INFORMATION
+
+  SELECT *
+  FROM performance_schema.data_lock_waits;
+
+  NOTE:
+
+  The availability and amount of diagnostic information depend
+  on MySQL version, permissions and Performance Schema settings.
+
+
+  ======================================================================
+  34. IMPORTANT MYSQL TRANSACTION RULES
+  ======================================================================
+
+  1. InnoDB supports transactions.
+
+  2. MyISAM does not support transactions.
+
+  3. COMMIT makes transaction changes permanent.
+
+  4. ROLLBACK cancels uncommitted transactional changes.
+
+  5. SAVEPOINT creates a checkpoint inside a transaction.
+
+  6. DDL statements can cause implicit commits.
+
+  7. Autocommit is enabled by default in MySQL.
+
+  8. InnoDB uses MVCC.
+
+  9. InnoDB uses row-level locking and other internal locks.
+
+  10. The default InnoDB isolation level is REPEATABLE READ.
+
+  11. Deadlocks are detected automatically by InnoDB.
+
+  12. A transaction should be kept as short as practical.
+
+  13. Indexes can reduce the number of records that need to be
+      examined and locked.
+
+  14. A locking read should be used when an application must
+      read and then safely modify specific records.
+
+  15. Applications should handle deadlocks and lock wait timeouts.
+
+
+  ======================================================================
+  35. REAL-WORLD APPLICATION: FOOD ORDER MANAGEMENT
+  ======================================================================
+
+  Consider an online food ordering application.
+
+  Tables:
+
+      products
+      orders
+      order_items
+      payments
+
+  Suppose a customer purchases two units of a product.
+
+  Initial stock:
+
+  Product A = 10
+
+  Customer orders 2 units.
+
+  The application needs to:
+
+      1. Check available stock.
+      2. Lock the product row.
+      3. Reduce stock.
+      4. Create an order.
+      5. Create order items.
+      6. Commit the transaction.
+
+  SIMPLIFIED SQL:
+
+  START TRANSACTION;
+
+  -- Lock product row
+  SELECT stock
+  FROM products
+  WHERE id = 1
+  FOR UPDATE;
+
+  -- Reduce stock only if enough is available
+  UPDATE products
+  SET stock = stock - 2
+  WHERE id = 1
+  AND stock >= 2;
+
+  -- Insert order
+  INSERT INTO orders (customer_id, status)
+  VALUES (101, 'PENDING');
+
+  -- Insert order item
+  INSERT INTO order_items (order_id, product_id, quantity)
+  VALUES (LAST_INSERT_ID(), 1, 2);
+
+  COMMIT;
+
+  IMPORTANT:
+
+  This is an illustrative example.
+
+  In production, capture the generated order ID immediately after
+  inserting the order, before executing another INSERT.
+
+  Also check the affected row count of the stock UPDATE.
+
+  If the stock update affects zero rows, roll back the transaction.
+
+  Payment processing may involve an external payment gateway.
+  A database transaction cannot automatically roll back an external
+  payment. Such workflows need additional application-level
+  coordination, such as payment authorization/capture and
+  compensation logic.
+
+
+  ======================================================================
+  36. INTERVIEW QUESTIONS
+  ======================================================================
+
+  Q1. What is a transaction?
+
+  A:
+  A transaction is a group of SQL operations treated as one
+  logical unit of work.
+
+  Q2. What are ACID properties?
+
+  A:
+  Atomicity, Consistency, Isolation and Durability.
+
+  Q3. What is COMMIT?
+
+  A:
+  COMMIT permanently saves the changes made in the transaction.
+
+  Q4. What is ROLLBACK?
+
+  A:
+  ROLLBACK cancels uncommitted transactional changes.
+
+  Q5. What is SAVEPOINT?
+
+  A:
+  SAVEPOINT creates a checkpoint inside a transaction.
+
+  Q6. What is autocommit?
+
+  A:
+  Autocommit automatically commits each successful standalone
+  statement when no explicit transaction is active.
+
+  Q7. What is concurrency control?
+
+  A:
+  It manages simultaneous transactions to maintain data
+  consistency and prevent concurrency problems.
+
+  Q8. What is a dirty read?
+
+  A:
+  Reading data modified by another transaction before it commits.
+
+  Q9. What is a non-repeatable read?
+
+  A:
+  Reading the same row twice and getting different committed
+  values within one transaction.
+
+  Q10. What is a phantom read?
+
+  A:
+  Repeated range queries return different sets of matching rows
+  because another transaction committed matching inserts or
+  deletes.
+
+  Q11. What is a lost update?
+
+  A:
+  One transaction's update overwrites another transaction's change.
+
+  Q12. What are isolation levels?
+
+  A:
+  READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ and SERIALIZABLE.
+
+  Q13. What is the default isolation level in MySQL InnoDB?
+
+  A:
+  REPEATABLE READ.
+
+  Q14. What is a shared lock?
+
+  A:
+  A lock that allows compatible shared readers but blocks
+  conflicting exclusive operations.
+
+  Q15. What is an exclusive lock?
+
+  A:
+  A lock used to protect records being modified.
+
+  Q16. What is a deadlock?
+
+  A:
+  A circular waiting condition in which transactions wait for
+  locks held by one another.
+
+  Q17. How does MySQL handle deadlocks?
+
+  A:
+  InnoDB detects the deadlock and rolls back one transaction
+  as the victim.
+
+  Q18. What is MVCC?
+
+  A:
+  Multi-Version Concurrency Control. It allows transactions to
+  read appropriate versions of rows using snapshots and undo data.
+
+  Q19. What is an undo log?
+
+  A:
+  It stores information needed to roll back changes and reconstruct
+  older row versions.
+
+  Q20. What is a locking read?
+
+  A:
+  A SELECT statement that requests locks, such as SELECT FOR UPDATE.
+
+  Q21. What is the difference between MVCC and locking?
+
+  A:
+  MVCC provides version-based consistent reads. Locking coordinates
+  conflicting modifications and locking reads.
+
+  Q22. What is a lock wait timeout?
+
+  A:
+  It occurs when a transaction waits longer than the configured
+  time to acquire a lock.
+
+  Q23. Can we use COMMIT with MyISAM?
+
+  A:
+  MyISAM does not support transactional rollback or commit behavior.
+
+  Q24. Why should transactions be short?
+
+  A:
+  Long transactions can hold locks longer, increase contention
+  and increase the chance of deadlocks.
+
+
+  ======================================================================
+  37. PRACTICE QUESTIONS
+  ======================================================================
+
+  BASIC LEVEL:
+
+  1. Create an accounts table using InnoDB.
+
+  2. Insert two accounts.
+
+  3. Transfer money using START TRANSACTION and COMMIT.
+
+  4. Transfer money using START TRANSACTION and ROLLBACK.
+
+  5. Use SAVEPOINT and ROLLBACK TO SAVEPOINT.
+
+  6. Check the autocommit setting.
+
+  INTERMEDIATE LEVEL:
+
+  7. Explain dirty read with two MySQL connections.
+
+  8. Explain non-repeatable read with two connections.
+
+  9. Explain phantom read with a range query.
+
+  10. Change the session isolation level to READ COMMITTED.
+
+  11. Change the session isolation level to SERIALIZABLE.
+
+  12. Use SELECT FOR UPDATE.
+
+  13. Use SELECT FOR SHARE.
+
+  14. Demonstrate a lock wait timeout using two connections.
+
+  ADVANCED LEVEL:
+
+  15. Create a deadlock using two separate MySQL connections.
+
+  16. Inspect the deadlock using SHOW ENGINE INNODB STATUS.
+
+  17. Explain the purpose of undo logs.
+
+  18. Explain how MVCC works in InnoDB.
+
+  19. Compare consistent reads and locking reads.
+
+  20. Build a safe product-stock deduction transaction.
+
+  21. Explain how database transactions protect an online order.
+
+  22. Explain why a payment gateway operation cannot be rolled back
+      by an ordinary MySQL ROLLBACK.
+
+
+  ======================================================================
+  38. QUICK REVISION
+  ======================================================================
+
+  TRANSACTION:
+      A group of SQL operations treated as one logical unit.
+
+  ACID:
+      Atomicity
+      Consistency
+      Isolation
+      Durability
+
+  COMMIT:
+      Saves changes permanently.
+
+  ROLLBACK:
+      Cancels uncommitted changes.
+
+  SAVEPOINT:
+      Creates a transaction checkpoint.
+
+  AUTOCOMMIT:
+      Automatically commits successful standalone statements.
+
+  CONCURRENCY:
+      Multiple transactions executing simultaneously or overlapping.
+
+  DIRTY READ:
+      Reading uncommitted data.
+
+  NON-REPEATABLE READ:
+      Same row gives different values on repeated reads.
+
+  PHANTOM READ:
+      Repeated range queries return different matching rows.
+
+  LOST UPDATE:
+      One transaction overwrites another transaction's update.
+
+  ISOLATION LEVELS:
+      READ UNCOMMITTED
+      READ COMMITTED
+      REPEATABLE READ
+      SERIALIZABLE
+
+  LOCKING:
+      Controls concurrent access to records and index ranges.
+
+  SHARED LOCK:
+      FOR SHARE
+
+  EXCLUSIVE LOCK:
+      FOR UPDATE
+
+  DEADLOCK:
+      Circular waiting between transactions.
+
+  MVCC:
+      Multi-Version Concurrency Control.
+
+  UNDO LOG:
+      Helps rollback and reconstruct older row versions.
+
+  DEFAULT MYSQL INNODB ISOLATION:
+      REPEATABLE READ.
+
+
+  ======================================================================
+  END OF TOPIC:
+  SQL TRANSACTIONS AND CONCURRENCY CONTROL
+  ======================================================================
+
