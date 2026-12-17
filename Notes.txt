@@ -2870,3 +2870,409 @@
     | 24    | ANY                 | Compares against at least one value   |
     | 25    | ALL                 | Compares against every value          |
     +-------+---------------------+--------------------------------------+
+  4. DATA CONTROL LANGUAGE
+    1. WHAT IS DCL?
+    ----------------
+
+    DCL stands for Data Control Language.
+
+    DCL is used to manage database security by controlling
+    the permissions and privileges assigned to database users.
+
+    Main purposes:
+    - Grant permissions to users.
+    - Revoke permissions from users.
+    - Restrict unauthorized database access.
+    - Manage user-level privileges.
+
+    DCL COMMANDS:
+    +----------+----------------------------------------------+
+    | COMMAND  | PURPOSE                                      |
+    +----------+----------------------------------------------+
+    | GRANT    | Gives privileges to a user                   |
+    | REVOKE   | Removes privileges from a user               |
+    +----------+----------------------------------------------+
+
+
+    2. DATABASE USER MANAGEMENT
+    ----------------------------
+
+    Before assigning permissions, we need a database user.
+
+    2.1 CREATE USER
+
+    Syntax:
+
+    CREATE USER 'username'@'host'
+    IDENTIFIED BY 'password';
+
+    Example:
+
+    CREATE USER 'rahul'@'localhost'
+    IDENTIFIED BY 'rahul123';
+
+    -- Creates a user named rahul.
+    -- localhost means the user connects from the same machine.
+
+
+    2.2 SHOW USERS
+
+    SELECT user, host
+    FROM mysql.user;
+
+    -- Displays MySQL accounts.
+    -- Requires sufficient permission to access mysql.user.
+
+
+    2.3 DROP USER
+
+    Syntax:
+
+    DROP USER 'username'@'host';
+
+    Example:
+
+    DROP USER 'rahul'@'localhost';
+
+    -- Permanently removes the specified MySQL account.
+
+
+    3. GRANT COMMAND
+    ----------------
+
+    GRANT is used to assign privileges to a database user.
+
+    Syntax:
+
+    GRANT privilege_name
+    ON database_name.table_name
+    TO 'username'@'host';
+
+    Example:
+
+    GRANT SELECT
+    ON college.students
+    TO 'rahul'@'localhost';
+
+    -- Rahul can only retrieve records from students table.
+
+
+    3.1 GRANT ALL PRIVILEGES
+
+    Syntax:
+
+    GRANT ALL PRIVILEGES
+    ON database_name.*
+    TO 'username'@'host';
+
+    Example:
+
+    GRANT ALL PRIVILEGES
+    ON college.*
+    TO 'rahul'@'localhost';
+
+    -- Gives all privileges available at this database scope.
+    -- Does not automatically give every global or administrative privilege.
+
+
+    3.2 GRANT MULTIPLE PRIVILEGES
+
+    Syntax:
+
+    GRANT privilege1, privilege2, privilege3
+    ON database_name.table_name
+    TO 'username'@'host';
+
+    Example:
+
+    GRANT SELECT, INSERT, UPDATE
+    ON college.students
+    TO 'rahul'@'localhost';
+
+    -- Rahul can:
+    -- 1. Read records.
+    -- 2. Insert records.
+    -- 3. Update records.
+    -- Rahul cannot DELETE records using this grant.
+
+
+    3.3 GRANT PERMISSIONS ON ALL DATABASES
+
+    Syntax:
+
+    GRANT privilege_name
+    ON *.*
+    TO 'username'@'host';
+
+    Example:
+
+    GRANT SELECT
+    ON *.*
+    TO 'rahul'@'localhost';
+
+    -- Grants SELECT permission on all databases and tables
+    -- covered by this global privilege.
+
+
+    4. TYPES OF PRIVILEGES
+    -----------------------
+
+    MySQL provides different types of privileges.
+
+    +--------------------+--------------------------------------+
+    | PRIVILEGE          | PURPOSE                              |
+    +--------------------+--------------------------------------+
+    | SELECT             | Read records                         |
+    | INSERT             | Insert new records                   |
+    | UPDATE             | Modify existing records              |
+    | DELETE             | Delete records                       |
+    | CREATE             | Create databases and tables          |
+    | DROP               | Drop databases and tables            |
+    | ALTER              | Modify table structure               |
+    | INDEX              | Create and drop indexes              |
+    | REFERENCES         | Create foreign key references        |
+    | EXECUTE            | Execute stored procedures/functions |
+    | CREATE VIEW        | Create views                         |
+    | SHOW VIEW          | View view definitions                |
+    | CREATE ROUTINE     | Create stored procedures/functions  |
+    | ALTER ROUTINE      | Modify or drop routines              |
+    | TRIGGER            | Create or drop triggers              |
+    | CREATE USER        | Create or modify user accounts       |
+    | GRANT OPTION       | Grant privileges to other users      |
+    +--------------------+--------------------------------------+
+
+
+    5. REVOKE COMMAND
+    ------------------
+
+    REVOKE is used to remove previously granted privileges
+    from a database user.
+
+    Syntax:
+
+    REVOKE privilege_name
+    ON database_name.table_name
+    FROM 'username'@'host';
+
+    Example:
+
+    REVOKE INSERT
+    ON college.students
+    FROM 'rahul'@'localhost';
+
+    -- Removes INSERT permission from Rahul.
+    -- Other permissions remain unchanged.
+
+
+    5.1 REVOKE MULTIPLE PRIVILEGES
+
+    Example:
+
+    REVOKE INSERT, UPDATE
+    ON college.students
+    FROM 'rahul'@'localhost';
+
+    -- Removes INSERT and UPDATE privileges.
+
+
+    5.2 REVOKE ALL PRIVILEGES
+
+    Syntax:
+
+    REVOKE ALL PRIVILEGES
+    ON database_name.*
+    FROM 'username'@'host';
+
+    Example:
+
+    REVOKE ALL PRIVILEGES
+    ON college.*
+    FROM 'rahul'@'localhost';
+
+    -- Removes privileges granted at this database scope.
+    -- Does not automatically remove global privileges or
+    -- privileges granted at other scopes.
+
+
+    5.3 REVOKE GRANT OPTION
+
+    Syntax:
+
+    REVOKE GRANT OPTION
+    ON database_name.table_name
+    FROM 'username'@'host';
+
+    Example:
+
+    REVOKE GRANT OPTION
+    ON college.*
+    FROM 'rahul'@'localhost';
+
+    -- Removes the ability to grant privileges at this scope.
+    -- It does not remove the underlying privileges themselves.
+
+
+    6. GRANT OPTION
+    ----------------
+
+    GRANT OPTION allows a user to grant privileges that the
+    user is permitted to delegate to other users.
+
+    Example:
+
+    GRANT SELECT
+    ON college.students
+    TO 'rahul'@'localhost'
+    WITH GRANT OPTION;
+
+    -- Rahul gets SELECT permission.
+    -- Rahul can also grant eligible SELECT permissions
+    -- to other users.
+
+    Example:
+
+    -- Rahul grants SELECT permission to another user.
+
+    GRANT SELECT
+    ON college.students
+    TO 'priya'@'localhost';
+
+    -- This works only if Rahul has the required authority.
+
+
+    7. CHECK USER PRIVILEGES
+    -------------------------
+
+    7.1 SHOW GRANTS
+
+    Syntax:
+
+    SHOW GRANTS FOR 'username'@'host';
+
+    Example:
+
+    SHOW GRANTS FOR 'rahul'@'localhost';
+
+    -- Displays privileges assigned to Rahul.
+
+
+    7.2 SHOW CURRENT USER
+
+    SELECT CURRENT_USER();
+
+    -- Displays the MySQL account used for authentication.
+
+
+    7.3 SHOW CURRENT USER PRIVILEGES
+
+    SHOW GRANTS;
+
+    -- Displays grants for the current authenticated account.
+
+
+    8. PRACTICAL EXAMPLE
+    ---------------------
+
+    Consider a database named college.
+
+    CREATE DATABASE college;
+
+    USE college;
+
+    CREATE TABLE students (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        name VARCHAR(50),
+        age INT
+    );
+
+    -- Create a user.
+
+    CREATE USER 'rahul'@'localhost'
+    IDENTIFIED BY 'rahul123';
+
+    -- Give SELECT permission.
+
+    GRANT SELECT
+    ON college.students
+    TO 'rahul'@'localhost';
+
+    -- Check permissions.
+
+    SHOW GRANTS FOR 'rahul'@'localhost';
+
+    -- Give INSERT permission.
+
+    GRANT INSERT
+    ON college.students
+    TO 'rahul'@'localhost';
+
+    -- Remove INSERT permission.
+
+    REVOKE INSERT
+    ON college.students
+    FROM 'rahul'@'localhost';
+
+    -- Remove all privileges at the college database scope.
+
+    REVOKE ALL PRIVILEGES
+    ON college.*
+    FROM 'rahul'@'localhost';
+
+    -- Delete the user account.
+
+    DROP USER 'rahul'@'localhost';
+
+
+    9. GRANT VS REVOKE
+    -------------------
+
+    +----------------+--------------------------------------+
+    | GRANT          | REVOKE                               |
+    +----------------+--------------------------------------+
+    | Gives access   | Removes access                      |
+    | Assigns rights | Removes assigned rights             |
+    | Increases      | Reduces                              |
+    | permissions    | permissions                         |
+    +----------------+--------------------------------------+
+
+
+    10. IMPORTANT NOTES
+    --------------------
+
+    1. GRANT is used to assign permissions.
+    2. REVOKE is used to remove permissions.
+    3. CREATE USER creates a database account.
+    4. DROP USER removes a database account.
+    5. SHOW GRANTS displays assigned privileges.
+    6. A user can have different permissions on different
+       databases and tables.
+    7. GRANT OPTION allows eligible privileges to be delegated.
+    8. A user needs sufficient privileges to grant or revoke
+       permissions.
+    9. MySQL privileges can be assigned at global, database,
+       table, column, and routine levels.
+    10. GRANT and REVOKE are not transaction commands.
+
+    IMPORTANT MYSQL NOTE:
+    In MySQL 8.0, GRANT does not create users automatically.
+    Create the user first using CREATE USER.
+
+    FLUSH PRIVILEGES is generally not required after using
+    CREATE USER, GRANT, REVOKE, or DROP USER.
+
+
+    11. DCL SUMMARY
+    ----------------
+
+    +----------------------+--------------------------------------+
+    | COMMAND              | PURPOSE                              |
+    +----------------------+--------------------------------------+
+    | CREATE USER          | Creates a database user              |
+    | DROP USER            | Removes a database user              |
+    | GRANT                | Assigns privileges                   |
+    | REVOKE               | Removes privileges                   |
+    | SHOW GRANTS          | Displays user privileges             |
+    | CURRENT_USER()       | Shows authenticated account          |
+    +----------------------+--------------------------------------+
+
+
