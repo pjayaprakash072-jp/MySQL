@@ -303,6 +303,691 @@
             'JAVA,MYSQL,REACT'
         );
 3. SQL Command categories
+  0. SQL OPERATORS AND KEYWORDS
+    DATABASE : college
+    TABLE    : students
+
+    ======================================================================
+    1. DATABASE SETUP
+    ======================================================================
+
+    -- STEP 1: Create a database
+
+    CREATE DATABASE college;
+
+    -- STEP 2: Select the database
+
+    USE college;
+
+    -- STEP 3: Create students table
+
+    CREATE TABLE students (
+        id INT PRIMARY KEY,
+        name VARCHAR(50),
+        age INT,
+        email VARCHAR(100),
+        marks INT,
+        city VARCHAR(50)
+    );
+
+    -- STEP 4: Insert sample records
+
+    INSERT INTO students (id, name, age, email, marks, city)
+    VALUES
+    (1, 'Rahul', 22, 'rahul@gmail.com', 85, 'Chennai'),
+    (2, 'Priya', 21, 'priya@gmail.com', 72, 'Mumbai'),
+    (3, 'Arun', 23, 'arun@gmail.com', 90, 'Chennai'),
+    (4, 'Kiran', 22, 'kiran@gmail.com', NULL, 'Hyderabad');
+
+    -- STEP 5: Display all records
+
+    SELECT * FROM students;
+
+
+    -- EXPECTED OUTPUT
+
+    +----+-------+-----+-----------------+-------+-----------+
+    | id | name  | age | email           | marks | city      |
+    +----+-------+-----+-----------------+-------+-----------+
+    |  1 | Rahul |  22 | rahul@gmail.com |    85 | Chennai   |
+    |  2 | Priya |  21 | priya@gmail.com |    72 | Mumbai    |
+    |  3 | Arun  |  23 | arun@gmail.com  |    90 | Chennai   |
+    |  4 | Kiran |  22 | kiran@gmail.com |  NULL | Hyderabad |
+    +----+-------+-----+-----------------+-------+-----------+
+
+
+    ======================================================================
+    2. SQL OPERATORS AND KEYWORDS
+    ======================================================================
+
+
+    ----------------------------------------------------------------------
+    A. COMPARISON OPERATORS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to compare two values.
+
+    +-------+----------+--------------------------------------+
+    | S.NO  | OPERATOR | PURPOSE                              |
+    +-------+----------+--------------------------------------+
+    |  1    |    =     | Equal to                             |
+    |  2    |    <>    | Not equal to                         |
+    |  3    |    !=    | Not equal to                         |
+    |  4    |    >     | Greater than                         |
+    |  5    |    <     | Less than                            |
+    |  6    |    >=    | Greater than or equal to             |
+    |  7    |    <=    | Less than or equal to                |
+    |  8    |   <=>    | NULL-safe equality                   |
+    +-------+----------+--------------------------------------+
+
+
+    -- 1. EQUAL TO (=)
+    -- Retrieves students whose age is exactly 22.
+
+    SELECT * FROM students
+    WHERE age = 22;
+
+
+    -- 2. NOT EQUAL TO (<>)
+    -- Retrieves students whose age is not 22.
+
+    SELECT * FROM students
+    WHERE age <> 22;
+
+
+    -- 3. NOT EQUAL TO (!=)
+    -- Another way to check whether values are not equal.
+
+    SELECT * FROM students
+    WHERE age != 22;
+
+
+    -- 4. GREATER THAN (>)
+    -- Retrieves students whose marks are greater than 80.
+
+    SELECT * FROM students
+    WHERE marks > 80;
+
+
+    -- 5. LESS THAN (<)
+    -- Retrieves students whose marks are less than 80.
+
+    SELECT * FROM students
+    WHERE marks < 80;
+
+
+    -- 6. GREATER THAN OR EQUAL TO (>=)
+    -- Retrieves students whose marks are 85 or above.
+
+    SELECT * FROM students
+    WHERE marks >= 85;
+
+
+    -- 7. LESS THAN OR EQUAL TO (<=)
+    -- Retrieves students whose marks are 85 or below.
+
+    SELECT * FROM students
+    WHERE marks <= 85;
+
+
+    -- 8. NULL-SAFE EQUALITY (<=>)
+    -- Checks whether marks contain NULL values.
+    -- MySQL-specific operator.
+
+    SELECT * FROM students
+    WHERE marks <=> NULL;
+
+
+    IMPORTANT:
+    - <> and != both represent NOT EQUAL.
+    - <=> is a MySQL NULL-safe equality operator.
+    - Normal equality (=) does not match NULL values.
+    - <=> can compare NULL with NULL.
+
+
+    ----------------------------------------------------------------------
+    B. LOGICAL OPERATORS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to combine multiple conditions or reverse a condition.
+
+    +-------+----------+--------------------------------------+
+    | S.NO  | OPERATOR | PURPOSE                              |
+    +-------+----------+--------------------------------------+
+    |  9    |   AND    | Both conditions must be TRUE         |
+    | 10    |   OR     | At least one condition must be TRUE  |
+    | 11    |   NOT    | Reverses the condition               |
+    +-------+----------+--------------------------------------+
+
+
+    -- 9. AND
+    -- Retrieves students whose age is above 20
+    -- AND whose marks are above 80.
+
+    SELECT * FROM students
+    WHERE age > 20 AND marks > 80;
+
+
+    -- 10. OR
+    -- Retrieves students whose age is above 22
+    -- OR whose marks are above 80.
+
+    SELECT * FROM students
+    WHERE age > 22 OR marks > 80;
+
+
+    -- 11. NOT
+    -- Retrieves students whose age is NOT equal to 22.
+
+    SELECT * FROM students
+    WHERE NOT (age = 22);
+
+
+    IMPORTANT:
+    - AND requires all conditions to be TRUE.
+    - OR requires at least one condition to be TRUE.
+    - NOT reverses the result of a condition.
+
+
+    ----------------------------------------------------------------------
+    C. MEMBERSHIP OPERATORS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to check whether a value exists in a specified list.
+
+    +-------+-------------+------------------------------------+
+    | S.NO  | OPERATOR    | PURPOSE                            |
+    +-------+-------------+------------------------------------+
+    | 12    |    IN       | Matches any value in a list        |
+    | 13    |   NOT IN    | Excludes values from a list        |
+    +-------+-------------+------------------------------------+
+
+
+    -- 12. IN
+    -- Retrieves students from Chennai or Mumbai.
+
+    SELECT * FROM students
+    WHERE city IN ('Chennai', 'Mumbai');
+
+
+    -- 13. NOT IN
+    -- Retrieves students who are not from Chennai or Mumbai.
+
+    SELECT * FROM students
+    WHERE city NOT IN ('Chennai', 'Mumbai');
+
+
+    IMPORTANT:
+    - IN checks whether a value matches any value in the list.
+    - NOT IN excludes the specified values.
+    - IN is useful when checking multiple possible values.
+
+
+    ----------------------------------------------------------------------
+    D. RANGE OPERATORS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to check whether a value falls within a specified range.
+
+    +-------+-------------+------------------------------------+
+    | S.NO  | OPERATOR    | PURPOSE                            |
+    +-------+-------------+------------------------------------+
+    | 14    | BETWEEN     | Checks values within a range       |
+    | 15    | NOT BETWEEN | Checks values outside a range      |
+    +-------+-------------+------------------------------------+
+
+
+    -- 14. BETWEEN
+    -- Retrieves students whose marks are between 60 and 90.
+    -- Both 60 and 90 are included.
+
+    SELECT * FROM students
+    WHERE marks BETWEEN 60 AND 90;
+
+
+    -- 15. NOT BETWEEN
+    -- Retrieves students whose marks are outside 60 to 90.
+
+    SELECT * FROM students
+    WHERE marks NOT BETWEEN 60 AND 90;
+
+
+    IMPORTANT:
+    - BETWEEN includes both boundary values.
+    - BETWEEN 60 AND 90 includes 60 and 90.
+    - NOT BETWEEN checks values outside the specified range.
+
+
+    ----------------------------------------------------------------------
+    E. PATTERN MATCHING OPERATORS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to search for values based on a specified pattern.
+
+    +-------+-------------+------------------------------------+
+    | S.NO  | OPERATOR    | PURPOSE                            |
+    +-------+-------------+------------------------------------+
+    | 16    | LIKE        | Matches a specified pattern        |
+    | 17    | NOT LIKE    | Does not match a specified pattern |
+    +-------+-------------+------------------------------------+
+
+
+    -- 16. LIKE
+    -- Retrieves students whose names start with R.
+
+    SELECT * FROM students
+    WHERE name LIKE 'R%';
+
+
+    -- 17. NOT LIKE
+    -- Retrieves students whose names do not start with R.
+
+    SELECT * FROM students
+    WHERE name NOT LIKE 'R%';
+
+
+    LIKE WILDCARDS:
+
+    +-----------+-----------------------------+------------------+
+    | WILDCARD  | MEANING                     | EXAMPLE          |
+    +-----------+-----------------------------+------------------+
+    |     %     | Zero or more characters     | 'R%'             |
+    |     _     | Exactly one character       | 'R_hul'          |
+    +-----------+-----------------------------+------------------+
+
+
+    MORE EXAMPLES:
+
+
+    -- A. Names starting with R.
+
+    SELECT * FROM students
+    WHERE name LIKE 'R%';
+
+
+    -- B. Names ending with a.
+
+    SELECT * FROM students
+    WHERE name LIKE '%a';
+
+
+    -- C. Names containing the character u.
+
+    SELECT * FROM students
+    WHERE name LIKE '%u%';
+
+
+    -- D. Names containing exactly 5 characters.
+
+    SELECT * FROM students
+    WHERE name LIKE '_____';
+
+
+    IMPORTANT:
+    - % represents zero or more characters.
+    - _ represents exactly one character.
+    - LIKE is used for pattern matching.
+
+
+    ----------------------------------------------------------------------
+    F. NULL CHECKING OPERATORS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to check whether a column contains NULL or non-NULL values.
+
+    +-------+-------------+------------------------------------+
+    | S.NO  | OPERATOR    | PURPOSE                            |
+    +-------+-------------+------------------------------------+
+    | 18    | IS NULL     | Checks NULL values                 |
+    | 19    | IS NOT NULL | Checks non-NULL values             |
+    +-------+-------------+------------------------------------+
+
+
+    -- 18. IS NULL
+    -- Retrieves students whose marks are NULL.
+
+    SELECT * FROM students
+    WHERE marks IS NULL;
+
+
+    -- 19. IS NOT NULL
+    -- Retrieves students whose marks are available.
+
+    SELECT * FROM students
+    WHERE marks IS NOT NULL;
+
+
+    IMPORTANT:
+    - NULL represents a missing or unknown value.
+    - Do not use = NULL to check NULL values.
+    - Do not use != NULL to check NULL values.
+    - Use IS NULL and IS NOT NULL instead.
+
+
+    ----------------------------------------------------------------------
+    G. SUBQUERY OPERATORS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used with subqueries to check the results of another query.
+
+    +-------+-------------+------------------------------------+
+    | S.NO  | OPERATOR    | PURPOSE                            |
+    +-------+-------------+------------------------------------+
+    | 20    | EXISTS      | Checks whether rows exist          |
+    | 21    | NOT EXISTS  | Checks whether no rows exist       |
+    | 22    | ANY         | True for at least one value        |
+    | 23    | ALL         | True for every returned value      |
+    +-------+-------------+------------------------------------+
+
+
+    -- 20. EXISTS
+    -- Retrieves students whose city is shared by another student.
+    -- The subquery checks whether another matching student exists.
+
+    SELECT *
+    FROM students s
+    WHERE EXISTS (
+        SELECT 1
+        FROM students s2
+        WHERE s2.city = s.city
+        AND s2.id <> s.id
+    );
+
+
+    -- 21. NOT EXISTS
+    -- Retrieves students whose city is not shared by another student.
+    -- The subquery checks whether no matching student exists.
+
+    SELECT *
+    FROM students s
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM students s2
+        WHERE s2.city = s.city
+        AND s2.id <> s.id
+    );
+
+
+    -- 22. ANY
+    -- Retrieves students whose marks are greater than
+    -- at least one student's marks from Mumbai.
+
+    SELECT *
+    FROM students
+    WHERE marks > ANY (
+        SELECT marks
+        FROM students
+        WHERE city = 'Mumbai'
+    );
+
+
+    -- 23. ALL
+    -- Retrieves students whose marks are greater than
+    -- every student's marks from Mumbai.
+
+    SELECT *
+    FROM students
+    WHERE marks > ALL (
+        SELECT marks
+        FROM students
+        WHERE city = 'Mumbai'
+    );
+
+
+    IMPORTANT:
+
+    EXISTS:
+    - Checks whether the subquery returns at least one row.
+
+    NOT EXISTS:
+    - Checks whether the subquery returns zero rows.
+
+    ANY:
+    - The condition must be TRUE for at least one returned value.
+
+    ALL:
+    - The condition must be TRUE for every returned value.
+
+    NOTE:
+    - ANY and ALL are used with comparison operators.
+    - NULL values in subquery results require special attention.
+
+
+    ----------------------------------------------------------------------
+    H. ALIAS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to assign temporary names to columns or tables.
+
+    +-------+----------+--------------------------------------+
+    | S.NO  | KEYWORD  | PURPOSE                              |
+    +-------+----------+--------------------------------------+
+    | 24    | AS       | Assigns a temporary name             |
+    +-------+----------+--------------------------------------+
+
+
+    -- 24. COLUMN ALIAS
+    -- Changes the displayed column names in the result.
+
+    SELECT
+        name AS student_name,
+        age AS student_age
+    FROM students;
+
+
+    -- TABLE ALIAS
+    -- Assigns a short temporary name to the students table.
+
+    SELECT s.name, s.age
+    FROM students AS s;
+
+
+    IMPORTANT:
+    - Alias does not permanently rename a column or table.
+    - AS changes the displayed column name or table reference.
+    - AS can be used for both column and table aliases.
+
+
+    ----------------------------------------------------------------------
+    I. CONDITIONAL STATEMENT
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to return different results based on specified conditions.
+
+    +-------+----------+--------------------------------------+
+    | S.NO  | KEYWORD  | PURPOSE                              |
+    +-------+----------+--------------------------------------+
+    | 25    | CASE     | Applies conditional logic            |
+    +-------+----------+--------------------------------------+
+
+
+    -- 25. CASE STATEMENT
+    -- Categorizes students based on their marks.
+
+    SELECT
+        id,
+        name,
+        age,
+        marks,
+        CASE
+            WHEN marks >= 85 THEN 'Excellent'
+            WHEN marks >= 70 THEN 'Good'
+            WHEN marks IS NULL THEN 'Not Available'
+            ELSE 'Average'
+        END AS performance
+    FROM students;
+
+
+    -- ANOTHER EXAMPLE: AGE STATUS
+    -- Checks whether a student is an adult or a minor.
+
+    SELECT
+        id,
+        name,
+        age,
+        CASE
+            WHEN age >= 21 THEN 'Adult'
+            ELSE 'Minor'
+        END AS age_status
+    FROM students;
+
+
+    IMPORTANT:
+    - CASE evaluates conditions from top to bottom.
+    - The first matching WHEN condition is executed.
+    - ELSE executes when no WHEN condition matches.
+    - END terminates the CASE statement.
+    - CASE can be used in SELECT, ORDER BY and other expressions.
+
+
+    ----------------------------------------------------------------------
+    J. DUPLICATE HANDLING
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to eliminate duplicate rows from query results.
+
+    +-------+-----------+--------------------------------------+
+    | S.NO  | KEYWORD   | PURPOSE                              |
+    +-------+-----------+--------------------------------------+
+    | 26    | DISTINCT  | Removes duplicate rows               |
+    +-------+-----------+--------------------------------------+
+
+
+    -- 26. DISTINCT
+    -- A. Displays only unique cities.
+
+    SELECT DISTINCT city
+    FROM students;
+
+
+    -- B. Displays only unique ages.
+
+    SELECT DISTINCT age
+    FROM students;
+
+
+    -- C. Displays unique combinations of age and city.
+
+    SELECT DISTINCT age, city
+    FROM students;
+
+
+    IMPORTANT:
+    - DISTINCT removes duplicate rows from the result.
+    - When multiple columns are selected, DISTINCT applies
+      to their combination.
+    - DISTINCT does not delete records from the original table.
+
+
+    ----------------------------------------------------------------------
+    K. SET OPERATIONS
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Used to combine the results of multiple SELECT statements.
+
+    +-------+------------+--------------------------------------+
+    | S.NO  | KEYWORD    | PURPOSE                              |
+    +-------+------------+--------------------------------------+
+    | 27    | UNION      | Combines results without duplicates |
+    | 28    | UNION ALL  | Combines results with duplicates    |
+    +-------+------------+--------------------------------------+
+
+
+    -- 27. UNION
+    -- Combines Chennai and Mumbai results.
+    -- Duplicate rows are removed.
+
+    SELECT city
+    FROM students
+    WHERE city = 'Chennai'
+
+    UNION
+
+    SELECT city
+    FROM students
+    WHERE city = 'Mumbai';
+
+
+    -- 28. UNION ALL
+    -- Combines Chennai and Mumbai results.
+    -- Duplicate rows are retained.
+
+    SELECT city
+    FROM students
+    WHERE city = 'Chennai'
+
+    UNION ALL
+
+    SELECT city
+    FROM students
+    WHERE city = 'Mumbai';
+
+
+    IMPORTANT DIFFERENCE:
+
+    +----------------------+-------------------------+
+    | UNION                | UNION ALL              |
+    +----------------------+-------------------------+
+    | Removes duplicates   | Retains duplicates      |
+    | Duplicate elimination| No duplicate elimination|
+    | Generally slower     | Generally faster        |
+    +----------------------+-------------------------+
+
+
+    IMPORTANT RULES:
+    - Both SELECT statements must return the same number of columns.
+    - Corresponding columns must have compatible data types.
+    - UNION removes duplicate result rows.
+    - UNION ALL retains duplicate result rows.
+
+
+    ======================================================================
+    3. COMPLETE SQL OPERATORS SUMMARY
+    ======================================================================
+
+    +-------+----------------------+-------------+------------------------------+
+    | S.NO  | CATEGORY             | OPERATOR    | EXAMPLE                      |
+    +-------+----------------------+-------------+------------------------------+
+    |  1    | Comparison           | =           | age = 22                     |
+    |  2    | Comparison           | <>          | age <> 22                    |
+    |  3    | Comparison           | !=          | age != 22                    |
+    |  4    | Comparison           | >           | marks > 80                   |
+    |  5    | Comparison           | <           | marks < 70                   |
+    |  6    | Comparison           | >=          | marks >= 85                  |
+    |  7    | Comparison           | <=          | marks <= 75                  |
+    |  8    | Comparison           | <=>         | marks <=> NULL               |
+    |  9    | Logical              | AND         | age > 20 AND marks > 80      |
+    | 10    | Logical              | OR          | age > 22 OR marks > 80       |
+    | 11    | Logical              | NOT         | NOT (age = 22)               |
+    | 12    | Membership           | IN          | city IN ('Chennai','Mumbai') |
+    | 13    | Membership           | NOT IN      | city NOT IN ('Chennai')      |
+    | 14    | Range                | BETWEEN     | marks BETWEEN 60 AND 90      |
+    | 15    | Range                | NOT BETWEEN | marks NOT BETWEEN 60 AND 90  |
+    | 16    | Pattern Matching     | LIKE        | name LIKE 'R%'               |
+    | 17    | Pattern Matching     | NOT LIKE    | name NOT LIKE 'R%'           |
+    | 18    | NULL Checking        | IS NULL     | marks IS NULL                |
+    | 19    | NULL Checking        | IS NOT NULL | marks IS NOT NULL            |
+    | 20    | Subquery             | EXISTS      | EXISTS (SELECT 1 ...)        |
+    | 21    | Subquery             | NOT EXISTS  | NOT EXISTS (SELECT 1 ...)    |
+    | 22    | Subquery             | ANY         | marks > ANY (SELECT ...)     |
+    | 23    | Subquery             | ALL         | marks > ALL (SELECT ...)     |
+    | 24    | Alias                | AS          | name AS student_name         |
+    | 25    | Conditional          | CASE        | CASE WHEN marks > 80 THEN... |
+    | 26    | Duplicate Handling   | DISTINCT    | SELECT DISTINCT city         |
+    | 27    | Set Operation        | UNION       | Combines without duplicates  |
+    | 28    | Set Operation        | UNION ALL   | Combines with duplicates     |
+    +-------+----------------------+-------------+------------------------------+
   1. DDL (DATA DEFINITION LANGUAGE)
     DATABASE : college
     TABLE    : students
