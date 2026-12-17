@@ -9648,4 +9648,2532 @@
   # ================================================================
   #                  END OF MYSQL INDEXES
   # ================================================================
+9. MYSQL VIEWS and STORED PROCUDURES
+  # ================================================================
+  # PART 1: MYSQL VIEWS
+  # ================================================================
 
+
+  # ================================================================
+  # 1. WHAT IS A VIEW?
+  # ================================================================
+
+  A VIEW is a virtual table created using a SELECT query.
+
+  A view does not normally store the actual result data separately.
+  Instead, MySQL stores the SELECT statement used to define the view.
+
+  Whenever we query a view, MySQL uses its underlying query
+  to retrieve the required data.
+
+  Example:
+
+      CREATE TABLE students (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          age INT,
+          city VARCHAR(100),
+          marks INT
+      );
+
+  Insert sample data:
+
+      INSERT INTO students VALUES
+      (1, 'Rahul', 22, 'Chennai', 85),
+      (2, 'Priya', 21, 'Hyderabad', 90),
+      (3, 'Arun', 23, 'Chennai', 75),
+      (4, 'Kiran', 20, 'Mumbai', 65),
+      (5, 'Sneha', 22, 'Hyderabad', 95);
+
+  Suppose we frequently need students who scored more than 80.
+
+  Instead of writing the same SELECT query repeatedly,
+  we can create a VIEW.
+
+      CREATE VIEW high_marks_students AS
+      SELECT id, name, marks
+      FROM students
+      WHERE marks > 80;
+
+  Now query the view:
+
+      SELECT *
+      FROM high_marks_students;
+
+  OUTPUT:
+
+      +----+-------+-------+
+      | id | name  | marks |
+      +----+-------+-------+
+      |  1 | Rahul |    85 |
+      |  2 | Priya |    90 |
+      |  5 | Sneha |    95 |
+      +----+-------+-------+
+
+  IMPORTANT:
+
+      A VIEW behaves like a virtual table.
+
+      It simplifies complex queries and can help control
+      which columns or rows users can access.
+
+
+  # ================================================================
+  # 2. WHY DO WE USE VIEWS?
+  # ================================================================
+
+  Views are useful for:
+
+      1. Simplifying complex SQL queries.
+      2. Reusing frequently executed SELECT queries.
+      3. Hiding unnecessary columns.
+      4. Restricting access to selected rows.
+      5. Providing a simplified representation of data.
+      6. Separating application queries from underlying table details.
+      7. Supporting reporting and analytics.
+
+  Example:
+
+      Original table:
+
+          employees
+
+          id | name | salary | department | phone | address
+
+      Suppose an employee reporting user should see only:
+
+          id | name | department
+
+      We can create a view:
+
+          CREATE VIEW employee_public AS
+          SELECT id, name, department
+          FROM employees;
+
+      Then provide access to the view instead of the full table.
+
+  IMPORTANT:
+
+      A view is not automatically a security boundary.
+
+      Proper database privileges must also be configured.
+
+
+  # ================================================================
+  # 3. CREATE VIEW
+  # ================================================================
+
+  CREATE VIEW is used to create a new view.
+
+  SYNTAX:
+
+      CREATE VIEW view_name AS
+      SELECT column1, column2
+      FROM table_name
+      WHERE condition;
+
+  EXAMPLE:
+
+      CREATE VIEW chennai_students AS
+      SELECT id, name, age, city
+      FROM students
+      WHERE city = 'Chennai';
+
+  Access the view:
+
+      SELECT *
+      FROM chennai_students;
+
+  OUTPUT:
+
+      +----+-------+-----+---------+
+      | id | name  | age | city    |
+      +----+-------+-----+---------+
+      |  1 | Rahul |  22 | Chennai |
+      |  3 | Arun  |  23 | Chennai |
+      +----+-------+-----+---------+
+
+
+  # ================================================================
+  # 4. VIEW USING SELECT STATEMENT
+  # ================================================================
+
+  A view can be created using different SELECT operations.
+
+  Example 1: Selected columns
+
+      CREATE VIEW student_names AS
+      SELECT id, name
+      FROM students;
+
+  Example 2: WHERE condition
+
+      CREATE VIEW adult_students AS
+      SELECT *
+      FROM students
+      WHERE age >= 21;
+
+  Example 3: Calculated column
+
+      CREATE VIEW student_results AS
+      SELECT
+          id,
+          name,
+          marks,
+          CASE
+              WHEN marks >= 90 THEN 'Excellent'
+              WHEN marks >= 75 THEN 'Good'
+              ELSE 'Average'
+          END AS result
+      FROM students;
+
+  Example 4: Aggregate function
+
+      CREATE VIEW city_student_count AS
+      SELECT
+          city,
+          COUNT(*) AS total_students
+      FROM students
+      GROUP BY city;
+
+  Example 5: JOIN
+
+      CREATE VIEW student_department_details AS
+      SELECT
+          s.id,
+          s.name,
+          d.department_name
+      FROM students s
+      INNER JOIN departments d
+          ON s.department_id = d.id;
+
+  IMPORTANT:
+
+      A view can contain JOINs, GROUP BY, aggregate functions,
+      calculated columns, and subqueries.
+
+      However, the structure of the SELECT statement affects
+      whether the view is updatable.
+
+
+  # ================================================================
+  # 5. CREATE OR REPLACE VIEW
+  # ================================================================
+
+  CREATE OR REPLACE VIEW creates a view if it does not exist,
+  or replaces its existing definition.
+
+  SYNTAX:
+
+      CREATE OR REPLACE VIEW view_name AS
+      SELECT column1, column2
+      FROM table_name;
+
+  EXAMPLE:
+
+      CREATE OR REPLACE VIEW high_marks_students AS
+      SELECT id, name, age, marks
+      FROM students
+      WHERE marks >= 85;
+
+  Now:
+
+      SELECT *
+      FROM high_marks_students;
+
+  IMPORTANT:
+
+      CREATE OR REPLACE VIEW is useful when modifying an
+      existing view definition.
+
+      It does not create a new independent copy of the data.
+
+
+  # ================================================================
+  # 6. ALTER VIEW
+  # ================================================================
+
+  ALTER VIEW is used to modify an existing view definition.
+
+  SYNTAX:
+
+      ALTER VIEW view_name AS
+      SELECT column1, column2
+      FROM table_name;
+
+  EXAMPLE:
+
+      ALTER VIEW high_marks_students AS
+      SELECT id, name, marks
+      FROM students
+      WHERE marks >= 90;
+
+  Now execute:
+
+      SELECT *
+      FROM high_marks_students;
+
+  The view now returns only students with marks greater than
+  or equal to 90.
+
+  IMPORTANT:
+
+      ALTER VIEW changes the stored SELECT definition.
+
+      It does not change the underlying table structure.
+
+
+  # ================================================================
+  # 7. DROP VIEW
+  # ================================================================
+
+  DROP VIEW is used to remove an existing view.
+
+  SYNTAX:
+
+      DROP VIEW view_name;
+
+  EXAMPLE:
+
+      DROP VIEW high_marks_students;
+
+  To avoid an error if the view does not exist:
+
+      DROP VIEW IF EXISTS high_marks_students;
+
+  To remove multiple views:
+
+      DROP VIEW IF EXISTS
+          student_names,
+          adult_students,
+          student_results;
+
+  IMPORTANT:
+
+      Dropping a view does not delete the underlying table data.
+
+      It removes only the view definition.
+
+
+  # ================================================================
+  # 8. SHOW CREATE VIEW
+  # ================================================================
+
+  SHOW CREATE VIEW displays the SQL statement used to create
+  a particular view.
+
+  SYNTAX:
+
+      SHOW CREATE VIEW view_name;
+
+  EXAMPLE:
+
+      SHOW CREATE VIEW chennai_students;
+
+  It displays information including the SELECT definition
+  and view options.
+
+
+  # ================================================================
+  # 9. SHOW FULL TABLES
+  # ================================================================
+
+  To display tables and views in the current database:
+
+      SHOW FULL TABLES;
+
+  This command displays an additional column called Table_type.
+
+  Possible values include:
+
+      BASE TABLE
+      VIEW
+
+  Example:
+
+      +----------------------+------------+
+      | Tables_in_database  | Table_type |
+      +----------------------+------------+
+      | students             | BASE TABLE |
+      | chennai_students     | VIEW       |
+      +----------------------+------------+
+
+
+  # ================================================================
+  # 10. VIEW WITH WHERE CONDITION
+  # ================================================================
+
+  A view can contain a WHERE condition.
+
+  Example:
+
+      CREATE VIEW young_students AS
+      SELECT id, name, age
+      FROM students
+      WHERE age < 22;
+
+  Query:
+
+      SELECT *
+      FROM young_students;
+
+  We can also apply another WHERE condition while querying
+  the view.
+
+      SELECT *
+      FROM young_students
+      WHERE age = 21;
+
+  IMPORTANT:
+
+      The view's condition and the outer query's condition
+      are both considered when retrieving the result.
+
+
+  # ================================================================
+  # 11. VIEW WITH ORDER BY
+  # ================================================================
+
+  We can create a view using ORDER BY.
+
+  Example:
+
+      CREATE VIEW sorted_students AS
+      SELECT id, name, marks
+      FROM students
+      ORDER BY marks DESC;
+
+  Query:
+
+      SELECT *
+      FROM sorted_students;
+
+  IMPORTANT:
+
+      Do not depend on a view's ORDER BY to guarantee the
+      order of every outer query.
+
+      When the result must be in a particular order, specify
+      ORDER BY in the final SELECT statement.
+
+  Example:
+
+      SELECT *
+      FROM sorted_students
+      ORDER BY marks DESC;
+
+
+  # ================================================================
+  # 12. VIEW WITH GROUP BY
+  # ================================================================
+
+  Views can contain GROUP BY and aggregate functions.
+
+  Example:
+
+      CREATE VIEW city_student_count AS
+      SELECT
+          city,
+          COUNT(*) AS total_students,
+          AVG(marks) AS average_marks
+      FROM students
+      GROUP BY city;
+
+  Query:
+
+      SELECT *
+      FROM city_student_count;
+
+  OUTPUT:
+
+      +-----------+----------------+----------------+
+      | city      | total_students | average_marks  |
+      +-----------+----------------+----------------+
+      | Chennai   | 2              | 80.0000        |
+      | Hyderabad | 2              | 92.5000        |
+      | Mumbai    | 1              | 65.0000        |
+      +-----------+----------------+----------------+
+
+  IMPORTANT:
+
+      Views containing GROUP BY and aggregate functions are
+      generally not directly updatable.
+
+
+  # ================================================================
+  # 13. VIEW WITH JOIN
+  # ================================================================
+
+  A view can combine data from multiple tables.
+
+  Create departments table:
+
+      CREATE TABLE departments (
+          id INT PRIMARY KEY,
+          department_name VARCHAR(100)
+      );
+
+  Create employees table:
+
+      CREATE TABLE employees (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          department_id INT,
+          salary DECIMAL(10,2),
+          FOREIGN KEY (department_id)
+              REFERENCES departments(id)
+      );
+
+  Insert data:
+
+      INSERT INTO departments VALUES
+      (1, 'IT'),
+      (2, 'HR'),
+      (3, 'Finance');
+
+      INSERT INTO employees VALUES
+      (101, 'Rahul', 1, 30000),
+      (102, 'Priya', 2, 40000),
+      (103, 'Arun', 1, 35000),
+      (104, 'Kiran', 3, 45000);
+
+  Create view:
+
+      CREATE VIEW employee_department_view AS
+      SELECT
+          e.id,
+          e.name,
+          e.salary,
+          d.department_name
+      FROM employees e
+      INNER JOIN departments d
+          ON e.department_id = d.id;
+
+  Query:
+
+      SELECT *
+      FROM employee_department_view;
+
+  OUTPUT:
+
+      +-----+-------+----------+-----------------+
+      | id  | name  | salary   | department_name |
+      +-----+-------+----------+-----------------+
+      | 101 | Rahul | 30000.00 | IT              |
+      | 102 | Priya | 40000.00 | HR              |
+      | 103 | Arun  | 35000.00 | IT              |
+      | 104 | Kiran | 45000.00 | Finance         |
+      +-----+-------+----------+-----------------+
+
+
+  # ================================================================
+  # 14. UPDATABLE VIEWS
+  # ================================================================
+
+  An UPDATABLE VIEW is a view through which we can modify
+  the underlying table data.
+
+  Example:
+
+      CREATE VIEW it_employees AS
+      SELECT id, name, department_id
+      FROM employees
+      WHERE department_id = 1;
+
+  Now:
+
+      UPDATE it_employees
+      SET name = 'Rahul Kumar'
+      WHERE id = 101;
+
+  This updates the corresponding row in the employees table.
+
+  We can also insert through a suitable updatable view:
+
+      INSERT INTO it_employees
+      (id, name, department_id)
+      VALUES
+      (105, 'Vijay', 1);
+
+  This inserts a row into the underlying employees table.
+
+  IMPORTANT:
+
+      An updatable view must satisfy MySQL's updatability rules.
+
+      Views with the following features are generally not
+      updatable:
+
+          1. Aggregate functions.
+          2. GROUP BY.
+          3. DISTINCT.
+          4. UNION or UNION ALL.
+          5. Certain subqueries.
+          6. Certain joins and other non-updatable constructs.
+
+      A view involving JOINs may be updatable in some cases,
+      but not every joined view is updatable.
+
+
+  # ================================================================
+  # 15. WITH CHECK OPTION
+  # ================================================================
+
+  WITH CHECK OPTION ensures that INSERT and UPDATE operations
+  through a view continue to satisfy the view's WHERE condition.
+
+  Example:
+
+      CREATE VIEW it_employees AS
+      SELECT id, name, department_id
+      FROM employees
+      WHERE department_id = 1
+      WITH CHECK OPTION;
+
+  Now execute:
+
+      INSERT INTO it_employees
+      (id, name, department_id)
+      VALUES
+      (106, 'Suresh', 1);
+
+  This satisfies the view condition.
+
+  But:
+
+      INSERT INTO it_employees
+      (id, name, department_id)
+      VALUES
+      (107, 'Manoj', 2);
+
+  This is rejected because department_id = 2 does not
+  satisfy the view condition.
+
+  Another example:
+
+      UPDATE it_employees
+      SET department_id = 2
+      WHERE id = 101;
+
+  This is rejected because the updated row would no longer
+  satisfy the view condition.
+
+  IMPORTANT:
+
+      WITH CHECK OPTION is useful when users should modify
+      records only within the scope of a particular view.
+
+
+  # ================================================================
+  # 16. LOCAL AND CASCADED CHECK OPTION
+  # ================================================================
+
+  MySQL supports two types of CHECK OPTION behavior:
+
+      LOCAL
+      CASCADED
+
+  LOCAL:
+
+      Checks the condition of the current view.
+
+  CASCADED:
+
+      Checks the condition of the current view and its
+      underlying dependent views.
+
+  Example:
+
+      CREATE VIEW it_employees AS
+      SELECT *
+      FROM employees
+      WHERE department_id = 1;
+
+      CREATE VIEW senior_it_employees AS
+      SELECT *
+      FROM it_employees
+      WHERE salary >= 40000
+      WITH CASCADED CHECK OPTION;
+
+  CASCADED checks the conditions of the current view and
+  the underlying view.
+
+  IMPORTANT:
+
+      If CHECK OPTION is written without LOCAL or CASCADED,
+      MySQL uses CASCADED behavior by default.
+
+
+  # ================================================================
+  # 17. VIEW VS TABLE
+  # ================================================================
+
+      +----------------------+-------------------------+
+      | VIEW                 | TABLE                   |
+      +----------------------+-------------------------+
+      | Virtual table        | Actual database table  |
+      +----------------------+-------------------------+
+      | Stores a SELECT     | Stores actual records  |
+      | definition            |                         |
+      +----------------------+-------------------------+
+      | Normally does not    | Stores data             |
+      | store result rows    |                         |
+      +----------------------+-------------------------+
+      | Can simplify queries | Stores structured data |
+      +----------------------+-------------------------+
+      | Depends on           | Does not depend on a   |
+      | underlying objects   | SELECT view definition |
+      +----------------------+-------------------------+
+      | Can be updatable in  | Directly supports       |
+      | suitable cases       | data modification       |
+      +----------------------+-------------------------+
+
+
+  # ================================================================
+  # 18. VIEW VS MATERIALIZED VIEW
+  # ================================================================
+
+  VIEW:
+
+      A normal MySQL view stores a SELECT definition.
+
+      Its result is generally computed when queried.
+
+  MATERIALIZED VIEW:
+
+      A materialized view stores the result of a query physically
+      and requires a refresh strategy to keep the result updated.
+
+  IMPORTANT MYSQL NOTE:
+
+      MySQL does not provide native CREATE MATERIALIZED VIEW
+      syntax like some other database systems.
+
+      Materialized-view-like behavior can be implemented using
+      a summary table and scheduled or application-driven refreshes.
+
+  Example concept:
+
+      CREATE TABLE department_summary AS
+      SELECT
+          department_id,
+          COUNT(*) AS total_employees
+      FROM employees
+      GROUP BY department_id;
+
+  This creates a physical table containing the query result.
+
+  However, the table does not automatically stay synchronized
+  with employees.
+
+  You must refresh or update it separately.
+
+
+  # ================================================================
+  # PART 2: MYSQL STORED PROCEDURES
+  # ================================================================
+
+
+  # ================================================================
+  # 19. WHAT IS A STORED PROCEDURE?
+  # ================================================================
+
+  A STORED PROCEDURE is a group of SQL statements stored
+  inside the database.
+
+  It can be executed whenever required.
+
+  Instead of writing the same SQL statements repeatedly,
+  we can create a stored procedure and call it.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE get_students()
+      BEGIN
+          SELECT *
+          FROM students;
+      END //
+
+      DELIMITER ;
+
+  Execute the procedure:
+
+      CALL get_students();
+
+  OUTPUT:
+
+      It returns the records from the students table.
+
+  IMPORTANT:
+
+      A stored procedure is stored in the database.
+
+      It can contain multiple SQL statements, variables,
+      conditions, loops, and other procedural logic.
+
+
+  # ================================================================
+  # 20. WHY DO WE USE STORED PROCEDURES?
+  # ================================================================
+
+  Benefits:
+
+      1. Reusability.
+      2. Encapsulation of database logic.
+      3. Centralized SQL operations.
+      4. Reduced repeated SQL code.
+      5. Permission control through EXECUTE privileges.
+      6. Support for procedural logic.
+      7. Useful for database-side business operations.
+
+  Disadvantages:
+
+      1. More database-specific code.
+      2. Debugging can be more difficult.
+      3. Complex procedures can be difficult to maintain.
+      4. Application logic may become tightly coupled to the database.
+      5. Poorly designed procedures can affect database performance.
+
+  IMPORTANT:
+
+      Stored procedures do not automatically make every query faster.
+
+      Performance depends on query design, indexing, execution plans,
+      database load, and how the procedure is used.
+
+
+  # ================================================================
+  # 21. DELIMITER COMMAND
+  # ================================================================
+
+  DELIMITER changes the statement terminator used by the
+  MySQL command-line client.
+
+  Normally, MySQL uses:
+
+      ;
+
+  But a stored procedure contains multiple SQL statements,
+  and those statements themselves end with semicolons.
+
+  Example:
+
+      CREATE PROCEDURE get_students()
+      BEGIN
+          SELECT * FROM students;
+          SELECT COUNT(*) FROM students;
+      END;
+
+  If we use the normal delimiter, the client may treat the
+  first internal semicolon as the end of the CREATE PROCEDURE
+  statement.
+
+  Therefore, we temporarily change the delimiter.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE get_students()
+      BEGIN
+          SELECT * FROM students;
+          SELECT COUNT(*) FROM students;
+      END //
+
+      DELIMITER ;
+
+  EXPLANATION:
+
+      DELIMITER //
+
+          Changes the client statement terminator to //.
+
+      CREATE PROCEDURE ...
+
+          Defines the stored procedure.
+
+      SELECT * FROM students;
+
+          First SQL statement inside the procedure.
+
+      SELECT COUNT(*) FROM students;
+
+          Second SQL statement inside the procedure.
+
+      END //
+
+          Ends the CREATE PROCEDURE statement for the client.
+
+      DELIMITER ;
+
+          Restores the normal semicolon delimiter.
+
+  IMPORTANT:
+
+      DELIMITER is a command understood by MySQL client tools.
+
+      It is not an SQL statement sent to the MySQL server.
+
+      In application code using a MySQL driver, do not normally
+      send DELIMITER commands. Send the CREATE PROCEDURE statement
+      as a single properly constructed SQL request.
+
+
+  # ================================================================
+  # 22. BASIC STORED PROCEDURE
+  # ================================================================
+
+  Create a procedure:
+
+      DELIMITER //
+
+      CREATE PROCEDURE get_all_students()
+      BEGIN
+          SELECT *
+          FROM students;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL get_all_students();
+
+  This procedure returns all student records.
+
+
+  # ================================================================
+  # 23. CALL STATEMENT
+  # ================================================================
+
+  CALL is used to execute a stored procedure.
+
+  SYNTAX:
+
+      CALL procedure_name();
+
+  Example:
+
+      CALL get_all_students();
+
+  Procedure with parameters:
+
+      CALL get_student_by_id(1);
+
+  IMPORTANT:
+
+      Use CALL to execute a stored procedure.
+
+      Do not use SELECT to execute a procedure.
+
+
+  # ================================================================
+  # 24. STORED PROCEDURE WITH IN PARAMETER
+  # ================================================================
+
+  IN is the default parameter mode.
+
+  It is used to pass a value into a stored procedure.
+
+  SYNTAX:
+
+      CREATE PROCEDURE procedure_name(
+          IN parameter_name datatype
+      )
+      BEGIN
+          SQL statements;
+      END;
+
+  EXAMPLE:
+
+      DELIMITER //
+
+      CREATE PROCEDURE get_student_by_id(
+          IN p_id INT
+      )
+      BEGIN
+          SELECT *
+          FROM students
+          WHERE id = p_id;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL get_student_by_id(1);
+
+  The value 1 is passed into p_id.
+
+  The procedure retrieves the student whose id is 1.
+
+  Another example:
+
+      CALL get_student_by_id(3);
+
+
+  # ================================================================
+  # 25. STORED PROCEDURE WITH MULTIPLE IN PARAMETERS
+  # ================================================================
+
+  A procedure can accept multiple input parameters.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE get_students_by_city_age(
+          IN p_city VARCHAR(100),
+          IN p_age INT
+      )
+      BEGIN
+          SELECT *
+          FROM students
+          WHERE city = p_city
+            AND age = p_age;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL get_students_by_city_age('Chennai', 22);
+
+  Here:
+
+      p_city receives 'Chennai'.
+
+      p_age receives 22.
+
+  The procedure returns students matching both conditions.
+
+
+  # ================================================================
+  # 26. STORED PROCEDURE WITH OUT PARAMETER
+  # ================================================================
+
+  OUT is used to return a value from a stored procedure.
+
+  It allows the procedure to assign a value to a parameter
+  that the caller can access.
+
+  SYNTAX:
+
+      CREATE PROCEDURE procedure_name(
+          OUT parameter_name datatype
+      )
+      BEGIN
+          SQL statements;
+      END;
+
+  EXAMPLE:
+
+      DELIMITER //
+
+      CREATE PROCEDURE get_total_students(
+          OUT p_total INT
+      )
+      BEGIN
+          SELECT COUNT(*)
+          INTO p_total
+          FROM students;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL get_total_students(@total);
+
+  Display the result:
+
+      SELECT @total;
+
+  OUTPUT:
+
+      +--------+
+      | @total |
+      +--------+
+      | 5      |
+      +--------+
+
+  EXPLANATION:
+
+      OUT p_total:
+
+          Declares an output parameter.
+
+      SELECT COUNT(*) INTO p_total:
+
+          Stores the count in the output parameter.
+
+      @total:
+
+          A MySQL user-defined session variable.
+
+      CALL get_total_students(@total):
+
+          Executes the procedure and places the output in @total.
+
+      SELECT @total:
+
+          Displays the returned value.
+
+  IMPORTANT:
+
+      OUT parameters are initialized as NULL when the procedure
+      begins, so assign a value before using them.
+
+
+  # ================================================================
+  # 27. STORED PROCEDURE WITH INOUT PARAMETER
+  # ================================================================
+
+  INOUT is used when a parameter acts as both input and output.
+
+  The caller passes an initial value.
+
+  The procedure can read that value, modify it, and return
+  the modified value.
+
+  SYNTAX:
+
+      CREATE PROCEDURE procedure_name(
+          INOUT parameter_name datatype
+      )
+      BEGIN
+          SQL statements;
+      END;
+
+  EXAMPLE:
+
+      DELIMITER //
+
+      CREATE PROCEDURE increase_marks(
+          INOUT p_marks INT
+      )
+      BEGIN
+          SET p_marks = p_marks + 10;
+      END //
+
+      DELIMITER ;
+
+  Set the initial value:
+
+      SET @marks = 70;
+
+  Execute:
+
+      CALL increase_marks(@marks);
+
+  Display:
+
+      SELECT @marks;
+
+  OUTPUT:
+
+      +--------+
+      | @marks |
+      +--------+
+      | 80     |
+      +--------+
+
+  EXPLANATION:
+
+      Initial value:
+          70
+
+      Procedure operation:
+          p_marks = p_marks + 10
+
+      Final value:
+          80
+
+  IMPORTANT:
+
+      INOUT requires a variable as the argument when calling
+      the procedure.
+
+      A normal literal such as CALL increase_marks(70) is not
+      suitable for receiving the modified value.
+
+
+  # ================================================================
+  # 28. IN VS OUT VS INOUT
+  # ================================================================
+
+      +----------------------+-------------------------+
+      | IN                   | OUT                     |
+      +----------------------+-------------------------+
+      | Passes input value   | Returns output value    |
+      +----------------------+-------------------------+
+      | Procedure reads it   | Procedure assigns it    |
+      +----------------------+-------------------------+
+      | Caller provides     | Caller provides a       |
+      | a value               | variable to receive it   |
+      +----------------------+-------------------------+
+
+      +----------------------+-------------------------+
+      | INOUT                | PURPOSE                 |
+      +----------------------+-------------------------+
+      | Receives input       | Both input and output   |
+      +----------------------+-------------------------+
+      | Can modify value     | Returns modified value  |
+      +----------------------+-------------------------+
+      | Caller provides     | A variable              |
+      | a variable            |                         |
+      +----------------------+-------------------------+
+
+  EXAMPLE SUMMARY:
+
+      IN:
+
+          CALL get_student_by_id(1);
+
+      OUT:
+
+          CALL get_total_students(@total);
+          SELECT @total;
+
+      INOUT:
+
+          SET @marks = 70;
+          CALL increase_marks(@marks);
+          SELECT @marks;
+
+
+  # ================================================================
+  # 29. STORED PROCEDURE WITH DECLARE
+  # ================================================================
+
+  DECLARE is used to declare local variables inside a
+  stored program block.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE calculate_total()
+      BEGIN
+          DECLARE total INT DEFAULT 0;
+
+          SELECT COUNT(*)
+          INTO total
+          FROM students;
+
+          SELECT total AS total_students;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL calculate_total();
+
+  IMPORTANT:
+
+      DECLARE statements must appear at the beginning of their
+      respective BEGIN...END block, before executable statements.
+
+      Local variables exist only within their declared block.
+
+
+  # ================================================================
+  # 30. STORED PROCEDURE WITH SET
+  # ================================================================
+
+  SET is used to assign a value to a variable.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE calculate_bonus()
+      BEGIN
+          DECLARE bonus DECIMAL(10,2);
+
+          SET bonus = 5000.00;
+
+          SELECT bonus AS bonus_amount;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL calculate_bonus();
+
+  OUTPUT:
+
+      +--------------+
+      | bonus_amount |
+      +--------------+
+      | 5000.00      |
+      +--------------+
+
+
+  # ================================================================
+  # 31. STORED PROCEDURE WITH IF ELSE
+  # ================================================================
+
+  IF...ELSE is used for conditional execution.
+
+  SYNTAX:
+
+      IF condition THEN
+          statements;
+      ELSE
+          statements;
+      END IF;
+
+  EXAMPLE:
+
+      DELIMITER //
+
+      CREATE PROCEDURE check_student_age(
+          IN p_age INT
+      )
+      BEGIN
+          IF p_age >= 18 THEN
+              SELECT 'Adult' AS age_status;
+          ELSE
+              SELECT 'Minor' AS age_status;
+          END IF;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL check_student_age(22);
+
+  OUTPUT:
+
+      +------------+
+      | age_status |
+      +------------+
+      | Adult      |
+      +------------+
+
+  Another example:
+
+      CALL check_student_age(15);
+
+  OUTPUT:
+
+      +------------+
+      | age_status |
+      +------------+
+      | Minor      |
+      +------------+
+
+
+  # ================================================================
+  # 32. STORED PROCEDURE WITH ELSEIF
+  # ================================================================
+
+  ELSEIF is used when we have multiple conditions.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE check_marks(
+          IN p_marks INT
+      )
+      BEGIN
+          IF p_marks >= 90 THEN
+              SELECT 'Excellent' AS result;
+
+          ELSEIF p_marks >= 75 THEN
+              SELECT 'Good' AS result;
+
+          ELSEIF p_marks >= 50 THEN
+              SELECT 'Average' AS result;
+
+          ELSE
+              SELECT 'Fail' AS result;
+
+          END IF;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL check_marks(95);
+
+  OUTPUT:
+
+      +-----------+
+      | result    |
+      +-----------+
+      | Excellent |
+      +-----------+
+
+
+  # ================================================================
+  # 33. STORED PROCEDURE WITH CASE
+  # ================================================================
+
+  CASE is used to perform conditional operations.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE get_grade(
+          IN p_marks INT
+      )
+      BEGIN
+          CASE
+              WHEN p_marks >= 90 THEN
+                  SELECT 'A' AS grade;
+
+              WHEN p_marks >= 75 THEN
+                  SELECT 'B' AS grade;
+
+              WHEN p_marks >= 50 THEN
+                  SELECT 'C' AS grade;
+
+              ELSE
+                  SELECT 'Fail' AS grade;
+          END CASE;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL get_grade(85);
+
+  OUTPUT:
+
+      +-------+
+      | grade |
+      +-------+
+      | B     |
+      +-------+
+
+
+  # ================================================================
+  # 34. STORED PROCEDURE WITH WHILE LOOP
+  # ================================================================
+
+  WHILE is used to repeat statements while a condition is true.
+
+  SYNTAX:
+
+      WHILE condition DO
+          statements;
+      END WHILE;
+
+  EXAMPLE:
+
+      DELIMITER //
+
+      CREATE PROCEDURE print_numbers()
+      BEGIN
+          DECLARE counter INT DEFAULT 1;
+
+          WHILE counter <= 5 DO
+
+              SELECT counter AS number;
+
+              SET counter = counter + 1;
+
+          END WHILE;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL print_numbers();
+
+  The procedure produces five result sets, one for each number.
+
+  IMPORTANT:
+
+      Every SELECT inside the loop produces a separate result set.
+
+      For large sequences, avoid returning unnecessary result sets.
+
+
+  # ================================================================
+  # 35. STORED PROCEDURE WITH LOOP
+  # ================================================================
+
+  LOOP repeats statements until an explicit exit condition
+  is reached.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE loop_example()
+      BEGIN
+          DECLARE counter INT DEFAULT 1;
+
+          number_loop: LOOP
+
+              IF counter > 5 THEN
+                  LEAVE number_loop;
+              END IF;
+
+              SELECT counter AS number;
+
+              SET counter = counter + 1;
+
+          END LOOP number_loop;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL loop_example();
+
+  IMPORTANT:
+
+      LOOP does not automatically stop.
+
+      Use LEAVE to exit the loop.
+
+
+  # ================================================================
+  # 36. STORED PROCEDURE WITH REPEAT LOOP
+  # ================================================================
+
+  REPEAT executes its statements at least once and continues
+  until the UNTIL condition becomes true.
+
+  SYNTAX:
+
+      REPEAT
+          statements;
+      UNTIL condition
+      END REPEAT;
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE repeat_example()
+      BEGIN
+          DECLARE counter INT DEFAULT 1;
+
+          REPEAT
+
+              SELECT counter AS number;
+
+              SET counter = counter + 1;
+
+          UNTIL counter > 5
+
+          END REPEAT;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL repeat_example();
+
+  IMPORTANT:
+
+      WHILE checks its condition before execution.
+
+      REPEAT checks its UNTIL condition after execution.
+
+
+  # ================================================================
+  # 37. STORED PROCEDURE WITH INSERT
+  # ================================================================
+
+  Stored procedures can perform INSERT operations.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE add_student(
+          IN p_id INT,
+          IN p_name VARCHAR(100),
+          IN p_age INT,
+          IN p_city VARCHAR(100),
+          IN p_marks INT
+      )
+      BEGIN
+          INSERT INTO students
+          (id, name, age, city, marks)
+          VALUES
+          (p_id, p_name, p_age, p_city, p_marks);
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL add_student(
+          6,
+          'Vijay',
+          21,
+          'Chennai',
+          88
+      );
+
+  Check:
+
+      SELECT *
+      FROM students
+      WHERE id = 6;
+
+
+  # ================================================================
+  # 38. STORED PROCEDURE WITH UPDATE
+  # ================================================================
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE update_student_marks(
+          IN p_id INT,
+          IN p_marks INT
+      )
+      BEGIN
+          UPDATE students
+          SET marks = p_marks
+          WHERE id = p_id;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL update_student_marks(1, 95);
+
+  Check:
+
+      SELECT *
+      FROM students
+      WHERE id = 1;
+
+
+  # ================================================================
+  # 39. STORED PROCEDURE WITH DELETE
+  # ================================================================
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE delete_student(
+          IN p_id INT
+      )
+      BEGIN
+          DELETE FROM students
+          WHERE id = p_id;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL delete_student(6);
+
+  Check:
+
+      SELECT *
+      FROM students
+      WHERE id = 6;
+
+  IMPORTANT:
+
+      DELETE permanently removes the selected row unless
+      another mechanism, such as soft deletion, is implemented.
+
+      Always validate the input and WHERE condition carefully.
+
+
+  # ================================================================
+  # 40. STORED PROCEDURE WITH TRANSACTION
+  # ================================================================
+
+  Stored procedures can contain transaction statements.
+
+  Example:
+
+      DELIMITER //
+
+      CREATE PROCEDURE transfer_money(
+          IN p_from_account INT,
+          IN p_to_account INT,
+          IN p_amount DECIMAL(10,2)
+      )
+      BEGIN
+          DECLARE v_balance DECIMAL(10,2);
+
+          DECLARE EXIT HANDLER FOR SQLEXCEPTION
+          BEGIN
+              ROLLBACK;
+              RESIGNAL;
+          END;
+
+          START TRANSACTION;
+
+          SELECT balance
+          INTO v_balance
+          FROM accounts
+          WHERE id = p_from_account
+          FOR UPDATE;
+
+          IF v_balance IS NULL OR v_balance < p_amount
+            OR p_amount <= 0 THEN
+
+              SIGNAL SQLSTATE '45000'
+              SET MESSAGE_TEXT = 'Invalid amount or insufficient balance';
+
+          END IF;
+
+          UPDATE accounts
+          SET balance = balance - p_amount
+          WHERE id = p_from_account;
+
+          UPDATE accounts
+          SET balance = balance + p_amount
+          WHERE id = p_to_account;
+
+          COMMIT;
+      END //
+
+      DELIMITER ;
+
+  IMPORTANT:
+
+      This is an educational example.
+
+      A production implementation should also validate that
+      both accounts exist and handle the same-account case.
+
+      The accounts table must use a transactional storage engine,
+      such as InnoDB.
+
+      SELECT ... FOR UPDATE locks the selected account row
+      until the transaction completes.
+
+      SIGNAL raises a custom SQL error.
+
+      RESIGNAL passes the original error to the caller after
+      the rollback handler runs.
+
+
+  # ================================================================
+  # 41. DROP STORED PROCEDURE
+  # ================================================================
+
+  DROP PROCEDURE removes a stored procedure.
+
+  SYNTAX:
+
+      DROP PROCEDURE procedure_name;
+
+  EXAMPLE:
+
+      DROP PROCEDURE get_all_students;
+
+  To avoid an error if it does not exist:
+
+      DROP PROCEDURE IF EXISTS get_all_students;
+
+  IMPORTANT:
+
+      Dropping a stored procedure does not delete table data.
+
+      It removes only the procedure definition.
+
+
+  # ================================================================
+  # 42. SHOW PROCEDURE STATUS
+  # ================================================================
+
+  To display stored procedures:
+
+      SHOW PROCEDURE STATUS;
+
+  To display procedures from the current database:
+
+      SHOW PROCEDURE STATUS
+      WHERE Db = DATABASE();
+
+  This displays information such as:
+
+      1. Database name.
+      2. Procedure name.
+      3. Type.
+      4. Creation time.
+      5. Modification time.
+      6. Character set and collation information.
+
+
+  # ================================================================
+  # 43. SHOW CREATE PROCEDURE
+  # ================================================================
+
+  To display the SQL definition of a procedure:
+
+      SHOW CREATE PROCEDURE get_all_students;
+
+  This displays the stored procedure definition and metadata.
+
+
+  # ================================================================
+  # 44. INFORMATION_SCHEMA.ROUTINES
+  # ================================================================
+
+  MySQL stores metadata about stored procedures and functions
+  in INFORMATION_SCHEMA.ROUTINES.
+
+  Example:
+
+      SELECT
+          ROUTINE_NAME,
+          ROUTINE_TYPE,
+          CREATED,
+          LAST_ALTERED
+      FROM INFORMATION_SCHEMA.ROUTINES
+      WHERE ROUTINE_SCHEMA = DATABASE();
+
+  ROUTINE_TYPE can contain:
+
+      PROCEDURE
+      FUNCTION
+
+  IMPORTANT:
+
+      This is useful for inspecting database routine metadata.
+
+
+  # ================================================================
+  # 45. STORED PROCEDURE VS FUNCTION
+  # ================================================================
+
+  A STORED PROCEDURE and a STORED FUNCTION are both stored
+  database routines.
+
+  However, they have important differences.
+
+      +----------------------+-------------------------+
+      | PROCEDURE            | FUNCTION                |
+      +----------------------+-------------------------+
+      | Executed using CALL  | Used in expressions     |
+      +----------------------+-------------------------+
+      | Can return multiple  | Returns one value       |
+      | result sets           |                         |
+      +----------------------+-------------------------+
+      | Can use IN, OUT,     | Parameters are input    |
+      | and INOUT             | parameters              |
+      +----------------------+-------------------------+
+      | Can perform database | Can perform database    |
+      | operations            | operations within       |
+      |                       | function restrictions  |
+      +----------------------+-------------------------+
+      | Does not need a      | Must declare a return   |
+      | RETURNS clause       | type                    |
+      +----------------------+-------------------------+
+
+  PROCEDURE EXAMPLE:
+
+      CALL get_all_students();
+
+  FUNCTION EXAMPLE:
+
+      SELECT calculate_square(5);
+
+  IMPORTANT:
+
+      MySQL stored functions have restrictions on statements
+      they can execute.
+
+      Do not assume that every operation allowed in a procedure
+      is allowed inside a function.
+
+
+  # ================================================================
+  # 46. STORED PROCEDURE VS TRIGGER
+  # ================================================================
+
+  A STORED PROCEDURE is executed explicitly using CALL.
+
+  A TRIGGER runs automatically when a specified event occurs
+  on a table.
+
+      +----------------------+-------------------------+
+      | PROCEDURE            | TRIGGER                 |
+      +----------------------+-------------------------+
+      | Called explicitly    | Runs automatically     |
+      +----------------------+-------------------------+
+      | Uses CALL            | No CALL required        |
+      +----------------------+-------------------------+
+      | Can accept           | Does not accept         |
+      | parameters            | parameters              |
+      +----------------------+-------------------------+
+      | Can be called when   | Runs for configured    |
+      | required              | table events            |
+      +----------------------+-------------------------+
+      | Can return result    | Does not return a      |
+      | sets                  | result set to caller    |
+      +----------------------+-------------------------+
+
+  Example:
+
+      CALL add_student(...);
+
+  Trigger events include:
+
+      BEFORE INSERT
+      AFTER INSERT
+      BEFORE UPDATE
+      AFTER UPDATE
+      BEFORE DELETE
+      AFTER DELETE
+
+
+  # ================================================================
+  # 47. STORED PROCEDURE SECURITY
+  # ================================================================
+
+  Stored procedures can be executed using database privileges.
+
+  Important privileges:
+
+      CREATE ROUTINE
+      ALTER ROUTINE
+      EXECUTE
+
+  CREATE ROUTINE:
+
+      Allows creating routines.
+
+  ALTER ROUTINE:
+
+      Allows changing or dropping routines, subject to privileges.
+
+  EXECUTE:
+
+      Allows executing a stored procedure or function.
+
+  Example:
+
+      GRANT EXECUTE
+      ON PROCEDURE your_database.get_all_students
+      TO 'app_user'@'localhost';
+
+  IMPORTANT:
+
+      The user must exist before privileges are granted.
+
+      In MySQL, CREATE USER should be used to create an account.
+
+  Example:
+
+      CREATE USER 'app_user'@'localhost'
+      IDENTIFIED BY 'StrongPassword123!';
+
+  Then grant the required privilege.
+
+      GRANT EXECUTE
+      ON PROCEDURE your_database.get_all_students
+      TO 'app_user'@'localhost';
+
+
+  # ================================================================
+  # 48. SECURITY DEFINER VS INVOKER
+  # ================================================================
+
+  MySQL routines support SQL SECURITY DEFINER and
+  SQL SECURITY INVOKER.
+
+  DEFINER:
+
+      The routine executes using the privileges of its definer.
+
+  INVOKER:
+
+      The routine executes using the privileges of the user
+      who calls it.
+
+  Example:
+
+      CREATE DEFINER = 'admin'@'localhost'
+      PROCEDURE get_all_students()
+      SQL SECURITY DEFINER
+      BEGIN
+          SELECT *
+          FROM students;
+      END;
+
+  Another example:
+
+      CREATE PROCEDURE get_all_students()
+      SQL SECURITY INVOKER
+      READS SQL DATA
+      BEGIN
+          SELECT *
+          FROM students;
+      END;
+
+  IMPORTANT:
+
+      DEFINER can allow a user to execute approved operations
+      without having direct privileges on the underlying tables.
+
+      Configure definers carefully and avoid granting excessive
+      privileges.
+
+
+  # ================================================================
+  # 49. CHARACTERISTICS OF STORED PROCEDURES
+  # ================================================================
+
+  MySQL supports routine characteristics such as:
+
+      COMMENT
+      LANGUAGE SQL
+      SQL SECURITY
+      CONTAINS SQL
+      NO SQL
+      READS SQL DATA
+      MODIFIES SQL DATA
+
+  Examples:
+
+      READS SQL DATA:
+
+          Indicates that the routine reads data.
+
+      MODIFIES SQL DATA:
+
+          Indicates that the routine may modify data.
+
+      CONTAINS SQL:
+
+          Indicates that the routine contains SQL statements
+          but does not make a specific claim about data access.
+
+      NO SQL:
+
+          Indicates that the routine contains no SQL statements.
+
+  IMPORTANT:
+
+      These characteristics describe routine behavior.
+
+      They are not a replacement for database privileges or
+      actual security controls.
+
+
+  # ================================================================
+  # PART 3: VIEWS VS STORED PROCEDURES
+  # ================================================================
+
+
+  # ================================================================
+  # 50. VIEW VS STORED PROCEDURE
+  # ================================================================
+
+      +----------------------+-------------------------+
+      | VIEW                 | STORED PROCEDURE        |
+      +----------------------+-------------------------+
+      | Virtual table        | Stored SQL routine      |
+      +----------------------+-------------------------+
+      | Based on SELECT      | Can contain multiple   |
+      | query                 | SQL statements          |
+      +----------------------+-------------------------+
+      | Queried using SELECT | Executed using CALL    |
+      +----------------------+-------------------------+
+      | Does not accept      | Supports parameters    |
+      | procedure parameters |                         |
+      +----------------------+-------------------------+
+      | Used to simplify     | Used to execute        |
+      | data retrieval        | database operations    |
+      +----------------------+-------------------------+
+      | Can be updatable in  | Can perform INSERT,    |
+      | suitable cases        | UPDATE, DELETE, etc.   |
+      +----------------------+-------------------------+
+      | Normally stores      | Stores procedural     |
+      | a SELECT definition   | SQL logic              |
+      +----------------------+-------------------------+
+
+
+  # ================================================================
+  # 51. PRACTICAL PROJECT EXAMPLE
+  # ================================================================
+
+  Consider a FOOD ORDERING APPLICATION.
+
+  Tables:
+
+      users
+      products
+      categories
+      orders
+      order_items
+      payments
+
+  We can use VIEWS for simplified reporting.
+
+  VIEW 1: PRODUCT DETAILS
+
+      CREATE VIEW product_details AS
+      SELECT
+          p.id,
+          p.name,
+          p.price,
+          c.category_name
+      FROM products p
+      INNER JOIN categories c
+          ON p.category_id = c.id;
+
+  Query:
+
+      SELECT *
+      FROM product_details;
+
+  VIEW 2: ORDER SUMMARY
+
+      CREATE VIEW order_summary AS
+      SELECT
+          o.id AS order_id,
+          o.user_id,
+          o.order_date,
+          o.status,
+          SUM(oi.quantity * oi.price) AS total_amount
+      FROM orders o
+      INNER JOIN order_items oi
+          ON o.id = oi.order_id
+      GROUP BY
+          o.id,
+          o.user_id,
+          o.order_date,
+          o.status;
+
+  Query:
+
+      SELECT *
+      FROM order_summary;
+
+  STORED PROCEDURE 1: GET USER ORDERS
+
+      DELIMITER //
+
+      CREATE PROCEDURE get_user_orders(
+          IN p_user_id INT
+      )
+      BEGIN
+          SELECT *
+          FROM orders
+          WHERE user_id = p_user_id
+          ORDER BY order_date DESC;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL get_user_orders(10);
+
+  STORED PROCEDURE 2: UPDATE ORDER STATUS
+
+      DELIMITER //
+
+      CREATE PROCEDURE update_order_status(
+          IN p_order_id INT,
+          IN p_status VARCHAR(50)
+      )
+      BEGIN
+          UPDATE orders
+          SET status = p_status
+          WHERE id = p_order_id;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL update_order_status(101, 'CONFIRMED');
+
+  STORED PROCEDURE 3: COUNT USER ORDERS
+
+      DELIMITER //
+
+      CREATE PROCEDURE count_user_orders(
+          IN p_user_id INT,
+          OUT p_total INT
+      )
+      BEGIN
+          SELECT COUNT(*)
+          INTO p_total
+          FROM orders
+          WHERE user_id = p_user_id;
+      END //
+
+      DELIMITER ;
+
+  Execute:
+
+      CALL count_user_orders(10, @total);
+
+      SELECT @total AS total_orders;
+
+  IMPORTANT:
+
+      These examples demonstrate database-side SQL logic.
+
+      In a real application, validate user permissions,
+      order status transitions, transaction boundaries, and
+      business rules before modifying important records.
+
+      A view or stored procedure does not automatically
+      guarantee correct application-level authorization.
+
+
+  # ================================================================
+  # 52. IMPORTANT MYSQL RULES
+  # ================================================================
+
+      1. A VIEW is a virtual table based on a SELECT statement.
+
+      2. A normal MySQL view does not store its result rows
+        separately.
+
+      3. CREATE VIEW creates a view.
+
+      4. CREATE OR REPLACE VIEW creates or replaces a view.
+
+      5. ALTER VIEW modifies an existing view definition.
+
+      6. DROP VIEW removes a view definition.
+
+      7. SHOW CREATE VIEW displays the view definition.
+
+      8. A view can contain JOIN, GROUP BY, and aggregate functions.
+
+      9. Not every view is updatable.
+
+      10. WITH CHECK OPTION ensures modifications through a view
+          satisfy its condition.
+
+      11. MySQL does not provide native materialized views.
+
+      12. A STORED PROCEDURE is a group of SQL statements
+          stored in the database.
+
+      13. CALL executes a stored procedure.
+
+      14. DELIMITER changes the statement terminator in the
+          MySQL command-line client.
+
+      15. IN passes values into a procedure.
+
+      16. OUT returns values from a procedure.
+
+      17. INOUT passes a value in and returns its modified value.
+
+      18. DECLARE creates local variables in stored programs.
+
+      19. SET assigns values to variables.
+
+      20. IF, ELSEIF, and ELSE support conditional execution.
+
+      21. CASE supports multiple conditional branches.
+
+      22. WHILE, LOOP, and REPEAT support looping.
+
+      23. DROP PROCEDURE removes a stored procedure.
+
+      24. SHOW CREATE PROCEDURE displays its definition.
+
+      25. Stored procedures can contain transaction statements.
+
+      26. Stored procedures can use error handlers.
+
+      27. Stored procedures can use SIGNAL and RESIGNAL.
+
+      28. CREATE ROUTINE and EXECUTE are important routine privileges.
+
+      29. SQL SECURITY DEFINER and INVOKER control the security
+          context used when a routine executes.
+
+      30. A stored procedure does not automatically make a query
+          faster.
+
+
+  # ================================================================
+  # 53. INTERVIEW QUESTIONS
+  # ================================================================
+
+  Q1. What is a VIEW?
+
+      A view is a virtual table based on a SELECT query.
+
+  Q2. Does a view store actual data?
+
+      A normal MySQL view stores its SELECT definition,
+      not a separate copy of the result rows.
+
+  Q3. Why do we use views?
+
+      To simplify queries, reuse SQL logic, and expose selected
+      data to users.
+
+  Q4. What is CREATE VIEW?
+
+      A command used to create a new view.
+
+  Q5. What is ALTER VIEW?
+
+      A command used to modify an existing view definition.
+
+  Q6. What is DROP VIEW?
+
+      A command used to remove a view.
+
+  Q7. What is an updatable view?
+
+      A view through which underlying table records can be
+      inserted, updated, or deleted in suitable cases.
+
+  Q8. What is WITH CHECK OPTION?
+
+      It ensures that changes made through a view satisfy
+      the view's filtering condition.
+
+  Q9. What is a stored procedure?
+
+      A group of SQL statements stored in the database
+      and executed using CALL.
+
+  Q10. Why do we use stored procedures?
+
+      For reusable database logic, encapsulation, and
+      centralized SQL operations.
+
+  Q11. What is DELIMITER?
+
+      A MySQL client command used to change the statement
+      terminator while defining stored programs.
+
+  Q12. Is DELIMITER an SQL statement?
+
+      No. It is a command understood by MySQL client tools.
+
+  Q13. How do you execute a stored procedure?
+
+      Using the CALL statement.
+
+  Q14. What is an IN parameter?
+
+      A parameter used to pass input into a stored procedure.
+
+  Q15. What is an OUT parameter?
+
+      A parameter used to return a value from a stored procedure.
+
+  Q16. What is an INOUT parameter?
+
+      A parameter used for both input and output.
+
+  Q17. What is DECLARE?
+
+      A statement used to declare local variables and
+      certain other objects inside stored programs.
+
+  Q18. What is the difference between SET and SELECT INTO?
+
+      SET assigns a value to a variable.
+
+      SELECT ... INTO retrieves query results into variables.
+
+  Q19. Can stored procedures use IF ELSE?
+
+      Yes.
+
+  Q20. Can stored procedures use loops?
+
+      Yes. MySQL supports WHILE, LOOP, and REPEAT.
+
+  Q21. Can a stored procedure perform INSERT and UPDATE?
+
+      Yes.
+
+  Q22. Can a stored procedure use transactions?
+
+      Yes, subject to transaction and storage-engine rules.
+
+  Q23. What is the difference between a procedure and function?
+
+      A procedure is executed using CALL and can return
+      result sets or OUT parameters.
+
+      A function returns a value and can be used in expressions.
+
+  Q24. What is the difference between a procedure and trigger?
+
+      A procedure is explicitly called.
+
+      A trigger executes automatically when its configured
+      table event occurs.
+
+  Q25. What is SQL SECURITY DEFINER?
+
+      It executes a routine using the privileges of its definer.
+
+  Q26. What is SQL SECURITY INVOKER?
+
+      It executes a routine using the privileges of its caller.
+
+  Q27. Can a view accept IN parameters?
+
+      No. A normal MySQL view does not accept procedure-style
+      parameters.
+
+  Q28. Does MySQL support materialized views natively?
+
+      No. Similar behavior can be implemented using summary
+      tables and a refresh mechanism.
+
+
+  # ================================================================
+  # 54. PRACTICE TASKS
+  # ================================================================
+
+  VIEWS:
+
+  TASK 1:
+
+      Create a view that displays only student names and marks.
+
+  TASK 2:
+
+      Create a view that displays students with marks above 80.
+
+  TASK 3:
+
+      Create a view that displays students from Chennai.
+
+  TASK 4:
+
+      Create a view using COUNT() and GROUP BY to count students
+      in each city.
+
+  TASK 5:
+
+      Create a view using INNER JOIN between employees
+      and departments.
+
+  TASK 6:
+
+      Modify a view using ALTER VIEW.
+
+  TASK 7:
+
+      Replace an existing view using CREATE OR REPLACE VIEW.
+
+  TASK 8:
+
+      Display the SQL definition using SHOW CREATE VIEW.
+
+  TASK 9:
+
+      Create an updatable view and update a row through it.
+
+  TASK 10:
+
+      Create a view using WITH CHECK OPTION and test an
+      invalid INSERT.
+
+  TASK 11:
+
+      Drop a view using DROP VIEW IF EXISTS.
+
+
+  STORED PROCEDURES:
+
+  TASK 12:
+
+      Create a procedure that displays all students.
+
+  TASK 13:
+
+      Create a procedure that retrieves a student by ID.
+
+  TASK 14:
+
+      Create a procedure that retrieves students by city.
+
+  TASK 15:
+
+      Create a procedure that counts all students using OUT.
+
+  TASK 16:
+
+      Create a procedure that increases marks using INOUT.
+
+  TASK 17:
+
+      Create a procedure that inserts a new student.
+
+  TASK 18:
+
+      Create a procedure that updates student marks.
+
+  TASK 19:
+
+      Create a procedure that deletes a student by ID.
+
+  TASK 20:
+
+      Create a procedure using IF ELSE to check student age.
+
+  TASK 21:
+
+      Create a procedure using CASE to calculate a grade.
+
+  TASK 22:
+
+      Create a procedure using WHILE to generate numbers
+      from 1 to 10.
+
+  TASK 23:
+
+      Create a procedure using REPEAT to generate numbers
+      from 1 to 5.
+
+  TASK 24:
+
+      Create a procedure that uses DECLARE and SET.
+
+  TASK 25:
+
+      Create a procedure with an EXIT HANDLER and transaction.
+
+  TASK 26:
+
+      Display stored procedures using SHOW PROCEDURE STATUS.
+
+  TASK 27:
+
+      Display a procedure definition using SHOW CREATE PROCEDURE.
+
+  TASK 28:
+
+      Drop a procedure using DROP PROCEDURE IF EXISTS.
+
+
+  # ================================================================
+  #                  END OF VIEWS AND PROCEDURES
+  # ================================================================
