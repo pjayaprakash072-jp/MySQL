@@ -16152,3 +16152,1792 @@
   # ================================================================
   #                  END OF MYSQL FUNCTIONS
   # ================================================================
+11. TRIGGERS AND EVENTS
+  ======================================================================
+  1. INTRODUCTION TO SQL TRIGGERS
+  ======================================================================
+
+  A TRIGGER is a database object that automatically executes when a
+  specific event occurs on a table.
+
+  You do not manually call a trigger.
+
+  MySQL automatically executes it when the specified event happens.
+
+  Common events:
+      1. INSERT
+      2. UPDATE
+      3. DELETE
+
+  Example:
+
+  Suppose you have an employees table.
+
+  Whenever a new employee is inserted, you want to automatically
+  store the employee details in an audit_log table.
+
+  Instead of writing an additional INSERT query every time, you can
+  create a TRIGGER.
+
+  The trigger automatically performs the operation.
+
+  REAL-WORLD USE CASES:
+
+      1. Maintaining audit logs.
+      2. Tracking changes in employee records.
+      3. Maintaining stock quantities.
+      4. Preventing invalid data modifications.
+      5. Recording deleted records.
+      6. Automatically updating related information.
+      7. Tracking user activities.
+
+
+  ======================================================================
+  2. TYPES OF TRIGGERS IN MYSQL
+  ======================================================================
+
+  MySQL supports two trigger timings:
+
+      1. BEFORE
+      2. AFTER
+
+  MySQL supports three triggering events:
+
+      1. INSERT
+      2. UPDATE
+      3. DELETE
+
+  Combining these gives six trigger types.
+
+  +----------------------+------------------------------------------+
+  | TRIGGER TYPE         | WHEN IT EXECUTES                         |
+  +----------------------+------------------------------------------+
+  | BEFORE INSERT        | Before a new row is inserted             |
+  | AFTER INSERT         | After a new row is inserted              |
+  | BEFORE UPDATE        | Before an existing row is updated       |
+  | AFTER UPDATE         | After an existing row is updated        |
+  | BEFORE DELETE        | Before an existing row is deleted       |
+  | AFTER DELETE         | After an existing row is deleted        |
+  +----------------------+------------------------------------------+
+
+
+  IMPORTANT:
+
+  MySQL does not support INSTEAD OF triggers.
+
+  INSTEAD OF triggers are available in some other database systems.
+
+
+  ======================================================================
+  3. UNDERSTANDING OLD AND NEW
+  ======================================================================
+
+  OLD and NEW are special references available inside MySQL triggers.
+
+  They allow you to access the row values involved in an operation.
+
+  OLD:
+      Represents the existing row values.
+
+  NEW:
+      Represents the new row values.
+
+  Their availability depends on the trigger event.
+
+  +----------------------+----------------+----------------+
+  | TRIGGER TYPE         | OLD AVAILABLE? | NEW AVAILABLE? |
+  +----------------------+----------------+----------------+
+  | BEFORE INSERT        | NO             | YES            |
+  | AFTER INSERT         | NO             | YES            |
+  | BEFORE UPDATE        | YES            | YES            |
+  | AFTER UPDATE         | YES            | YES            |
+  | BEFORE DELETE        | YES            | NO             |
+  | AFTER DELETE         | YES            | NO             |
+  +----------------------+----------------+----------------+
+
+  EXPLANATION:
+
+  A. INSERT
+
+  There is no previous row.
+
+  Therefore:
+      OLD = Not available
+      NEW = Newly inserted row
+
+  B. UPDATE
+
+  An existing row is modified.
+
+  Therefore:
+      OLD = Values before updating
+      NEW = Values after updating
+
+  C. DELETE
+
+  The row is going to be removed.
+
+  Therefore:
+      OLD = Row being deleted
+      NEW = Not available
+
+
+  EXAMPLE:
+
+  Suppose the employees table contains:
+
+  +----+---------+--------+
+  | id | name    | salary |
+  +----+---------+--------+
+  | 1  | Rahul   | 30000  |
+  +----+---------+--------+
+
+  Execute:
+
+  UPDATE employees
+  SET salary = 40000
+  WHERE id = 1;
+
+  Inside an UPDATE trigger:
+
+  OLD.salary = 30000
+  NEW.salary = 40000
+
+  This is extremely useful for maintaining audit logs.
+
+
+  ======================================================================
+  4. BASIC TRIGGER SYNTAX
+  ======================================================================
+
+  Syntax:
+
+  DELIMITER //
+
+  CREATE TRIGGER trigger_name
+  BEFORE INSERT ON table_name
+  FOR EACH ROW
+  BEGIN
+
+      -- SQL statements
+
+  END //
+
+  DELIMITER ;
+
+  EXPLANATION:
+
+  DELIMITER //
+      Changes the command delimiter in the MySQL client.
+
+  CREATE TRIGGER
+      Creates a new trigger.
+
+  trigger_name
+      Name of the trigger.
+
+  BEFORE INSERT
+      Specifies when the trigger executes.
+
+  ON table_name
+      Specifies the table associated with the trigger.
+
+  FOR EACH ROW
+      Executes the trigger separately for every affected row.
+
+  BEGIN and END
+      Define the trigger body.
+
+  DELIMITER ;
+      Restores the normal delimiter.
+
+  IMPORTANT:
+
+  DELIMITER is a client-side command. It is not sent to the MySQL
+  server as part of the CREATE TRIGGER statement.
+
+
+  ======================================================================
+  5. BEFORE INSERT TRIGGER
+  ======================================================================
+
+  A BEFORE INSERT trigger executes before a new row is inserted.
+
+  It is useful when you want to validate or modify values before
+  they are stored.
+
+  EXAMPLE:
+
+  Create employees table:
+
+  CREATE TABLE employees (
+      id INT PRIMARY KEY AUTO_INCREMENT,
+      name VARCHAR(100),
+      salary DECIMAL(10,2)
+  );
+
+  Create a BEFORE INSERT trigger:
+
+  DELIMITER //
+
+  CREATE TRIGGER before_employee_insert
+  BEFORE INSERT ON employees
+  FOR EACH ROW
+  BEGIN
+
+      -- Prevent negative or zero salary
+      IF NEW.salary <= 0 THEN
+          SIGNAL SQLSTATE '45000'
+          SET MESSAGE_TEXT = 'Salary must be greater than zero';
+      END IF;
+
+  END //
+
+  DELIMITER ;
+
+  Insert valid data:
+
+  INSERT INTO employees (name, salary)
+  VALUES ('Rahul', 30000);
+
+  Result:
+
+  +----+-------+--------+
+  | id | name  | salary |
+  +----+-------+--------+
+  | 1  | Rahul | 30000  |
+  +----+-------+--------+
+
+  Try inserting invalid data:
+
+  INSERT INTO employees (name, salary)
+  VALUES ('Arun', -5000);
+
+  Result:
+
+  ERROR: Salary must be greater than zero
+
+  EXPLANATION:
+
+  The trigger checks NEW.salary before inserting the record.
+
+  If the salary is invalid, SIGNAL raises an error and the INSERT
+  statement fails.
+
+
+  ======================================================================
+  6. AFTER INSERT TRIGGER
+  ======================================================================
+
+  An AFTER INSERT trigger executes after a new row is successfully
+  inserted.
+
+  It is useful for:
+      1. Maintaining audit logs.
+      2. Recording new employee details.
+      3. Maintaining related information.
+      4. Tracking newly created records.
+
+  EXAMPLE:
+
+  Create audit table:
+
+  CREATE TABLE employee_audit (
+      audit_id INT PRIMARY KEY AUTO_INCREMENT,
+      employee_id INT,
+      action_type VARCHAR(20),
+      action_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  Create AFTER INSERT trigger:
+
+  DELIMITER //
+
+  CREATE TRIGGER after_employee_insert
+  AFTER INSERT ON employees
+  FOR EACH ROW
+  BEGIN
+
+      INSERT INTO employee_audit (
+          employee_id,
+          action_type
+      )
+      VALUES (
+          NEW.id,
+          'INSERT'
+      );
+
+  END //
+
+  DELIMITER ;
+
+  Insert employee:
+
+  INSERT INTO employees (name, salary)
+  VALUES ('Priya', 35000);
+
+  Check audit table:
+
+  SELECT * FROM employee_audit;
+
+  Expected result:
+
+  +----------+-------------+-------------+
+  | audit_id | employee_id | action_type |
+  +----------+-------------+-------------+
+  | 1        | 2           | INSERT      |
+  +----------+-------------+-------------+
+
+  The audit record is automatically created after insertion.
+
+  NOTE:
+
+  If the trigger's operation fails, the original statement also fails
+  when the trigger and affected tables use transactional storage
+  engines such as InnoDB.
+
+
+  ======================================================================
+  7. BEFORE UPDATE TRIGGER
+  ======================================================================
+
+  A BEFORE UPDATE trigger executes before an existing row is updated.
+
+  It is useful for:
+      1. Validating updated values.
+      2. Preventing invalid modifications.
+      3. Automatically modifying values.
+      4. Checking business rules.
+
+  EXAMPLE:
+
+  Suppose salary should never be negative.
+
+  DELIMITER //
+
+  CREATE TRIGGER before_employee_update
+  BEFORE UPDATE ON employees
+  FOR EACH ROW
+  BEGIN
+
+      IF NEW.salary <= 0 THEN
+
+          SIGNAL SQLSTATE '45000'
+          SET MESSAGE_TEXT = 'Invalid salary';
+
+      END IF;
+
+  END //
+
+  DELIMITER ;
+
+  Execute:
+
+  UPDATE employees
+  SET salary = 40000
+  WHERE id = 1;
+
+  The trigger checks the new salary before updating.
+
+  If the salary is invalid, the UPDATE statement fails.
+
+
+  MODIFYING NEW VALUES:
+
+  In a BEFORE UPDATE trigger, you can modify NEW column values.
+
+  Example:
+
+  DELIMITER //
+
+  CREATE TRIGGER before_employee_salary_update
+  BEFORE UPDATE ON employees
+  FOR EACH ROW
+  BEGIN
+
+      -- Prevent salary from becoming negative
+      IF NEW.salary < 0 THEN
+          SET NEW.salary = 0;
+      END IF;
+
+  END //
+
+  DELIMITER ;
+
+  IMPORTANT:
+
+  In MySQL, you can assign values to NEW.column_name in BEFORE
+  INSERT and BEFORE UPDATE triggers.
+
+  You cannot assign values to OLD.
+
+  You cannot modify NEW in AFTER triggers.
+
+
+  ======================================================================
+  8. AFTER UPDATE TRIGGER
+  ======================================================================
+
+  An AFTER UPDATE trigger executes after an existing row has been
+  successfully updated.
+
+  It is commonly used for audit logging.
+
+  EXAMPLE:
+
+  Create an audit table:
+
+  CREATE TABLE salary_history (
+      history_id INT PRIMARY KEY AUTO_INCREMENT,
+      employee_id INT,
+      old_salary DECIMAL(10,2),
+      new_salary DECIMAL(10,2),
+      changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  Create AFTER UPDATE trigger:
+
+  DELIMITER //
+
+  CREATE TRIGGER after_employee_update
+  AFTER UPDATE ON employees
+  FOR EACH ROW
+  BEGIN
+
+      INSERT INTO salary_history (
+          employee_id,
+          old_salary,
+          new_salary
+      )
+      VALUES (
+          OLD.id,
+          OLD.salary,
+          NEW.salary
+      );
+
+  END //
+
+  DELIMITER ;
+
+  Execute:
+
+  UPDATE employees
+  SET salary = 45000
+  WHERE id = 1;
+
+  Check salary history:
+
+  SELECT * FROM salary_history;
+
+  Expected result:
+
+  +------------+-------------+------------+------------+
+  | history_id | employee_id | old_salary | new_salary |
+  +------------+-------------+------------+------------+
+  | 1          | 1           | 30000      | 45000      |
+  +------------+-------------+------------+------------+
+
+  EXPLANATION:
+
+  OLD.salary = 30000
+  NEW.salary = 45000
+
+  The trigger automatically records the salary change.
+
+
+  ======================================================================
+  9. BEFORE DELETE TRIGGER
+  ======================================================================
+
+  A BEFORE DELETE trigger executes before a row is deleted.
+
+  It is useful for:
+      1. Preventing deletion.
+      2. Checking deletion conditions.
+      3. Validating business rules.
+      4. Restricting sensitive operations.
+
+  EXAMPLE:
+
+  Prevent deletion of employees earning more than 100000.
+
+  DELIMITER //
+
+  CREATE TRIGGER before_employee_delete
+  BEFORE DELETE ON employees
+  FOR EACH ROW
+  BEGIN
+
+      IF OLD.salary > 100000 THEN
+
+          SIGNAL SQLSTATE '45000'
+          SET MESSAGE_TEXT = 'Cannot delete high-salary employee';
+
+      END IF;
+
+  END //
+
+  DELIMITER ;
+
+  Execute:
+
+  DELETE FROM employees
+  WHERE id = 1;
+
+  If the employee salary is greater than 100000, deletion is
+  prevented.
+
+  IMPORTANT:
+
+  During DELETE:
+      OLD contains the row being deleted.
+      NEW is unavailable.
+
+
+  ======================================================================
+  10. AFTER DELETE TRIGGER
+  ======================================================================
+
+  An AFTER DELETE trigger executes after a row is successfully deleted.
+
+  It is useful for:
+      1. Maintaining deletion history.
+      2. Recording deleted records.
+      3. Maintaining audit logs.
+      4. Tracking data removal.
+
+  EXAMPLE:
+
+  Create deleted employee table:
+
+  CREATE TABLE deleted_employees (
+      id INT,
+      name VARCHAR(100),
+      salary DECIMAL(10,2),
+      deleted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  Create AFTER DELETE trigger:
+
+  DELIMITER //
+
+  CREATE TRIGGER after_employee_delete
+  AFTER DELETE ON employees
+  FOR EACH ROW
+  BEGIN
+
+      INSERT INTO deleted_employees (
+          id,
+          name,
+          salary
+      )
+      VALUES (
+          OLD.id,
+          OLD.name,
+          OLD.salary
+      );
+
+  END //
+
+  DELIMITER ;
+
+  Execute:
+
+  DELETE FROM employees
+  WHERE id = 1;
+
+  Check deleted employees:
+
+  SELECT * FROM deleted_employees;
+
+  The deleted employee's information is automatically stored in
+  the deleted_employees table.
+
+  IMPORTANT:
+
+  This example records the deleted row, but it does not restore the
+  original row automatically.
+
+  You need a separate restoration process if you want to recover it.
+
+
+  ======================================================================
+  11. COMPLETE TRIGGER EXECUTION FLOW
+  ======================================================================
+
+  Consider this query:
+
+  UPDATE employees
+  SET salary = 50000
+  WHERE id = 1;
+
+  Execution flow:
+
+      1. MySQL receives the UPDATE statement.
+
+      2. MySQL identifies the affected employee row.
+
+      3. BEFORE UPDATE trigger executes.
+
+      4. OLD contains the previous values.
+
+      5. NEW contains the proposed updated values.
+
+      6. The row is updated if the operation succeeds.
+
+      7. AFTER UPDATE trigger executes.
+
+      8. The transaction is committed according to the transaction
+        context.
+
+  FLOW:
+
+      UPDATE QUERY
+            |
+            v
+      BEFORE UPDATE TRIGGER
+            |
+            v
+      VALIDATE / MODIFY NEW VALUES
+            |
+            v
+      UPDATE ROW
+            |
+            v
+      AFTER UPDATE TRIGGER
+            |
+            v
+      COMPLETE OPERATION
+
+  NOTE:
+
+  For InnoDB tables, trigger operations participate in the same
+  transaction as the triggering statement. If the statement or
+  trigger fails, the transactional changes are rolled back.
+
+
+  ======================================================================
+  12. MULTIPLE TRIGGERS FOR THE SAME EVENT
+  ======================================================================
+
+  MySQL allows multiple triggers for the same table, timing and event.
+
+  Example:
+
+  You can create two BEFORE INSERT triggers on the employees table.
+
+  Trigger 1:
+      Validate salary.
+
+  Trigger 2:
+      Normalize employee name.
+
+  Example:
+
+  DELIMITER //
+
+  CREATE TRIGGER before_employee_name
+  BEFORE INSERT ON employees
+  FOR EACH ROW
+  BEGIN
+
+      SET NEW.name = TRIM(NEW.name);
+
+  END //
+
+  DELIMITER ;
+
+  If multiple triggers exist for the same timing and event, MySQL
+  normally executes them in creation order.
+
+  You can control their order using:
+
+      FOLLOWS
+      PRECEDES
+
+  Example syntax:
+
+  CREATE TRIGGER another_trigger
+  BEFORE INSERT ON employees
+  FOR EACH ROW
+  FOLLOWS before_employee_name
+  BEGIN
+
+      -- Trigger statements
+
+  END;
+
+  FOLLOWS:
+      Executes after the specified trigger.
+
+  PRECEDES:
+      Executes before the specified trigger.
+
+  IMPORTANT:
+
+  The referenced trigger must already exist and must have the same
+  table, timing and event.
+
+
+  ======================================================================
+  13. VIEWING AND MANAGING TRIGGERS
+  ======================================================================
+
+  A. SHOW TRIGGERS
+
+  SHOW TRIGGERS;
+
+  Displays triggers in the current database.
+
+  B. SHOW TRIGGERS FOR A SPECIFIC TABLE
+
+  SHOW TRIGGERS
+  WHERE `Table` = 'employees';
+
+  C. SHOW CREATE TRIGGER
+
+  SHOW CREATE TRIGGER after_employee_update;
+
+  Displays the complete CREATE statement for a trigger.
+
+  D. DROP TRIGGER
+
+  DROP TRIGGER after_employee_update;
+
+  E. DROP TRIGGER IF EXISTS
+
+  DROP TRIGGER IF EXISTS after_employee_update;
+
+  F. INFORMATION_SCHEMA
+
+  SELECT
+      TRIGGER_NAME,
+      EVENT_MANIPULATION,
+      EVENT_OBJECT_TABLE,
+      ACTION_TIMING
+  FROM INFORMATION_SCHEMA.TRIGGERS
+  WHERE TRIGGER_SCHEMA = DATABASE();
+
+  Useful for inspecting trigger metadata.
+
+
+  ======================================================================
+  14. IMPORTANT TRIGGER RULES AND LIMITATIONS
+  ======================================================================
+
+  1. A trigger is automatically executed.
+
+  2. Triggers are associated with a specific table.
+
+  3. MySQL triggers execute FOR EACH ROW.
+
+  4. MySQL does not support statement-level triggers.
+
+  5. OLD and NEW availability depends on the event.
+
+  6. NEW values can be modified only in BEFORE INSERT and
+    BEFORE UPDATE triggers.
+
+  7. You cannot modify the same table that is already being used
+    by the statement that activated the trigger.
+
+  8. A trigger cannot start or commit a transaction using
+    START TRANSACTION, COMMIT or ROLLBACK.
+
+  9. Triggers cannot return result sets to the client.
+
+  10. Triggers can call stored procedures, subject to stored-program
+      restrictions.
+
+  11. A trigger executes with its configured DEFINER security context.
+
+  12. Trigger failures can cause the original statement to fail.
+
+  13. For transactional tables such as InnoDB, trigger changes are
+      part of the same transaction.
+
+  14. Triggers should be kept simple and efficient.
+
+  15. Excessive trigger logic can make database operations difficult
+      to debug and maintain.
+
+  IMPORTANT:
+
+  Do not create triggers that recursively modify the same table
+  that activated them. MySQL prevents a trigger from modifying a
+  table that is already being used by the invoking statement.
+
+
+  ======================================================================
+  15. INTRODUCTION TO SQL EVENTS
+  ======================================================================
+
+  An EVENT is a database object that executes SQL statements
+  automatically according to a scheduled time.
+
+  Think of an EVENT as a database-level scheduler.
+
+  TRIGGER:
+      Executes when INSERT, UPDATE or DELETE occurs.
+
+  EVENT:
+      Executes according to a scheduled time.
+
+  REAL-WORLD USE CASES:
+
+      1. Automatically deleting expired records.
+      2. Generating daily reports.
+      3. Cleaning temporary tables.
+      4. Archiving old records.
+      5. Updating subscription status.
+      6. Running daily maintenance tasks.
+      7. Removing expired sessions.
+
+  EXAMPLE:
+
+  Suppose you have temporary_data table.
+
+  You want to delete records older than 30 days automatically.
+
+  Instead of manually executing DELETE every day, you can create
+  a scheduled EVENT.
+
+
+  ======================================================================
+  16. EVENT SCHEDULER IN MYSQL
+  ======================================================================
+
+  MySQL uses the EVENT SCHEDULER to execute scheduled events.
+
+  Before creating an event, check whether the scheduler is enabled.
+
+  Check status:
+
+  SHOW VARIABLES LIKE 'event_scheduler';
+
+  Possible values:
+
+  ON
+      Event scheduler is enabled.
+
+  OFF
+      Event scheduler is disabled.
+
+  DISABLED
+      Event scheduler is disabled at server startup and cannot
+      be enabled dynamically.
+
+  Enable scheduler:
+
+  SET GLOBAL event_scheduler = ON;
+
+  IMPORTANT:
+
+  You need the required administrative privileges to change this
+  global setting.
+
+  To keep it enabled after a MySQL server restart, configure:
+
+  event_scheduler=ON
+
+  in the MySQL server configuration file and restart the server.
+
+  Example MySQL configuration:
+
+  [mysqld]
+  event_scheduler=ON
+
+  NOTE:
+
+  The EVENT SCHEDULER is server-wide, while events belong to
+  individual databases.
+
+
+  ======================================================================
+  17. BASIC EVENT SYNTAX
+  ======================================================================
+
+  Syntax:
+
+  CREATE EVENT event_name
+  ON SCHEDULE schedule_definition
+  DO
+      SQL_STATEMENT;
+
+  Example:
+
+  CREATE EVENT daily_cleanup
+  ON SCHEDULE EVERY 1 DAY
+  DO
+      DELETE FROM temporary_data
+      WHERE created_at < NOW() - INTERVAL 30 DAY;
+
+  EXPLANATION:
+
+  CREATE EVENT
+      Creates a scheduled event.
+
+  event_name
+      Name of the event.
+
+  ON SCHEDULE
+      Specifies when the event executes.
+
+  EVERY 1 DAY
+      Executes once every day.
+
+  DO
+      Specifies the SQL statement to execute.
+
+
+  ======================================================================
+  18. ONE-TIME SCHEDULED EVENT
+  ======================================================================
+
+  A one-time event executes only once at a specified date and time.
+
+  SYNTAX:
+
+  CREATE EVENT event_name
+  ON SCHEDULE AT timestamp
+  DO
+      SQL_STATEMENT;
+
+  EXAMPLE:
+
+  CREATE EVENT one_time_cleanup
+  ON SCHEDULE AT CURRENT_TIMESTAMP + INTERVAL 1 DAY
+  DO
+      DELETE FROM temporary_data
+      WHERE created_at < NOW() - INTERVAL 30 DAY;
+
+  This event is scheduled to execute once, approximately one day
+  after it is created.
+
+  After execution, a one-time event is normally dropped automatically
+  unless configured with ON COMPLETION PRESERVE.
+
+
+  ======================================================================
+  19. RECURRING SCHEDULED EVENT
+  ======================================================================
+
+  A recurring event executes repeatedly.
+
+  SYNTAX:
+
+  CREATE EVENT event_name
+  ON SCHEDULE EVERY interval
+  DO
+      SQL_STATEMENT;
+
+  EXAMPLES:
+
+  A. Every minute:
+
+  CREATE EVENT every_minute_event
+  ON SCHEDULE EVERY 1 MINUTE
+  DO
+      INSERT INTO event_logs(message)
+      VALUES ('Event executed');
+
+  B. Every hour:
+
+  CREATE EVENT hourly_event
+  ON SCHEDULE EVERY 1 HOUR
+  DO
+      INSERT INTO event_logs(message)
+      VALUES ('Hourly event executed');
+
+  C. Every day:
+
+  CREATE EVENT daily_event
+  ON SCHEDULE EVERY 1 DAY
+  DO
+      INSERT INTO event_logs(message)
+      VALUES ('Daily event executed');
+
+  D. Every week:
+
+  CREATE EVENT weekly_event
+  ON SCHEDULE EVERY 1 WEEK
+  DO
+      INSERT INTO event_logs(message)
+      VALUES ('Weekly event executed');
+
+  E. Every month:
+
+  CREATE EVENT monthly_event
+  ON SCHEDULE EVERY 1 MONTH
+  DO
+      INSERT INTO event_logs(message)
+      VALUES ('Monthly event executed');
+
+
+  ======================================================================
+  20. EVENT STARTS AND ENDS
+  ======================================================================
+
+  You can define when a recurring event should start and stop.
+
+  SYNTAX:
+
+  CREATE EVENT event_name
+  ON SCHEDULE EVERY interval
+  STARTS start_time
+  ENDS end_time
+  DO
+      SQL_STATEMENT;
+
+  EXAMPLE:
+
+  CREATE EVENT limited_event
+  ON SCHEDULE EVERY 1 DAY
+  STARTS CURRENT_TIMESTAMP + INTERVAL 1 DAY
+  ENDS CURRENT_TIMESTAMP + INTERVAL 30 DAY
+  DO
+      INSERT INTO event_logs(message)
+      VALUES ('Scheduled event executed');
+
+  EXPLANATION:
+
+  EVERY 1 DAY:
+      Runs daily.
+
+  STARTS:
+      Specifies the starting time.
+
+  ENDS:
+      Specifies the ending time.
+
+  After the end time, the event will no longer execute.
+
+
+  ======================================================================
+  21. EVENT STATUS: ENABLED AND DISABLED
+  ======================================================================
+
+  Events can be enabled or disabled.
+
+  A. CREATE ENABLED EVENT
+
+  CREATE EVENT active_event
+  ON SCHEDULE EVERY 1 DAY
+  DO
+      INSERT INTO event_logs(message)
+      VALUES ('Active event');
+
+  B. CREATE DISABLED EVENT
+
+  CREATE EVENT inactive_event
+  ON SCHEDULE EVERY 1 DAY
+  DISABLE
+  DO
+      INSERT INTO event_logs(message)
+      VALUES ('Inactive event');
+
+  C. ENABLE EVENT
+
+  ALTER EVENT inactive_event
+  ENABLE;
+
+  D. DISABLE EVENT
+
+  ALTER EVENT active_event
+  DISABLE;
+
+  IMPORTANT:
+
+  A disabled event remains stored in the database but does not
+  execute until it is enabled.
+
+
+  ======================================================================
+  22. MANAGING EVENTS
+  ======================================================================
+
+  A. SHOW EVENTS
+
+  SHOW EVENTS;
+
+  Displays events in the current database.
+
+  B. SHOW EVENTS FROM DATABASE
+
+  SHOW EVENTS FROM database_name;
+
+  C. SHOW CREATE EVENT
+
+  SHOW CREATE EVENT event_name;
+
+  Displays the event creation statement.
+
+  D. ALTER EVENT
+
+  ALTER EVENT daily_cleanup
+  DISABLE;
+
+  E. DROP EVENT
+
+  DROP EVENT daily_cleanup;
+
+  F. DROP EVENT IF EXISTS
+
+  DROP EVENT IF EXISTS daily_cleanup;
+
+  G. INFORMATION_SCHEMA
+
+  SELECT
+      EVENT_NAME,
+      EVENT_TYPE,
+      STATUS,
+      INTERVAL_VALUE,
+      INTERVAL_FIELD
+  FROM INFORMATION_SCHEMA.EVENTS
+  WHERE EVENT_SCHEMA = DATABASE();
+
+  Useful for checking event information.
+
+
+  ======================================================================
+  23. PRACTICAL PROJECT: AUDIT LOG SYSTEM
+  ======================================================================
+
+  Now let's build a practical audit logging system using triggers.
+
+  REQUIREMENT:
+
+  Whenever an employee is:
+
+      1. INSERTED
+      2. UPDATED
+      3. DELETED
+
+  We want to record the operation in an audit table.
+
+  STEP 1: CREATE EMPLOYEES TABLE
+
+  CREATE TABLE employees (
+      id INT PRIMARY KEY AUTO_INCREMENT,
+      name VARCHAR(100),
+      salary DECIMAL(10,2),
+      department VARCHAR(100)
+  );
+
+  STEP 2: CREATE AUDIT TABLE
+
+  CREATE TABLE employee_audit (
+      audit_id INT PRIMARY KEY AUTO_INCREMENT,
+      employee_id INT,
+      action_type VARCHAR(20),
+      old_name VARCHAR(100),
+      new_name VARCHAR(100),
+      old_salary DECIMAL(10,2),
+      new_salary DECIMAL(10,2),
+      changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  STEP 3: CREATE AFTER INSERT TRIGGER
+
+  DELIMITER //
+
+  CREATE TRIGGER employee_after_insert
+  AFTER INSERT ON employees
+  FOR EACH ROW
+  BEGIN
+
+      INSERT INTO employee_audit (
+          employee_id,
+          action_type,
+          new_name,
+          new_salary
+      )
+      VALUES (
+          NEW.id,
+          'INSERT',
+          NEW.name,
+          NEW.salary
+      );
+
+  END //
+
+  DELIMITER ;
+
+  STEP 4: CREATE AFTER UPDATE TRIGGER
+
+  DELIMITER //
+
+  CREATE TRIGGER employee_after_update
+  AFTER UPDATE ON employees
+  FOR EACH ROW
+  BEGIN
+
+      INSERT INTO employee_audit (
+          employee_id,
+          action_type,
+          old_name,
+          new_name,
+          old_salary,
+          new_salary
+      )
+      VALUES (
+          NEW.id,
+          'UPDATE',
+          OLD.name,
+          NEW.name,
+          OLD.salary,
+          NEW.salary
+      );
+
+  END //
+
+  DELIMITER ;
+
+  STEP 5: CREATE AFTER DELETE TRIGGER
+
+  DELIMITER //
+
+  CREATE TRIGGER employee_after_delete
+  AFTER DELETE ON employees
+  FOR EACH ROW
+  BEGIN
+
+      INSERT INTO employee_audit (
+          employee_id,
+          action_type,
+          old_name,
+          old_salary
+      )
+      VALUES (
+          OLD.id,
+          'DELETE',
+          OLD.name,
+          OLD.salary
+      );
+
+  END //
+
+  DELIMITER ;
+
+  STEP 6: TEST INSERT
+
+  INSERT INTO employees (name, salary, department)
+  VALUES ('Rahul', 30000, 'IT');
+
+  STEP 7: TEST UPDATE
+
+  UPDATE employees
+  SET salary = 40000
+  WHERE id = 1;
+
+  STEP 8: TEST DELETE
+
+  DELETE FROM employees
+  WHERE id = 1;
+
+  STEP 9: CHECK AUDIT LOG
+
+  SELECT * FROM employee_audit;
+
+  EXPECTED RESULT:
+
+  +----------+-------------+-------------+-----------+------------+
+  | audit_id | employee_id | action_type | old_salary| new_salary |
+  +----------+-------------+-------------+-----------+------------+
+  | 1        | 1           | INSERT      | NULL      | 30000      |
+  | 2        | 1           | UPDATE      | 30000     | 40000      |
+  | 3        | 1           | DELETE      | 40000     | NULL       |
+  +----------+-------------+-------------+-----------+------------+
+
+  The audit table maintains the history of all three operations.
+
+  IMPORTANT:
+
+  The audit table is separate from the employees table.
+
+  Deleting an employee does not delete the corresponding audit
+  records unless you explicitly delete them.
+
+
+  ======================================================================
+  24. PRACTICAL PROJECT: AUTOMATIC CLEANUP USING EVENTS
+  ======================================================================
+
+  REQUIREMENT:
+
+  Suppose an application stores temporary records.
+
+  Records older than 30 days should be deleted automatically.
+
+  STEP 1: CREATE TABLE
+
+  CREATE TABLE temporary_data (
+      id INT PRIMARY KEY AUTO_INCREMENT,
+      data_value VARCHAR(255),
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
+  STEP 2: INSERT SAMPLE DATA
+
+  INSERT INTO temporary_data (data_value, created_at)
+  VALUES
+  ('Old Record', NOW() - INTERVAL 40 DAY),
+  ('Recent Record', NOW() - INTERVAL 5 DAY),
+  ('Another Old Record', NOW() - INTERVAL 50 DAY);
+
+  STEP 3: CREATE EVENT
+
+  First, make sure the event scheduler is ON.
+
+  SET GLOBAL event_scheduler = ON;
+
+  Create the event:
+
+  CREATE EVENT delete_old_temporary_data
+  ON SCHEDULE EVERY 1 DAY
+  DO
+      DELETE FROM temporary_data
+      WHERE created_at < NOW() - INTERVAL 30 DAY;
+
+  STEP 4: CHECK DATA
+
+  SELECT * FROM temporary_data;
+
+  After the event executes, records older than 30 days will be
+  removed automatically.
+
+  IMPORTANT:
+
+  The event does not execute immediately just because you created it.
+
+  It runs according to its schedule.
+
+  To test the DELETE statement immediately, execute the DELETE
+  query manually.
+
+
+  ======================================================================
+  25. TRIGGERS VS EVENTS
+  ======================================================================
+
+  +----------------------+------------------------------------------+
+  | TRIGGERS             | EVENTS                                   |
+  +----------------------+------------------------------------------+
+  | Execute automatically| Execute according to a schedule          |
+  | Activated by DML     | Activated by time                       |
+  | Associated with table| Associated with database                |
+  | Run for each row     | Run according to schedule                |
+  | Use OLD and NEW      | Do not use OLD and NEW                   |
+  | INSERT/UPDATE/DELETE | One-time or recurring schedules          |
+  | Cannot be scheduled  | Can be scheduled                         |
+  +----------------------+------------------------------------------+
+
+  EXAMPLE:
+
+  TRIGGER:
+      When employee salary changes, record old and new salary.
+
+  EVENT:
+      Every day, delete expired temporary records.
+
+
+  ======================================================================
+  26. TRIGGERS VS STORED PROCEDURES VS FUNCTIONS VS EVENTS
+  ======================================================================
+
+  +------------------+---------------------------------------------+
+  | OBJECT           | PURPOSE                                     |
+  +------------------+---------------------------------------------+
+  | TRIGGER          | Automatically responds to table changes    |
+  | STORED PROCEDURE | Executes a reusable set of SQL statements  |
+  | FUNCTION         | Returns a value                             |
+  | EVENT            | Executes SQL statements on a schedule      |
+  +------------------+---------------------------------------------+
+
+  TRIGGER:
+      Automatically executes when a table event occurs.
+
+  PROCEDURE:
+      Manually called using CALL procedure_name().
+
+  FUNCTION:
+      Called inside SQL expressions.
+
+  EVENT:
+      Automatically executes based on time.
+
+
+  ======================================================================
+  27. REAL-WORLD APPLICATION: FOOD ORDER SYSTEM
+  ======================================================================
+
+  Consider a food ordering application.
+
+  Tables:
+
+      orders
+      order_items
+      products
+      order_audit
+
+  TRIGGER EXAMPLE:
+
+  Whenever a new order is inserted, record its creation in an
+  order_audit table.
+
+  Whenever an order status changes:
+
+      PENDING -> CONFIRMED
+      CONFIRMED -> PREPARING
+      PREPARING -> READY
+      READY -> DELIVERED
+
+  An AFTER UPDATE trigger can record the old and new status.
+
+  Example audit table:
+
+  CREATE TABLE order_audit (
+      audit_id INT PRIMARY KEY AUTO_INCREMENT,
+      order_id INT,
+      old_status VARCHAR(30),
+      new_status VARCHAR(30),
+      changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  );
+
+  Example trigger:
+
+  DELIMITER //
+
+  CREATE TRIGGER order_status_audit
+  AFTER UPDATE ON orders
+  FOR EACH ROW
+  BEGIN
+
+      IF NOT (OLD.status <=> NEW.status) THEN
+
+          INSERT INTO order_audit (
+              order_id,
+              old_status,
+              new_status
+          )
+          VALUES (
+              NEW.id,
+              OLD.status,
+              NEW.status
+          );
+
+      END IF;
+
+  END //
+
+  DELIMITER ;
+
+  IMPORTANT:
+
+  The <=> operator is MySQL's NULL-safe equality operator.
+
+  NOT (OLD.status <=> NEW.status) checks whether the values
+  are different, including when one value is NULL.
+
+  EVENT EXAMPLE:
+
+  Every day, find expired temporary reservations and clean them up.
+
+  CREATE EVENT cleanup_expired_reservations
+  ON SCHEDULE EVERY 1 DAY
+  DO
+      DELETE FROM reservations
+      WHERE expires_at < NOW();
+
+  REAL-WORLD DESIGN NOTE:
+
+  For a production food ordering system, do not put every business
+  operation inside triggers.
+
+  Keep major business workflows in the backend service layer.
+
+  Use triggers for focused database-level requirements such as
+  audit logging or enforcing simple database rules.
+
+  Use application logic, scheduled backend jobs, or MySQL events
+  depending on the requirement.
+
+
+  ======================================================================
+  28. PERFORMANCE AND BEST PRACTICES
+  ======================================================================
+
+  1. Keep triggers small and simple.
+
+  2. Avoid unnecessary triggers on frequently updated tables.
+
+  3. Avoid complex business logic inside triggers.
+
+  4. Index columns used by trigger queries where appropriate.
+
+  5. Avoid unnecessary INSERT operations into audit tables.
+
+  6. Use transactions and InnoDB for reliable transactional behavior.
+
+  7. Give events meaningful names.
+
+  8. Always verify that event_scheduler is enabled.
+
+  9. Monitor event execution and errors.
+
+  10. Avoid scheduling expensive queries too frequently.
+
+  11. Test triggers with INSERT, UPDATE and DELETE operations.
+
+  12. Document triggers because they execute automatically and may
+      not be obvious to developers.
+
+  13. Do not assume an event executes at an exact millisecond.
+      MySQL events are scheduled database tasks, not real-time timers.
+
+  14. Ensure the event's DEFINER account and privileges remain valid.
+
+  15. Remember that triggers and events can execute with a DEFINER
+      security context. Review their privileges carefully.
+
+  16. Avoid using a trigger to duplicate logic that already exists
+      in the application.
+
+  17. For large audit requirements, consider a dedicated audit
+      architecture instead of writing excessive trigger logic.
+
+
+  ======================================================================
+  29. IMPORTANT INTERVIEW QUESTIONS
+  ======================================================================
+
+  Q1. What is a trigger?
+
+  A:
+  A trigger is a database object that automatically executes when
+  a specified INSERT, UPDATE or DELETE event occurs on a table.
+
+  Q2. What are the types of triggers in MySQL?
+
+  A:
+  BEFORE INSERT
+  AFTER INSERT
+  BEFORE UPDATE
+  AFTER UPDATE
+  BEFORE DELETE
+  AFTER DELETE
+
+  Q3. What is the difference between BEFORE and AFTER triggers?
+
+  A:
+  BEFORE executes before the triggering operation is completed.
+  AFTER executes after the operation succeeds.
+
+  Q4. What are OLD and NEW?
+
+  A:
+  OLD represents the previous row values.
+  NEW represents the new row values.
+
+  Q5. Can we use OLD in an INSERT trigger?
+
+  A:
+  No. OLD is not available in INSERT triggers.
+
+  Q6. Can we use NEW in a DELETE trigger?
+
+  A:
+  No. NEW is not available in DELETE triggers.
+
+  Q7. Can we modify NEW values?
+
+  A:
+  Yes, in BEFORE INSERT and BEFORE UPDATE triggers.
+
+  Q8. Can we modify NEW values in AFTER triggers?
+
+  A:
+  No.
+
+  Q9. What is FOR EACH ROW?
+
+  A:
+  It specifies that the trigger executes separately for every
+  affected row.
+
+  Q10. Does MySQL support statement-level triggers?
+
+  A:
+  No. MySQL supports row-level triggers.
+
+  Q11. What is an audit log?
+
+  A:
+  An audit log stores a history of database operations and changes.
+
+  Q12. What is an SQL EVENT?
+
+  A:
+  An event is a database object that executes SQL statements
+  automatically according to a schedule.
+
+  Q13. What is the Event Scheduler?
+
+  A:
+  It is the MySQL server component responsible for executing
+  scheduled events.
+
+  Q14. How do you enable the Event Scheduler?
+
+  A:
+  SET GLOBAL event_scheduler = ON;
+
+  Q15. What is the difference between a trigger and an event?
+
+  A:
+  A trigger executes because of a table operation.
+  An event executes according to a time schedule.
+
+  Q16. Can an event execute repeatedly?
+
+  A:
+  Yes. Use ON SCHEDULE EVERY.
+
+  Q17. How do you disable an event?
+
+  A:
+  ALTER EVENT event_name DISABLE;
+
+  Q18. How do you delete a trigger?
+
+  A:
+  DROP TRIGGER trigger_name;
+
+  Q19. Can a trigger return a result set?
+
+  A:
+  No.
+
+  Q20. Can a trigger execute a stored procedure?
+
+  A:
+  Yes, subject to stored-program restrictions.
+
+
+  ======================================================================
+  30. PRACTICE QUESTIONS
+  ======================================================================
+
+  BASIC LEVEL:
+
+  1. Create a BEFORE INSERT trigger that prevents negative salaries.
+
+  2. Create an AFTER INSERT trigger that records employee creation.
+
+  3. Create a BEFORE UPDATE trigger that prevents salary from
+    becoming zero or negative.
+
+  4. Create an AFTER UPDATE trigger that records old and new salary.
+
+  5. Create an AFTER DELETE trigger that stores deleted employee data.
+
+  INTERMEDIATE LEVEL:
+
+  6. Create an audit table that tracks INSERT, UPDATE and DELETE.
+
+  7. Create a trigger that trims spaces from employee names.
+
+  8. Create a trigger that records changes only when salary changes.
+
+  9. Create a trigger that prevents deletion of a particular
+    department's employees.
+
+  10. Create multiple triggers for the same table and event.
+
+  ADVANCED LEVEL:
+
+  11. Create a daily event that deletes expired sessions.
+
+  12. Create a weekly event that inserts a report into a summary table.
+
+  13. Create a recurring event with STARTS and ENDS.
+
+  14. Disable and enable an existing event.
+
+  15. Build an employee audit system using three triggers.
+
+  16. Build an automatic cleanup system using MySQL events.
+
+  17. Explain how triggers participate in InnoDB transactions.
+
+  18. Explain why excessive trigger usage can make applications
+      difficult to maintain.
+
+
+  ======================================================================
+  31. QUICK REVISION
+  ======================================================================
+
+  TRIGGER:
+
+      Automatically executes when a table operation occurs.
+
+  TRIGGER EVENTS:
+
+      INSERT
+      UPDATE
+      DELETE
+
+  TRIGGER TIMINGS:
+
+      BEFORE
+      AFTER
+
+  OLD:
+
+      Previous row values.
+
+  NEW:
+
+      New row values.
+
+  EVENT:
+
+      Executes SQL according to a schedule.
+
+  EVENT SCHEDULER:
+
+      MySQL component that executes scheduled events.
+
+  ENABLE EVENT SCHEDULER:
+
+      SET GLOBAL event_scheduler = ON;
+
+  CREATE TRIGGER:
+
+      CREATE TRIGGER trigger_name
+      BEFORE INSERT ON table_name
+      FOR EACH ROW
+      BEGIN
+          -- SQL statements
+      END;
+
+  CREATE EVENT:
+
+      CREATE EVENT event_name
+      ON SCHEDULE EVERY 1 DAY
+      DO
+          -- SQL statement;
+
+  DROP TRIGGER:
+
+      DROP TRIGGER trigger_name;
+
+  DROP EVENT:
+
+      DROP EVENT event_name;
+
+
+  ======================================================================
+  END OF TOPIC: SQL TRIGGERS AND EVENTS
+  ======================================================================
