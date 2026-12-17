@@ -4320,5 +4320,918 @@
   ============================================================
                   END OF ACID PROPERTIES NOTES
   ============================================================
+4. DATABASE NORMALIZATION IN DBMS
 
+  1. WHAT IS DATABASE NORMALIZATION?
+  -----------------------------------
+
+  Normalization is the process of organizing data in a
+  database to reduce data redundancy and improve data
+  integrity.
+
+  In simple words:
+
+  Normalization means dividing large tables into smaller,
+  related tables and connecting them using keys.
+
+  MAIN PURPOSES:
+
+  1. Reduce duplicate data.
+  2. Avoid unnecessary data repetition.
+  3. Maintain data consistency.
+  4. Prevent insertion anomalies.
+  5. Prevent update anomalies.
+  6. Prevent deletion anomalies.
+  7. Improve database structure.
+  8. Establish proper relationships between tables.
+
+
+  2. WHY DO WE NEED NORMALIZATION?
+  ---------------------------------
+
+  Consider a college database.
+
+  Suppose we store student and department information
+  in a single table.
+
+  STUDENT_DETAILS:
+
+  +------------+--------------+-----------+----------------+
+  | student_id | student_name | dept_id   | dept_name      |
+  +------------+--------------+-----------+----------------+
+  | 1          | Rahul        | 101       | Computer Science|
+  | 2          | Priya        | 101       | Computer Science|
+  | 3          | Arun         | 102       | Electronics    |
+  | 4          | Kiran        | 102       | Electronics    |
+  +------------+--------------+-----------+----------------+
+
+  PROBLEMS:
+
+  1. Computer Science is repeated multiple times.
+  2. Electronics is repeated multiple times.
+  3. If a department name changes, multiple rows must
+     be updated.
+  4. Deleting the last student of a department may
+     accidentally remove department information.
+
+  These problems are called DATABASE ANOMALIES.
+
+
+  3. DATABASE ANOMALIES
+  ----------------------
+
+  There are three major anomalies.
+
+  3.1 INSERTION ANOMALY
+
+  An insertion anomaly occurs when we cannot insert
+  some information without inserting unrelated information.
+
+  Example:
+
+  Suppose we want to add a new department:
+
+  dept_id = 103
+  dept_name = Mechanical
+
+  But no students have joined that department yet.
+
+  In the original table, we may be unable to store the
+  department information without entering a student.
+
+  This is an insertion anomaly.
+
+
+  3.2 UPDATE ANOMALY
+
+  An update anomaly occurs when the same information
+  is stored in multiple rows and must be updated
+  in multiple places.
+
+  Example:
+
+  Suppose the department name changes from:
+
+  Computer Science -> Computer Science and Engineering
+
+  We must update every row containing dept_id = 101.
+
+  If we update only one row, inconsistent data will exist.
+
+  This is an update anomaly.
+
+
+  3.3 DELETE ANOMALY
+
+  A deletion anomaly occurs when deleting one record
+  unintentionally removes other useful information.
+
+  Example:
+
+  Suppose Arun is the only student in the Electronics
+  department.
+
+  If we delete Arun's record, we also lose the only
+  stored information about the Electronics department.
+
+  This is a deletion anomaly.
+
+
+  4. WHAT ARE NORMAL FORMS?
+  --------------------------
+
+  Normal forms are rules used to organize database tables.
+
+  The major normal forms are:
+
+  +------------+------------------------------------------+
+  | NORMAL FORM| MAIN RULE                                |
+  +------------+------------------------------------------+
+  | 1NF        | Atomic values; no repeating groups       |
+  | 2NF        | 1NF + no partial dependency               |
+  | 3NF        | 2NF + no transitive dependency             |
+  | BCNF       | Every determinant must be a superkey      |
+  | 4NF        | No non-trivial multivalued dependencies   |
+  | 5NF        | No non-trivial join dependencies           |
+  +------------+------------------------------------------+
+
+  IMPORTANT:
+
+  Each higher normal form builds on the requirements
+  of the previous normal form.
+
+
+  5. FIRST NORMAL FORM (1NF)
+  ---------------------------
+
+  A table is in First Normal Form (1NF) if:
+
+  1. Every column contains atomic values.
+  2. Each cell contains a single value.
+  3. There are no repeating groups.
+  4. Each row can be uniquely identified.
+
+  ATOMIC VALUE:
+
+  An atomic value means a single, indivisible value
+  for the purpose of the database design.
+
+  EXAMPLE - NOT IN 1NF:
+
+  STUDENT:
+
+  +------------+--------------+-------------------------+
+  | student_id | name         | phone_numbers            |
+  +------------+--------------+-------------------------+
+  | 1          | Rahul        | 9876543210, 9123456780    |
+  | 2          | Priya        | 9876501234                |
+  +------------+--------------+-------------------------+
+
+  PROBLEM:
+
+  The phone_numbers column contains multiple values
+  inside a single cell.
+
+  This violates 1NF.
+
+  CONVERTING INTO 1NF:
+
+  STUDENT:
+
+  +------------+--------------+
+  | student_id | name         |
+  +------------+--------------+
+  | 1          | Rahul        |
+  | 2          | Priya        |
+  +------------+--------------+
+
+  STUDENT_PHONE:
+
+  +------------+--------------+
+  | student_id | phone_number |
+  +------------+--------------+
+  | 1          | 9876543210   |
+  | 1          | 9123456780   |
+  | 2          | 9876501234   |
+  +------------+--------------+
+
+  Now each cell contains only one value.
+
+  The student_id in STUDENT_PHONE references the
+  STUDENT table.
+
+  SQL:
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      name VARCHAR(50)
+  );
+
+  CREATE TABLE student_phone (
+      phone_id INT PRIMARY KEY AUTO_INCREMENT,
+      student_id INT,
+      phone_number VARCHAR(15),
+      FOREIGN KEY (student_id)
+          REFERENCES students(student_id)
+  );
+
+  IMPORTANT:
+
+  1NF = Each cell should contain a single value.
+
+
+  6. SECOND NORMAL FORM (2NF)
+  ----------------------------
+
+  A table is in Second Normal Form (2NF) if:
+
+  1. It is already in 1NF.
+  2. Every non-prime attribute is fully dependent
+     on every candidate key.
+
+  For beginner understanding:
+
+  2NF means there should be no partial dependency
+  on a composite candidate key.
+
+  WHAT IS A COMPOSITE KEY?
+
+  A composite key is a key made up of two or more columns.
+
+  EXAMPLE - NOT IN 2NF:
+
+  STUDENT_COURSE:
+
+  +------------+-----------+--------------+-------------+
+  | student_id | course_id | student_name | course_name |
+  +------------+-----------+--------------+-------------+
+  | 1          | 101       | Rahul        | Java        |
+  | 1          | 102       | Rahul        | Python      |
+  | 2          | 101       | Priya        | Java        |
+  +------------+-----------+--------------+-------------+
+
+  Assume the composite primary key is:
+
+  (student_id, course_id)
+
+  FUNCTIONAL DEPENDENCIES:
+
+  student_id -> student_name
+
+  course_id -> course_name
+
+  (student_id, course_id) -> enrollment record
+
+  PROBLEM:
+
+  student_name depends only on student_id.
+
+  course_name depends only on course_id.
+
+  Neither depends on the complete composite key.
+
+  This is called PARTIAL DEPENDENCY.
+
+  CONVERTING INTO 2NF:
+
+  TABLE 1: STUDENTS
+
+  +------------+--------------+
+  | student_id | student_name |
+  +------------+--------------+
+  | 1          | Rahul        |
+  | 2          | Priya        |
+  +------------+--------------+
+
+  TABLE 2: COURSES
+
+  +-----------+-------------+
+  | course_id | course_name |
+  +-----------+-------------+
+  | 101       | Java        |
+  | 102       | Python      |
+  +-----------+-------------+
+
+  TABLE 3: ENROLLMENTS
+
+  +------------+-----------+
+  | student_id | course_id |
+  +------------+-----------+
+  | 1          | 101       |
+  | 1          | 102       |
+  | 2          | 101       |
+  +------------+-----------+
+
+  PRIMARY KEY:
+
+  STUDENTS:
+  student_id
+
+  COURSES:
+  course_id
+
+  ENROLLMENTS:
+  (student_id, course_id)
+
+  Now student_name depends on student_id and course_name
+  depends on course_id in their respective tables.
+
+  IMPORTANT:
+
+  2NF = 1NF + No partial dependency.
+
+  NOTE:
+
+  If a table has no composite candidate key, it cannot
+  have partial dependency on a composite candidate key.
+  If it is in 1NF, it is therefore already in 2NF.
+
+
+  7. THIRD NORMAL FORM (3NF)
+  ---------------------------
+
+  A table is in Third Normal Form (3NF) if:
+
+  1. It is already in 2NF.
+  2. It has no transitive dependency of non-prime
+     attributes on candidate keys.
+
+  For beginner understanding:
+
+  A non-key column should not depend on another
+  non-key column.
+
+  EXAMPLE - NOT IN 3NF:
+
+  STUDENT_DETAILS:
+
+  +------------+--------------+-----------+----------------+
+  | student_id | student_name | dept_id   | dept_name      |
+  +------------+--------------+-----------+----------------+
+  | 1          | Rahul        | 101       | Computer Science|
+  | 2          | Priya        | 101       | Computer Science|
+  | 3          | Arun         | 102       | Electronics    |
+  +------------+--------------+-----------+----------------+
+
+  FUNCTIONAL DEPENDENCIES:
+
+  student_id -> student_name, dept_id
+
+  dept_id -> dept_name
+
+  Therefore:
+
+  student_id -> dept_id -> dept_name
+
+  Here:
+
+  student_id determines dept_id.
+
+  dept_id determines dept_name.
+
+  dept_name indirectly depends on student_id.
+
+  This is called TRANSITIVE DEPENDENCY.
+
+  CONVERTING INTO 3NF:
+
+  TABLE 1: STUDENTS
+
+  +------------+--------------+-----------+
+  | student_id | student_name | dept_id   |
+  +------------+--------------+-----------+
+  | 1          | Rahul        | 101       |
+  | 2          | Priya        | 101       |
+  | 3          | Arun         | 102       |
+  +------------+--------------+-----------+
+
+  TABLE 2: DEPARTMENTS
+
+  +-----------+------------------+
+  | dept_id   | dept_name        |
+  +-----------+------------------+
+  | 101       | Computer Science |
+  | 102       | Electronics      |
+  +-----------+------------------+
+
+  PRIMARY KEY:
+
+  STUDENTS:
+  student_id
+
+  DEPARTMENTS:
+  dept_id
+
+  FOREIGN KEY:
+
+  STUDENTS.dept_id references DEPARTMENTS.dept_id.
+
+  SQL:
+
+  CREATE TABLE departments (
+      dept_id INT PRIMARY KEY,
+      dept_name VARCHAR(100)
+  );
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      dept_id INT,
+      FOREIGN KEY (dept_id)
+          REFERENCES departments(dept_id)
+  );
+
+  IMPORTANT:
+
+  3NF = 2NF + No transitive dependency of non-prime
+  attributes on candidate keys.
+
+
+  8. BOYCE-CODD NORMAL FORM (BCNF)
+  ---------------------------------
+
+  BCNF is a stronger version of Third Normal Form (3NF).
+
+  A table is in BCNF if:
+
+  For every non-trivial functional dependency:
+
+  X -> Y
+
+  X must be a superkey.
+
+  In simple words:
+
+  Every determinant must be a superkey.
+
+  WHAT IS A DETERMINANT?
+
+  A determinant is the attribute or group of attributes
+  on the left side of a functional dependency.
+
+  EXAMPLE:
+
+  Consider a table:
+
+  STUDENT_SUBJECT:
+
+  +------------+-----------+-----------+
+  | student_id | subject   | teacher   |
+  +------------+-----------+-----------+
+  | 1          | Java      | Kumar     |
+  | 1          | Python    | Ravi      |
+  | 2          | Java      | Kumar     |
+  +------------+-----------+-----------+
+
+  Assume these business rules:
+
+  1. A student can study multiple subjects.
+  2. Each teacher teaches only one subject.
+  3. A subject may be taught by multiple teachers.
+
+  FUNCTIONAL DEPENDENCIES:
+
+  (student_id, subject) -> teacher
+
+  teacher -> subject
+
+  CANDIDATE KEY:
+
+  (student_id, subject)
+
+  PROBLEM:
+
+  teacher -> subject
+
+  But teacher is not a superkey because one teacher
+  may teach multiple students.
+
+  Therefore, this dependency violates BCNF.
+
+  DECOMPOSITION:
+
+  TABLE 1: TEACHER_SUBJECT
+
+  +---------+---------+
+  | teacher | subject |
+  +---------+---------+
+  | Kumar   | Java    |
+  | Ravi    | Python  |
+  +---------+---------+
+
+  TABLE 2: STUDENT_TEACHER
+
+  +------------+---------+
+  | student_id | teacher |
+  +------------+---------+
+  | 1          | Kumar   |
+  | 1          | Ravi    |
+  | 2          | Kumar   |
+  +------------+---------+
+
+  Now teacher determines subject in TEACHER_SUBJECT,
+  where teacher is the key.
+
+  IMPORTANT:
+
+  BCNF = Every determinant must be a superkey.
+
+  NOTE:
+
+  BCNF decomposition can sometimes fail to preserve
+  all original functional dependencies, even when
+  the decomposition is lossless.
+
+
+  9. FOURTH NORMAL FORM (4NF)
+  ----------------------------
+
+  4NF deals with MULTIVALUED DEPENDENCIES.
+
+  A table is in Fourth Normal Form if:
+
+  1. It is already in BCNF.
+  2. It has no non-trivial multivalued dependency
+     unless its determinant is a superkey.
+
+  WHAT IS A MULTIVALUED DEPENDENCY?
+
+  A multivalued dependency occurs when one attribute
+  determines multiple independent values of another
+  attribute.
+
+  EXAMPLE - NOT IN 4NF:
+
+  STUDENT_DETAILS:
+
+  +------------+-----------+----------------+
+  | student_id | hobby     | language       |
+  +------------+-----------+----------------+
+  | 1          | Cricket   | English        |
+  | 1          | Cricket   | Hindi          |
+  | 1          | Music     | English        |
+  | 1          | Music     | Hindi          |
+  +------------+-----------+----------------+
+
+  Assume a student's hobbies and languages are
+  independent of each other.
+
+  For student_id = 1:
+
+  Hobbies:
+  - Cricket
+  - Music
+
+  Languages:
+  - English
+  - Hindi
+
+  The combinations create unnecessary repeated rows.
+
+  MULTIVALUED DEPENDENCIES:
+
+  student_id ->> hobby
+
+  student_id ->> language
+
+  CONVERTING INTO 4NF:
+
+  TABLE 1: STUDENT_HOBBIES
+
+  +------------+---------+
+  | student_id | hobby   |
+  +------------+---------+
+  | 1          | Cricket |
+  | 1          | Music   |
+  +------------+---------+
+
+  TABLE 2: STUDENT_LANGUAGES
+
+  +------------+----------+
+  | student_id | language |
+  +------------+----------+
+  | 1          | English  |
+  | 1          | Hindi    |
+  +------------+----------+
+
+  IMPORTANT:
+
+  4NF = BCNF + No non-trivial multivalued dependency
+  unless its determinant is a superkey.
+
+
+  10. FIFTH NORMAL FORM (5NF)
+  ----------------------------
+
+  5NF is also called PROJECT-JOIN NORMAL FORM (PJNF).
+
+  It deals with JOIN DEPENDENCIES.
+
+  A table is in 5NF if:
+
+  1. It is already in 4NF.
+  2. Every non-trivial join dependency is implied
+     by candidate keys.
+
+  In simple words:
+
+  A table should not contain a join dependency that
+  can be decomposed into smaller tables without
+  losing information.
+
+  EXAMPLE:
+
+  Consider a business relationship involving:
+
+  SUPPLIER
+  PART
+  PROJECT
+
+  A supplier supplies a part to a project.
+
+  SUPPLIER_PART_PROJECT:
+
+  +----------+--------+---------+
+  | supplier | part   | project |
+  +----------+--------+---------+
+  | S1       | P1     | J1      |
+  | S1       | P2     | J1      |
+  | S2       | P1     | J2      |
+  +----------+--------+---------+
+
+  In certain business rules, this relationship can
+  be represented using three smaller relations:
+
+  1. SUPPLIER_PART
+  2. SUPPLIER_PROJECT
+  3. PART_PROJECT
+
+  If the original relation can be reconstructed
+  exactly by joining these relations, without
+  creating extra combinations, the decomposition
+  is lossless.
+
+  IMPORTANT:
+
+  5NF = 4NF + No non-trivial join dependencies
+  other than those implied by candidate keys.
+
+  NOTE:
+
+  5NF is an advanced concept and is less commonly
+  required in everyday application database design.
+
+
+  11. SUMMARY OF ALL NORMAL FORMS
+  --------------------------------
+
+  +------------+------------------------------------------+
+  | NORMAL FORM| MAIN CONDITION                           |
+  +------------+------------------------------------------+
+  | 1NF        | Atomic values; no repeating groups       |
+  | 2NF        | 1NF + no partial dependency               |
+  | 3NF        | 2NF + no transitive dependency             |
+  | BCNF       | Every determinant must be a superkey      |
+  | 4NF        | No improper multivalued dependencies      |
+  | 5NF        | No improper join dependencies              |
+  +------------+------------------------------------------+
+
+
+  12. FUNCTIONAL DEPENDENCY
+  --------------------------
+
+  Functional dependency is an important concept used
+  in database normalization.
+
+  It describes the relationship between attributes.
+
+  Notation:
+
+  A -> B
+
+  Meaning:
+
+  A determines B.
+
+  Example:
+
+  student_id -> student_name
+
+  This means that if we know the student_id,
+  we can identify the corresponding student_name.
+
+  TYPES OF FUNCTIONAL DEPENDENCIES:
+
+  12.1 FULL FUNCTIONAL DEPENDENCY
+
+  An attribute depends on the complete candidate key,
+  not just part of a composite key.
+
+  Example:
+
+  (student_id, course_id) -> grade
+
+  The grade depends on the particular student-course
+  combination.
+
+  12.2 PARTIAL DEPENDENCY
+
+  A non-prime attribute depends on only part of a
+  composite candidate key.
+
+  Example:
+
+  (student_id, course_id) -> student_name
+
+  But:
+
+  student_id -> student_name
+
+  This is a partial dependency.
+
+  12.3 TRANSITIVE DEPENDENCY
+
+  An attribute depends on another non-key attribute,
+  which itself depends on the key.
+
+  Example:
+
+  student_id -> dept_id
+
+  dept_id -> dept_name
+
+  Therefore:
+
+  student_id -> dept_name
+
+  This is a transitive dependency.
+
+
+  13. KEYS USED IN NORMALIZATION
+  -------------------------------
+
+  +------------------+--------------------------------------+
+  | KEY              | MEANING                              |
+  +------------------+--------------------------------------+
+  | SUPER KEY        | Uniquely identifies a row            |
+  | CANDIDATE KEY    | Minimal superkey                     |
+  | PRIMARY KEY      | Selected candidate key               |
+  | ALTERNATE KEY    | Candidate key not selected as PK     |
+  | COMPOSITE KEY    | Key containing multiple attributes   |
+  | FOREIGN KEY      | References a key in another table    |
+  | PRIME ATTRIBUTE  | Attribute in at least one candidate   |
+  |                  | key                                  |
+  | NON-PRIME        | Attribute not in any candidate key   |
+  +------------------+--------------------------------------+
+
+
+  14. NORMALIZATION VS DENORMALIZATION
+  -------------------------------------
+
+  NORMALIZATION:
+
+  - Divides data into related tables.
+  - Reduces data redundancy.
+  - Improves data integrity.
+  - Often requires JOIN operations.
+  - Helps prevent anomalies.
+
+  DENORMALIZATION:
+
+  - Intentionally combines or duplicates data.
+  - Can reduce the number of JOIN operations.
+  - Can improve read performance in some workloads.
+  - Requires extra care to keep duplicated data consistent.
+
+  EXAMPLE:
+
+  NORMALIZED:
+
+  STUDENTS:
+  student_id, student_name, dept_id
+
+  DEPARTMENTS:
+  dept_id, dept_name
+
+  DENORMALIZED:
+
+  STUDENTS:
+  student_id, student_name, dept_id, dept_name
+
+  IMPORTANT:
+
+  Normalization is commonly used for designing
+  transactional databases.
+
+  Denormalization may be introduced when performance
+  measurements show that it is beneficial.
+
+
+  15. PRACTICAL NORMALIZATION PROCESS
+  ------------------------------------
+
+  When designing a database:
+
+  STEP 1:
+  Identify all entities.
+
+  Example:
+  - Students
+  - Departments
+  - Courses
+  - Teachers
+
+  STEP 2:
+  Identify attributes for each entity.
+
+  STEP 3:
+  Identify primary keys and candidate keys.
+
+  STEP 4:
+  Identify functional dependencies.
+
+  STEP 5:
+  Convert tables into 1NF.
+
+  STEP 6:
+  Remove partial dependencies to achieve 2NF.
+
+  STEP 7:
+  Remove transitive dependencies to achieve 3NF.
+
+  STEP 8:
+  Check BCNF requirements.
+
+  STEP 9:
+  Check multivalued dependencies if necessary.
+
+  STEP 10:
+  Check join dependencies if necessary.
+
+  STEP 11:
+  Create relationships using foreign keys.
+
+  STEP 12:
+  Test the design to ensure that decomposition
+  does not lose information.
+
+
+  16. IMPORTANT INTERVIEW QUESTIONS
+  ----------------------------------
+
+  Q1. What is normalization?
+
+  Normalization is the process of organizing database
+  tables to reduce redundancy and improve data integrity.
+
+  Q2. Why is normalization required?
+
+  To avoid insertion, update, and deletion anomalies.
+
+  Q3. What is 1NF?
+
+  Every cell contains a single atomic value, with no
+  repeating groups.
+
+  Q4. What is 2NF?
+
+  A table is in 1NF and has no partial dependency
+  of non-prime attributes on candidate keys.
+
+  Q5. What is 3NF?
+
+  A table is in 2NF and has no transitive dependency
+  of non-prime attributes on candidate keys.
+
+  Q6. What is BCNF?
+
+  Every determinant in a non-trivial functional
+  dependency must be a superkey.
+
+  Q7. What is partial dependency?
+
+  A non-prime attribute depends on only part of
+  a composite candidate key.
+
+  Q8. What is transitive dependency?
+
+  A non-prime attribute depends on a candidate key
+  through another attribute.
+
+  Q9. What is denormalization?
+
+  Intentionally introducing redundancy to improve
+  read performance in suitable situations.
+
+  Q10. Which normal form is commonly used in
+  application databases?
+
+  3NF is a common practical design target.
+  BCNF may be used when its stronger requirements
+  are needed.
+
+
+  ============================================================
+               END OF DATABASE NORMALIZATION NOTES
+  ============================================================
 
