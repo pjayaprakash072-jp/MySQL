@@ -970,25 +970,25 @@
     | 10    | RENAME      | RENAME TABLE students TO student_details; |
     +-------+-------------+--------------------------------------------+
   2. DML (DATA MANIPULATION LANGUAGE)
-    
+
     DATABASE : college
     TABLE    : students
-    
+
     ======================================================================
     1. INTRODUCTION TO DML
     ======================================================================
-    
+
     DML stands for DATA MANIPULATION LANGUAGE.
-    
+
     PURPOSE:
     - DML is used to manipulate the data stored inside database tables.
     - It allows users to insert new records.
     - It allows users to modify existing records.
     - It allows users to delete existing records.
     - DML mainly works with table records (rows).
-    
+
     DML COMMANDS:
-    
+
     +-------+-------------+--------------------------------------------+
     | S.NO  | COMMAND     | PURPOSE                                    |
     +-------+-------------+--------------------------------------------+
@@ -996,28 +996,28 @@
     |  2    | UPDATE      | Modifies existing records                 |
     |  3    | DELETE      | Deletes existing records                  |
     +-------+-------------+--------------------------------------------+
-    
-    
+
+
     IMPORTANT:
     - DML works with the data inside tables.
     - DDL works with the structure of database objects.
     - DML does not normally change the table structure.
-    
-    
+
+
     ======================================================================
     2. DATABASE AND TABLE SETUP
     ======================================================================
-    
+
     -- STEP 1: Create database if it does not exist.
-    
+
     CREATE DATABASE IF NOT EXISTS college;
-    
+
     -- STEP 2: Select the database.
-    
+
     USE college;
-    
+
     -- STEP 3: Create students table.
-    
+
     CREATE TABLE IF NOT EXISTS students (
         id INT PRIMARY KEY,
         name VARCHAR(50),
@@ -1026,23 +1026,23 @@
         marks INT,
         city VARCHAR(50)
     );
-    
+
     -- STEP 4: Insert sample records.
-    
+
     INSERT INTO students (id, name, age, email, marks, city)
     VALUES
     (1, 'Rahul', 22, 'rahul@gmail.com', 85, 'Chennai'),
     (2, 'Priya', 21, 'priya@gmail.com', 72, 'Mumbai'),
     (3, 'Arun', 23, 'arun@gmail.com', 90, 'Chennai'),
     (4, 'Kiran', 22, 'kiran@gmail.com', NULL, 'Hyderabad');
-    
+
     -- STEP 5: Display all records.
-    
+
     SELECT * FROM students;
-    
-    
+
+
     EXPECTED OUTPUT:
-    
+
     +----+-------+-----+-----------------+-------+-----------+
     | id | name  | age | email           | marks | city      |
     +----+-------+-----+-----------------+-------+-----------+
@@ -1051,275 +1051,275 @@
     |  3 | Arun  |  23 | arun@gmail.com  |    90 | Chennai   |
     |  4 | Kiran |  22 | kiran@gmail.com |  NULL | Hyderabad |
     +----+-------+-----+-----------------+-------+-----------+
-    
-    
+
+
     ======================================================================
     3. INSERT COMMAND
     ======================================================================
-    
+
     PURPOSE:
     INSERT is used to add new records (rows) into an existing table.
-    
+
     SYNTAX:
-    
+
     INSERT INTO table_name (column1, column2, column3)
     VALUES (value1, value2, value3);
-    
-    
+
+
     ----------------------------------------------------------------------
     A. INSERT SINGLE RECORD
     ----------------------------------------------------------------------
-    
+
     -- Inserts one student record into the students table.
-    
+
     INSERT INTO students (id, name, age, email, marks, city)
     VALUES (5, 'Suresh', 24, 'suresh@gmail.com', 88, 'Bangalore');
-    
-    
+
+
     -- Displays all student records.
-    
+
     SELECT * FROM students;
-    
-    
+
+
     ----------------------------------------------------------------------
     B. INSERT MULTIPLE RECORDS
     ----------------------------------------------------------------------
-    
+
     -- Inserts multiple student records in a single query.
-    
+
     INSERT INTO students (id, name, age, email, marks, city)
     VALUES
     (6, 'Anu', 21, 'anu@gmail.com', 78, 'Chennai'),
     (7, 'Ravi', 22, 'ravi@gmail.com', 92, 'Mumbai'),
     (8, 'Sneha', 23, 'sneha@gmail.com', 81, 'Hyderabad');
-    
-    
+
+
     -- Displays the newly inserted records.
-    
+
     SELECT * FROM students;
-    
-    
+
+
     ----------------------------------------------------------------------
     C. INSERT WITHOUT SPECIFYING COLUMN NAMES
     ----------------------------------------------------------------------
-    
+
     -- Inserts a record by providing values in the exact
     -- order of the table columns.
-    
+
     INSERT INTO students
     VALUES (9, 'Karthik', 25, 'karthik@gmail.com', 87, 'Delhi');
-    
-    
+
+
     IMPORTANT:
     - Values must follow the exact table column order.
     - You must provide a value for every column unless
       a suitable default or automatic value is available.
-    
-    
+
+
     ----------------------------------------------------------------------
     D. INSERT WITH SELECT
     ----------------------------------------------------------------------
-    
+
     PURPOSE:
     Used to insert records from one table into another table.
-    
+
     -- Creates a backup table using the structure of students.
-    
+
     CREATE TABLE students_backup AS
     SELECT * FROM students
     WHERE 1 = 0;
-    
-    
+
+
     -- Inserts records from students into students_backup.
-    
+
     INSERT INTO students_backup
     SELECT * FROM students;
-    
-    
+
+
     -- Displays the backup table.
-    
+
     SELECT * FROM students_backup;
-    
-    
+
+
     IMPORTANT:
     - The source and destination columns must have compatible types.
     - The number of selected columns must match the destination columns.
     - WHERE can be used to insert only selected records.
-    
-    
+
+
     EXAMPLE:
-    
+
     -- Inserts only students who scored more than 80.
-    
+
     INSERT INTO students_backup
     SELECT * FROM students
     WHERE marks > 80;
-    
-    
+
+
     ----------------------------------------------------------------------
     E. INSERT USING DEFAULT VALUES
     ----------------------------------------------------------------------
-    
+
     -- Creates a table with default values.
-    
+
     CREATE TABLE student_default (
         id INT PRIMARY KEY,
         name VARCHAR(50) NOT NULL,
         city VARCHAR(50) DEFAULT 'Chennai'
     );
-    
-    
+
+
     -- Inserts a record using the DEFAULT keyword.
-    
+
     INSERT INTO student_default (id, name, city)
     VALUES (1, 'Rahul', DEFAULT);
-    
-    
+
+
     -- Displays the record.
-    
+
     SELECT * FROM student_default;
-    
-    
+
+
     -- Inserts a record without specifying the city column.
     -- MySQL uses its default value.
-    
+
     INSERT INTO student_default (id, name)
     VALUES (2, 'Priya');
-    
-    
+
+
     IMPORTANT:
     - DEFAULT inserts the defined default value.
     - If a column has no explicit default, its implicit default
       depends on its datatype and SQL mode.
     - NOT NULL columns must receive valid values.
-    
-    
+
+
     ----------------------------------------------------------------------
     F. INSERT IGNORE
     ----------------------------------------------------------------------
-    
+
     PURPOSE:
     Used to ignore certain errors, such as duplicate-key conflicts,
     instead of stopping the entire INSERT statement.
-    
+
     -- Attempts to insert a record with an existing primary key.
     -- The duplicate record is ignored.
-    
+
     INSERT IGNORE INTO students
     (id, name, age, email, marks, city)
     VALUES
     (1, 'New Rahul', 25, 'newrahul@gmail.com', 95, 'Delhi');
-    
-    
+
+
     IMPORTANT:
     - INSERT IGNORE can suppress certain errors.
     - It does not overwrite existing records.
     - Invalid values may be adjusted with warnings depending
       on the error and SQL mode.
-    
-    
+
+
     ======================================================================
     4. UPDATE COMMAND
     ======================================================================
-    
+
     PURPOSE:
     UPDATE is used to modify existing records in a table.
-    
+
     SYNTAX:
-    
+
     UPDATE table_name
     SET column_name = new_value
     WHERE condition;
-    
-    
+
+
     IMPORTANT:
     - UPDATE changes existing data.
     - WHERE specifies which records should be updated.
     - Without WHERE, all records in the table may be updated.
-    
-    
+
+
     ----------------------------------------------------------------------
     A. UPDATE SINGLE COLUMN
     ----------------------------------------------------------------------
-    
+
     -- Changes Rahul's age to 23.
-    
+
     UPDATE students
     SET age = 23
     WHERE id = 1;
-    
-    
+
+
     -- Displays the updated record.
-    
+
     SELECT * FROM students
     WHERE id = 1;
-    
-    
+
+
     ----------------------------------------------------------------------
     B. UPDATE MULTIPLE COLUMNS
     ----------------------------------------------------------------------
-    
+
     -- Updates Rahul's age, marks and city.
-    
+
     UPDATE students
     SET
         age = 24,
         marks = 95,
         city = 'Bangalore'
     WHERE id = 1;
-    
-    
+
+
     -- Displays the updated record.
-    
+
     SELECT * FROM students
     WHERE id = 1;
-    
-    
+
+
     ----------------------------------------------------------------------
     C. UPDATE USING WHERE CONDITION
     ----------------------------------------------------------------------
-    
+
     -- Increases marks by 5 for students whose marks are below 80.
-    
+
     UPDATE students
     SET marks = marks + 5
     WHERE marks < 80;
-    
-    
+
+
     -- Displays all records.
-    
+
     SELECT * FROM students;
-    
-    
+
+
     ----------------------------------------------------------------------
     D. UPDATE MULTIPLE RECORDS
     ----------------------------------------------------------------------
-    
+
     -- Changes the city of all students from Chennai to Hyderabad.
-    
+
     UPDATE students
     SET city = 'Hyderabad'
     WHERE city = 'Chennai';
-    
-    
+
+
     ----------------------------------------------------------------------
     E. UPDATE USING IN
     ----------------------------------------------------------------------
-    
+
     -- Updates marks for students from Chennai or Mumbai.
-    
+
     UPDATE students
     SET marks = 100
     WHERE city IN ('Chennai', 'Mumbai');
-    
-    
+
+
     ----------------------------------------------------------------------
     F. UPDATE USING CASE
     ----------------------------------------------------------------------
-    
+
     -- Updates student performance categories using conditions.
     -- Here, the marks column is updated based on its existing value.
-    
+
     UPDATE students
     SET marks =
         CASE
@@ -1328,15 +1328,15 @@
             ELSE marks + 10
         END
     WHERE marks IS NOT NULL;
-    
-    
+
+
     ----------------------------------------------------------------------
     G. UPDATE USING SUBQUERY
     ----------------------------------------------------------------------
-    
+
     -- Updates students' marks by adding 5 if their marks
     -- are below the average marks of the students table.
-    
+
     UPDATE students
     SET marks = marks + 5
     WHERE marks < (
@@ -1346,101 +1346,101 @@
             FROM students
         ) AS temp
     );
-    
-    
+
+
     IMPORTANT:
     - A subquery can be used to determine which records to update.
     - MySQL may require a derived table when updating a table
       based on a subquery that reads the same table.
-    
-    
+
+
     ----------------------------------------------------------------------
     H. UPDATE WITHOUT WHERE
     ----------------------------------------------------------------------
-    
+
     -- Updates the city of every student to Chennai.
-    
+
     UPDATE students
     SET city = 'Chennai';
-    
-    
+
+
     WARNING:
     - Without WHERE, every record is affected.
     - Always verify your WHERE condition before executing UPDATE.
-    
-    
+
+
     ======================================================================
     5. DELETE COMMAND
     ======================================================================
-    
+
     PURPOSE:
     DELETE is used to remove existing records from a table.
-    
+
     SYNTAX:
-    
+
     DELETE FROM table_name
     WHERE condition;
-    
-    
+
+
     IMPORTANT:
     - DELETE removes records.
     - DELETE can remove selected records using WHERE.
     - DELETE without WHERE removes all records.
     - DELETE does not remove the table structure.
-    
-    
+
+
     ----------------------------------------------------------------------
     A. DELETE SINGLE RECORD
     ----------------------------------------------------------------------
-    
+
     -- Deletes the student whose ID is 9.
-    
+
     DELETE FROM students
     WHERE id = 9;
-    
-    
+
+
     -- Displays all remaining records.
-    
+
     SELECT * FROM students;
-    
-    
+
+
     ----------------------------------------------------------------------
     B. DELETE USING WHERE
     ----------------------------------------------------------------------
-    
+
     -- Deletes students whose age is greater than 23.
-    
+
     DELETE FROM students
     WHERE age > 23;
-    
-    
+
+
     ----------------------------------------------------------------------
     C. DELETE USING IN
     ----------------------------------------------------------------------
-    
+
     -- Deletes students from Delhi or Bangalore.
-    
+
     DELETE FROM students
     WHERE city IN ('Delhi', 'Bangalore');
-    
-    
+
+
     ----------------------------------------------------------------------
     D. DELETE USING AND
     ----------------------------------------------------------------------
-    
+
     -- Deletes students whose age is 22
     -- AND whose city is Mumbai.
-    
+
     DELETE FROM students
     WHERE age = 22 AND city = 'Mumbai';
-    
-    
+
+
     ----------------------------------------------------------------------
     E. DELETE USING SUBQUERY
     ----------------------------------------------------------------------
-    
+
     -- Deletes students whose marks are below the average marks.
-    
+
     DELETE FROM students
     WHERE marks < (
         SELECT avg_marks
@@ -1449,36 +1449,36 @@
             FROM students
         ) AS temp
     );
-    
-    
+
+
     ----------------------------------------------------------------------
     F. DELETE ALL RECORDS
     ----------------------------------------------------------------------
-    
+
     -- Deletes every record from students.
     -- The table structure remains unchanged.
-    
+
     DELETE FROM students;
-    
-    
+
+
     -- Displays the empty table.
-    
+
     SELECT * FROM students;
-    
-    
+
+
     IMPORTANT:
     - DELETE without WHERE removes all rows.
     - DELETE can use WHERE, AND, OR, IN and subqueries.
     - DELETE does not delete the table structure.
     - DELETE is different from DROP and TRUNCATE.
-    
-    
+
+
     ======================================================================
     6. DELETE VS TRUNCATE VS DROP
     ======================================================================
-    
+
     These commands are used for different purposes.
-    
+
     +-------------+----------------------+---------------------------+
     | COMMAND     | PURPOSE              | TABLE STRUCTURE           |
     +-------------+----------------------+---------------------------+
@@ -1486,10 +1486,10 @@
     | TRUNCATE    | Removes all records  | Remains unchanged         |
     | DROP        | Deletes the table    | Completely removed        |
     +-------------+----------------------+---------------------------+
-    
-    
+
+
     DETAILED DIFFERENCE:
-    
+
     +-------------------+------------+-------------+-------------+
     | FEATURE           | DELETE     | TRUNCATE    | DROP        |
     +-------------------+------------+-------------+-------------+
@@ -1504,8 +1504,8 @@
     |                   | transaction| implicit    | implicit    |
     |                   |            | commit      | commit      |
     +-------------------+------------+-------------+-------------+
-    
-    
+
+
     IMPORTANT:
     - DELETE removes selected or all rows.
     - TRUNCATE removes all rows quickly.
@@ -1513,18 +1513,18 @@
     - In MySQL, DELETE can be rolled back when used within
       a transaction with transactional tables and before COMMIT.
     - TRUNCATE and DROP cause implicit commits in MySQL.
-    
-    
+
+
     ======================================================================
     7. DML WITH TRANSACTIONS
     ======================================================================
-    
+
     PURPOSE:
     Transactions allow multiple database operations to be treated
     as a single logical unit of work.
-    
+
     IMPORTANT TRANSACTION COMMANDS:
-    
+
     +-------+-------------+--------------------------------------+
     | S.NO  | COMMAND     | PURPOSE                              |
     +-------+-------------+--------------------------------------+
@@ -1533,205 +1533,205 @@
     |  3    | ROLLBACK    | Undoes uncommitted changes            |
     |  4    | SAVEPOINT   | Creates a point for partial rollback  |
     +-------+-------------+--------------------------------------+
-    
-    
+
+
     NOTE:
     These commands belong to TCL (Transaction Control Language),
     not DML. They are included here because transactions are
     commonly used with INSERT, UPDATE and DELETE.
-    
-    
+
+
     ----------------------------------------------------------------------
     A. START TRANSACTION
     ----------------------------------------------------------------------
-    
+
     -- Starts a new transaction.
-    
+
     START TRANSACTION;
-    
-    
+
+
     ----------------------------------------------------------------------
     B. COMMIT
     ----------------------------------------------------------------------
-    
+
     -- Starts a transaction.
-    
+
     START TRANSACTION;
-    
+
     -- Updates Rahul's marks.
-    
+
     UPDATE students
     SET marks = 95
     WHERE id = 1;
-    
+
     -- Saves the changes permanently.
-    
+
     COMMIT;
-    
-    
+
+
     ----------------------------------------------------------------------
     C. ROLLBACK
     ----------------------------------------------------------------------
-    
+
     -- Starts a transaction.
-    
+
     START TRANSACTION;
-    
+
     -- Updates Rahul's marks.
-    
+
     UPDATE students
     SET marks = 50
     WHERE id = 1;
-    
+
     -- Cancels the uncommitted update.
-    
+
     ROLLBACK;
-    
-    
+
+
     -- Displays the original marks.
-    
+
     SELECT * FROM students
     WHERE id = 1;
-    
-    
+
+
     ----------------------------------------------------------------------
     D. SAVEPOINT
     ----------------------------------------------------------------------
-    
+
     -- Starts a transaction.
-    
+
     START TRANSACTION;
-    
+
     -- First update.
-    
+
     UPDATE students
     SET marks = 95
     WHERE id = 1;
-    
+
     -- Creates a savepoint.
-    
+
     SAVEPOINT sp1;
-    
+
     -- Second update.
-    
+
     UPDATE students
     SET marks = 60
     WHERE id = 2;
-    
+
     -- Rolls back only the changes after sp1.
-    
+
     ROLLBACK TO SAVEPOINT sp1;
-    
+
     -- Saves the remaining transaction changes.
-    
+
     COMMIT;
-    
-    
+
+
     IMPORTANT:
     - COMMIT saves transaction changes.
     - ROLLBACK undoes uncommitted changes.
     - SAVEPOINT allows partial rollback.
     - These examples assume transactional tables such as InnoDB.
-    
-    
+
+
     ======================================================================
     8. IMPORTANT DML CONCEPTS
     ======================================================================
-    
-    
+
+
     A. WHERE CLAUSE
-    
+
     PURPOSE:
     WHERE is used to select specific records for UPDATE and DELETE.
-    
+
     -- Updates only Rahul's marks.
-    
+
     UPDATE students
     SET marks = 100
     WHERE name = 'Rahul';
-    
-    
+
+
     B. NULL VALUES IN DML
-    
+
     -- Inserts a record with NULL marks.
-    
+
     INSERT INTO students (id, name, age, email, marks, city)
     VALUES (10, 'Manoj', 22, 'manoj@gmail.com', NULL, 'Delhi');
-    
-    
+
+
     -- Updates marks to NULL.
-    
+
     UPDATE students
     SET marks = NULL
     WHERE id = 10;
-    
-    
+
+
     -- Deletes records where marks are NULL.
-    
+
     DELETE FROM students
     WHERE marks IS NULL;
-    
-    
+
+
     C. AUTO_INCREMENT
-    
+
     -- Creates an employee table with automatic IDs.
-    
+
     CREATE TABLE employee (
         id INT AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(50),
         salary INT
     );
-    
-    
+
+
     -- Inserts records without providing IDs.
-    
+
     INSERT INTO employee (name, salary)
     VALUES
     ('Rahul', 30000),
     ('Priya', 35000);
-    
-    
+
+
     -- Displays automatically generated IDs.
-    
+
     SELECT * FROM employee;
-    
-    
+
+
     D. ON DUPLICATE KEY UPDATE
-    
+
     PURPOSE:
     Used to update an existing record when an INSERT
     causes a PRIMARY KEY or UNIQUE KEY conflict.
-    
+
     -- Creates a table with a primary key.
-    
+
     CREATE TABLE student_scores (
         id INT PRIMARY KEY,
         name VARCHAR(50),
         marks INT
     );
-    
-    
+
+
     -- Inserts a new record.
     -- If the ID already exists, updates its name and marks.
-    
+
     INSERT INTO student_scores (id, name, marks)
     VALUES (1, 'Rahul', 95)
     ON DUPLICATE KEY UPDATE
         name = 'Rahul',
         marks = 95;
-    
-    
+
+
     IMPORTANT:
     - If the key does not exist, a new record is inserted.
     - If a PRIMARY KEY or UNIQUE KEY conflict occurs,
       the existing record is updated.
     - This is a MySQL-specific extension.
-    
-    
+
+
     ======================================================================
     9. COMPLETE DML COMMAND SUMMARY
     ======================================================================
-    
+
     +-------+---------------------+------------------------------------+
     | S.NO  | COMMAND             | EXAMPLE                            |
     +-------+---------------------+------------------------------------+
@@ -1750,12 +1750,12 @@
     |       |                     | VALUES (...);                      |
     |  9    | ON DUPLICATE KEY    | INSERT ... ON DUPLICATE KEY UPDATE |
     +-------+---------------------+------------------------------------+
-    
-    
+
+
     ======================================================================
     10. DDL VS DML
     ======================================================================
-    
+
     +----------------------+------------------------+------------------------+
     | FEATURE              | DDL                    | DML                    |
     +----------------------+------------------------+------------------------+
@@ -1771,5 +1771,1102 @@
     | Changes Structure    | Yes                    | No                     |
     | Changes Records      | Not its main purpose   | Yes                    |
     +----------------------+------------------------+------------------------+
-    
+  3. DQL (DATA QUERY LANGUAGE)
 
+    DATABASE : college
+    TABLE    : students
+
+    ======================================================================
+    1. INTRODUCTION TO DQL
+    ======================================================================
+
+    DQL stands for DATA QUERY LANGUAGE.
+
+    PURPOSE:
+    - DQL is used to retrieve data from database tables.
+    - It allows users to fetch specific records.
+    - It allows users to filter records based on conditions.
+    - It allows users to sort and group records.
+    - It is mainly used for reading and analyzing data.
+
+    DQL COMMAND:
+
+    +-------+-------------+--------------------------------------------+
+    | S.NO  | COMMAND     | PURPOSE                                    |
+    +-------+-------------+--------------------------------------------+
+    |  1    | SELECT      | Retrieves data from database tables       |
+    +-------+-------------+--------------------------------------------+
+
+    IMPORTANT:
+    - SELECT is the primary DQL command.
+    - WHERE, ORDER BY, GROUP BY, HAVING and LIMIT are clauses.
+    - DISTINCT is a keyword used with SELECT.
+    - Aggregate functions are used to perform calculations.
+
+
+    ======================================================================
+    2. DATABASE AND TABLE SETUP
+    ======================================================================
+
+    -- STEP 1: Create database if it does not exist.
+
+    CREATE DATABASE IF NOT EXISTS college;
+
+    -- STEP 2: Select database.
+
+    USE college;
+
+    -- STEP 3: Create students table.
+
+    CREATE TABLE IF NOT EXISTS students (
+        id INT PRIMARY KEY,
+        name VARCHAR(50),
+        age INT,
+        email VARCHAR(100),
+        marks INT,
+        city VARCHAR(50)
+    );
+
+    -- STEP 4: Insert sample records.
+
+    INSERT INTO students (id, name, age, email, marks, city)
+    VALUES
+    (1, 'Rahul', 22, 'rahul@gmail.com', 85, 'Chennai'),
+    (2, 'Priya', 21, 'priya@gmail.com', 72, 'Mumbai'),
+    (3, 'Arun', 23, 'arun@gmail.com', 90, 'Chennai'),
+    (4, 'Kiran', 22, 'kiran@gmail.com', NULL, 'Hyderabad'),
+    (5, 'Suresh', 24, 'suresh@gmail.com', 65, 'Bangalore'),
+    (6, 'Anu', 21, 'anu@gmail.com', 78, 'Chennai'),
+    (7, 'Ravi', 22, 'ravi@gmail.com', 92, 'Mumbai'),
+    (8, 'Sneha', 23, 'sneha@gmail.com', 81, 'Hyderabad');
+
+    -- STEP 5: Display all records.
+
+    SELECT * FROM students;
+
+
+    EXPECTED OUTPUT:
+
+    +----+--------+-----+-------------------+-------+-----------+
+    | id | name   | age | email             | marks | city      |
+    +----+--------+-----+-------------------+-------+-----------+
+    |  1 | Rahul  |  22 | rahul@gmail.com   |    85 | Chennai   |
+    |  2 | Priya  |  21 | priya@gmail.com   |    72 | Mumbai    |
+    |  3 | Arun   |  23 | arun@gmail.com    |    90 | Chennai   |
+    |  4 | Kiran  |  22 | kiran@gmail.com   |  NULL | Hyderabad |
+    |  5 | Suresh |  24 | suresh@gmail.com  |    65 | Bangalore |
+    |  6 | Anu    |  21 | anu@gmail.com     |    78 | Chennai   |
+    |  7 | Ravi   |  22 | ravi@gmail.com    |    92 | Mumbai    |
+    |  8 | Sneha  |  23 | sneha@gmail.com   |    81 | Hyderabad |
+    +----+--------+-----+-------------------+-------+-----------+
+
+
+    ======================================================================
+    3. SELECT COMMAND
+    ======================================================================
+
+    PURPOSE:
+    SELECT is used to retrieve records from one or more tables.
+
+    SYNTAX:
+
+    SELECT column1, column2
+    FROM table_name;
+
+
+    ----------------------------------------------------------------------
+    A. SELECT ALL COLUMNS
+    ----------------------------------------------------------------------
+
+    -- Retrieves all columns and all records.
+
+    SELECT * FROM students;
+
+
+    ----------------------------------------------------------------------
+    B. SELECT SPECIFIC COLUMNS
+    ----------------------------------------------------------------------
+
+    -- Retrieves only name and age columns.
+
+    SELECT name, age
+    FROM students;
+
+
+    ----------------------------------------------------------------------
+    C. SELECT SINGLE COLUMN
+    ----------------------------------------------------------------------
+
+    -- Retrieves only student names.
+
+    SELECT name
+    FROM students;
+
+
+    ----------------------------------------------------------------------
+    D. SELECT USING ALIAS
+    ----------------------------------------------------------------------
+
+    -- Displays columns with temporary names.
+
+    SELECT
+        name AS student_name,
+        marks AS student_marks
+    FROM students;
+
+
+    ----------------------------------------------------------------------
+    E. SELECT DISTINCT
+    ----------------------------------------------------------------------
+
+    -- Retrieves unique city names without duplicates.
+
+    SELECT DISTINCT city
+    FROM students;
+
+
+    ----------------------------------------------------------------------
+    F. SELECT WITH EXPRESSIONS
+    ----------------------------------------------------------------------
+
+    -- Calculates the marks after adding 5.
+
+    SELECT
+        name,
+        marks,
+        marks + 5 AS updated_marks
+    FROM students;
+
+
+    ----------------------------------------------------------------------
+    G. SELECT WITHOUT FROM
+    ----------------------------------------------------------------------
+
+    -- Displays a calculated value without accessing a table.
+
+    SELECT 10 + 20 AS result;
+
+
+    -- Displays the current database name.
+
+    SELECT DATABASE();
+
+
+    ======================================================================
+    4. WHERE CLAUSE
+    ======================================================================
+
+    PURPOSE:
+    WHERE is used to filter records based on specified conditions.
+
+    SYNTAX:
+
+    SELECT column_name
+    FROM table_name
+    WHERE condition;
+
+
+    ----------------------------------------------------------------------
+    A. WHERE WITH EQUAL TO
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose age is 22.
+
+    SELECT * FROM students
+    WHERE age = 22;
+
+
+    ----------------------------------------------------------------------
+    B. WHERE WITH GREATER THAN
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose marks are above 80.
+
+    SELECT * FROM students
+    WHERE marks > 80;
+
+
+    ----------------------------------------------------------------------
+    C. WHERE WITH LESS THAN
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose marks are below 80.
+
+    SELECT * FROM students
+    WHERE marks < 80;
+
+
+    ----------------------------------------------------------------------
+    D. WHERE WITH AND
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose age is above 20
+    -- and marks are above 80.
+
+    SELECT * FROM students
+    WHERE age > 20 AND marks > 80;
+
+
+    ----------------------------------------------------------------------
+    E. WHERE WITH OR
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose age is 22
+    -- or whose marks are above 90.
+
+    SELECT * FROM students
+    WHERE age = 22 OR marks > 90;
+
+
+    ----------------------------------------------------------------------
+    F. WHERE WITH IN
+    ----------------------------------------------------------------------
+
+    -- Retrieves students from Chennai or Mumbai.
+
+    SELECT * FROM students
+    WHERE city IN ('Chennai', 'Mumbai');
+
+
+    ----------------------------------------------------------------------
+    G. WHERE WITH BETWEEN
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose marks are between 70 and 90.
+
+    SELECT * FROM students
+    WHERE marks BETWEEN 70 AND 90;
+
+
+    ----------------------------------------------------------------------
+    H. WHERE WITH LIKE
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose names start with R.
+
+    SELECT * FROM students
+    WHERE name LIKE 'R%';
+
+
+    ----------------------------------------------------------------------
+    I. WHERE WITH IS NULL
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose marks are NULL.
+
+    SELECT * FROM students
+    WHERE marks IS NULL;
+
+
+    IMPORTANT:
+    - WHERE filters individual records.
+    - WHERE can be used with comparison operators.
+    - WHERE can be combined with AND, OR and NOT.
+    - WHERE is used before GROUP BY in a SELECT query.
+
+
+    ======================================================================
+    5. ORDER BY CLAUSE
+    ======================================================================
+
+    PURPOSE:
+    ORDER BY is used to sort records in ascending or descending order.
+
+    SYNTAX:
+
+    SELECT column_name
+    FROM table_name
+    ORDER BY column_name ASC;
+
+
+    ----------------------------------------------------------------------
+    A. ASC (ASCENDING ORDER)
+    ----------------------------------------------------------------------
+
+    -- Sorts students according to marks from lowest to highest.
+
+    SELECT * FROM students
+    ORDER BY marks ASC;
+
+
+    ----------------------------------------------------------------------
+    B. DESC (DESCENDING ORDER)
+    ----------------------------------------------------------------------
+
+    -- Sorts students according to marks from highest to lowest.
+
+    SELECT * FROM students
+    ORDER BY marks DESC;
+
+
+    ----------------------------------------------------------------------
+    C. ORDER BY WITH NAME
+    ----------------------------------------------------------------------
+
+    -- Sorts student names alphabetically.
+
+    SELECT * FROM students
+    ORDER BY name ASC;
+
+
+    ----------------------------------------------------------------------
+    D. ORDER BY MULTIPLE COLUMNS
+    ----------------------------------------------------------------------
+
+    -- First sorts by age in ascending order.
+    -- If ages are equal, sorts marks in descending order.
+
+    SELECT * FROM students
+    ORDER BY age ASC, marks DESC;
+
+
+    ----------------------------------------------------------------------
+    E. ORDER BY WITH COLUMN POSITION
+    ----------------------------------------------------------------------
+
+    -- Sorts using the third selected column (age).
+
+    SELECT id, name, age
+    FROM students
+    ORDER BY 3 ASC;
+
+
+    IMPORTANT:
+    - ASC means ascending order.
+    - DESC means descending order.
+    - ASC is the default sorting order.
+    - Multiple columns can be used for sorting.
+    - NULL values have their own sorting behavior in MySQL.
+
+
+    ======================================================================
+    6. LIMIT CLAUSE
+    ======================================================================
+
+    PURPOSE:
+    LIMIT is used to restrict the number of records returned.
+
+    SYNTAX:
+
+    SELECT * FROM table_name
+    LIMIT number;
+
+
+    ----------------------------------------------------------------------
+    A. LIMIT
+    ----------------------------------------------------------------------
+
+    -- Retrieves only the first 3 records.
+
+    SELECT * FROM students
+    LIMIT 3;
+
+
+    ----------------------------------------------------------------------
+    B. LIMIT WITH OFFSET
+    ----------------------------------------------------------------------
+
+    -- Skips the first 2 records.
+    -- Retrieves the next 3 records.
+
+    SELECT * FROM students
+    LIMIT 3 OFFSET 2;
+
+
+    ----------------------------------------------------------------------
+    C. LIMIT WITH ORDER BY
+    ----------------------------------------------------------------------
+
+    -- Retrieves the top 3 students based on marks.
+
+    SELECT * FROM students
+    ORDER BY marks DESC
+    LIMIT 3;
+
+
+    ----------------------------------------------------------------------
+    D. LIMIT WITH OFFSET SHORT SYNTAX
+    ----------------------------------------------------------------------
+
+    -- Skips the first 2 records and retrieves the next 3.
+
+    SELECT * FROM students
+    LIMIT 2, 3;
+
+
+    IMPORTANT:
+    - LIMIT restricts the number of returned records.
+    - OFFSET specifies how many records to skip.
+    - LIMIT 2, 3 means skip 2 records and return 3.
+    - LIMIT is commonly used in pagination.
+
+
+    ======================================================================
+    7. AGGREGATE FUNCTIONS
+    ======================================================================
+
+    PURPOSE:
+    Aggregate functions perform calculations on multiple records
+    and return a single result.
+
+    AGGREGATE FUNCTIONS:
+
+    +-------+----------+-------------------------------------------+
+    | S.NO  | FUNCTION | PURPOSE                                   |
+    +-------+----------+-------------------------------------------+
+    |  1    | COUNT()  | Counts records or non-NULL values        |
+    |  2    | SUM()    | Calculates the total                     |
+    |  3    | AVG()    | Calculates the average                   |
+    |  4    | MIN()    | Returns the minimum value                |
+    |  5    | MAX()    | Returns the maximum value                |
+    +-------+----------+-------------------------------------------+
+
+
+    ----------------------------------------------------------------------
+    A. COUNT()
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Counts records or non-NULL values.
+
+    -- Counts all rows in the students table.
+
+    SELECT COUNT(*) AS total_students
+    FROM students;
+
+
+    -- Counts non-NULL values in the marks column.
+
+    SELECT COUNT(marks) AS students_with_marks
+    FROM students;
+
+
+    -- Counts unique cities.
+
+    SELECT COUNT(DISTINCT city) AS total_cities
+    FROM students;
+
+
+    IMPORTANT:
+    - COUNT(*) counts all rows.
+    - COUNT(column) ignores NULL values.
+    - COUNT(DISTINCT column) counts unique non-NULL values.
+
+
+    ----------------------------------------------------------------------
+    B. SUM()
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Calculates the total of numeric values.
+
+    -- Calculates the total marks of all students.
+
+    SELECT SUM(marks) AS total_marks
+    FROM students;
+
+
+    IMPORTANT:
+    - SUM() works with numeric values.
+    - NULL values are ignored.
+    - Returns NULL when there are no non-NULL input values.
+
+
+    ----------------------------------------------------------------------
+    C. AVG()
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Calculates the average of numeric values.
+
+    -- Calculates the average marks of students.
+
+    SELECT AVG(marks) AS average_marks
+    FROM students;
+
+
+    IMPORTANT:
+    - AVG() ignores NULL values.
+    - Only non-NULL values are considered in the calculation.
+
+
+    ----------------------------------------------------------------------
+    D. MIN()
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Returns the minimum value from a column.
+
+    -- Finds the lowest marks.
+
+    SELECT MIN(marks) AS minimum_marks
+    FROM students;
+
+
+    ----------------------------------------------------------------------
+    E. MAX()
+    ----------------------------------------------------------------------
+
+    PURPOSE:
+    Returns the maximum value from a column.
+
+    -- Finds the highest marks.
+
+    SELECT MAX(marks) AS maximum_marks
+    FROM students;
+
+
+    ----------------------------------------------------------------------
+    F. ALL AGGREGATE FUNCTIONS TOGETHER
+    ----------------------------------------------------------------------
+
+    -- Displays all aggregate calculations in a single query.
+
+    SELECT
+        COUNT(*) AS total_students,
+        COUNT(marks) AS available_marks,
+        SUM(marks) AS total_marks,
+        AVG(marks) AS average_marks,
+        MIN(marks) AS minimum_marks,
+        MAX(marks) AS maximum_marks
+    FROM students;
+
+
+    EXPECTED RESULT:
+
+    +---------------+----------------+-------------+---------------+---------------+---------------+
+    | total_students| available_marks| total_marks | average_marks | minimum_marks | maximum_marks |
+    +---------------+----------------+-------------+---------------+---------------+---------------+
+    |       8       |       7        |     563     |    80.4286    |      65       |      92       |
+    +---------------+----------------+-------------+---------------+---------------+---------------+
+
+
+    ======================================================================
+    8. GROUP BY CLAUSE
+    ======================================================================
+
+    PURPOSE:
+    GROUP BY is used to group records that have the same values
+    in one or more columns.
+
+    SYNTAX:
+
+    SELECT column_name, AGGREGATE_FUNCTION(column_name)
+    FROM table_name
+    GROUP BY column_name;
+
+
+    ----------------------------------------------------------------------
+    A. GROUP BY SINGLE COLUMN
+    ----------------------------------------------------------------------
+
+    -- Groups students based on their city.
+    -- Counts the number of students in each city.
+
+    SELECT
+        city,
+        COUNT(*) AS total_students
+    FROM students
+    GROUP BY city;
+
+
+    EXPECTED OUTPUT:
+
+    +-----------+----------------+
+    | city      | total_students |
+    +-----------+----------------+
+    | Chennai   |       3        |
+    | Mumbai    |       2        |
+    | Hyderabad |       2        |
+    | Bangalore |       1        |
+    +-----------+----------------+
+
+
+    ----------------------------------------------------------------------
+    B. GROUP BY WITH SUM()
+    ----------------------------------------------------------------------
+
+    -- Calculates total marks for each city.
+
+    SELECT
+        city,
+        SUM(marks) AS total_marks
+    FROM students
+    GROUP BY city;
+
+
+    ----------------------------------------------------------------------
+    C. GROUP BY WITH AVG()
+    ----------------------------------------------------------------------
+
+    -- Calculates average marks for each city.
+
+    SELECT
+        city,
+        AVG(marks) AS average_marks
+    FROM students
+    GROUP BY city;
+
+
+    ----------------------------------------------------------------------
+    D. GROUP BY WITH MIN() AND MAX()
+    ----------------------------------------------------------------------
+
+    -- Displays minimum and maximum marks for each city.
+
+    SELECT
+        city,
+        MIN(marks) AS minimum_marks,
+        MAX(marks) AS maximum_marks
+    FROM students
+    GROUP BY city;
+
+
+    ----------------------------------------------------------------------
+    E. GROUP BY MULTIPLE COLUMNS
+    ----------------------------------------------------------------------
+
+    -- Groups students based on both age and city.
+
+    SELECT
+        age,
+        city,
+        COUNT(*) AS total_students
+    FROM students
+    GROUP BY age, city;
+
+
+    IMPORTANT:
+    - GROUP BY creates groups based on column values.
+    - Aggregate functions are commonly used with GROUP BY.
+    - Multiple columns can be used for grouping.
+    - NULL values are grouped together in a NULL group.
+
+
+    ======================================================================
+    9. HAVING CLAUSE
+    ======================================================================
+
+    PURPOSE:
+    HAVING is used to filter grouped records.
+
+    SYNTAX:
+
+    SELECT column_name, AGGREGATE_FUNCTION(column_name)
+    FROM table_name
+    GROUP BY column_name
+    HAVING condition;
+
+
+    ----------------------------------------------------------------------
+    A. HAVING WITH COUNT()
+    ----------------------------------------------------------------------
+
+    -- Displays only cities having more than 1 student.
+
+    SELECT
+        city,
+        COUNT(*) AS total_students
+    FROM students
+    GROUP BY city
+    HAVING COUNT(*) > 1;
+
+
+    ----------------------------------------------------------------------
+    B. HAVING WITH AVG()
+    ----------------------------------------------------------------------
+
+    -- Displays cities whose average marks are above 80.
+
+    SELECT
+        city,
+        AVG(marks) AS average_marks
+    FROM students
+    GROUP BY city
+    HAVING AVG(marks) > 80;
+
+
+    ----------------------------------------------------------------------
+    C. HAVING WITH SUM()
+    ----------------------------------------------------------------------
+
+    -- Displays cities whose total marks are above 150.
+
+    SELECT
+        city,
+        SUM(marks) AS total_marks
+    FROM students
+    GROUP BY city
+    HAVING SUM(marks) > 150;
+
+
+    ----------------------------------------------------------------------
+    D. HAVING WITH MULTIPLE CONDITIONS
+    ----------------------------------------------------------------------
+
+    -- Displays cities having more than 1 student
+    -- and average marks above 75.
+
+    SELECT
+        city,
+        COUNT(*) AS total_students,
+        AVG(marks) AS average_marks
+    FROM students
+    GROUP BY city
+    HAVING COUNT(*) > 1 AND AVG(marks) > 75;
+
+
+    IMPORTANT:
+    - HAVING filters groups.
+    - WHERE filters individual records.
+    - HAVING is commonly used with GROUP BY.
+    - HAVING can use aggregate functions in its conditions.
+
+
+    ======================================================================
+    10. WHERE VS HAVING
+    ======================================================================
+
+    +----------------------+----------------------+----------------------+
+    | FEATURE              | WHERE                | HAVING               |
+    +----------------------+----------------------+----------------------+
+    | Purpose              | Filters rows         | Filters groups       |
+    | Used Before          | GROUP BY             | After GROUP BY       |
+    | Aggregate Functions  | Not directly used    | Commonly used        |
+    | Group Filtering      | No                   | Yes                  |
+    | Main Usage           | Individual records   | Grouped results      |
+    +----------------------+----------------------+----------------------+
+
+
+    EXAMPLE:
+
+    -- WHERE filters individual records before grouping.
+    -- HAVING filters groups after grouping.
+
+    SELECT
+        city,
+        AVG(marks) AS average_marks
+    FROM students
+    WHERE marks > 70
+    GROUP BY city
+    HAVING AVG(marks) > 80;
+
+
+    ======================================================================
+    11. SQL QUERY EXECUTION ORDER
+    ======================================================================
+
+    PURPOSE:
+    SQL queries have a logical processing order.
+
+    QUERY:
+
+    SELECT city, AVG(marks) AS average_marks
+    FROM students
+    WHERE marks > 70
+    GROUP BY city
+    HAVING AVG(marks) > 80
+    ORDER BY average_marks DESC
+    LIMIT 3;
+
+
+    LOGICAL EXECUTION ORDER:
+
+    +-------+-------------+--------------------------------------+
+    | S.NO  | CLAUSE      | PURPOSE                              |
+    +-------+-------------+--------------------------------------+
+    |  1    | FROM        | Selects the source table             |
+    |  2    | WHERE       | Filters individual records           |
+    |  3    | GROUP BY    | Groups matching records              |
+    |  4    | HAVING      | Filters grouped records              |
+    |  5    | SELECT      | Selects output columns and expressions|
+    |  6    | DISTINCT    | Removes duplicate output rows        |
+    |  7    | ORDER BY    | Sorts the output                     |
+    |  8    | LIMIT       | Restricts the number of rows         |
+    +-------+-------------+--------------------------------------+
+
+
+    IMPORTANT:
+    - Logical execution order is different from the written order.
+    - FROM is logically processed before SELECT.
+    - WHERE filters records before grouping.
+    - HAVING filters groups after grouping.
+    - ORDER BY sorts the final result.
+
+
+    ======================================================================
+    12. SUBQUERIES
+    ======================================================================
+
+    PURPOSE:
+    A subquery is a query written inside another SQL query.
+
+    The inner query executes as part of the outer query.
+
+    TYPES:
+
+    +-------+----------------------------+-----------------------------+
+    | S.NO  | TYPE                       | PURPOSE                     |
+    +-------+----------------------------+-----------------------------+
+    |  1    | Single-row subquery        | Returns one row             |
+    |  2    | Multiple-row subquery      | Returns multiple rows       |
+    |  3    | Multiple-column subquery   | Returns multiple columns    |
+    |  4    | Correlated subquery        | Depends on outer query      |
+    +-------+----------------------------+-----------------------------+
+
+
+    ----------------------------------------------------------------------
+    A. SINGLE-ROW SUBQUERY
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose marks are greater than
+    -- the average marks of all students.
+
+    SELECT *
+    FROM students
+    WHERE marks > (
+        SELECT AVG(marks)
+        FROM students
+    );
+
+
+    ----------------------------------------------------------------------
+    B. MULTIPLE-ROW SUBQUERY
+    ----------------------------------------------------------------------
+
+    -- Retrieves students who belong to cities
+    -- where students older than 22 are present.
+
+    SELECT *
+    FROM students
+    WHERE city IN (
+        SELECT city
+        FROM students
+        WHERE age > 22
+    );
+
+
+    ----------------------------------------------------------------------
+    C. CORRELATED SUBQUERY
+    ----------------------------------------------------------------------
+
+    -- Retrieves students whose marks are greater than
+    -- the average marks of their respective city.
+
+    SELECT *
+    FROM students s1
+    WHERE marks > (
+        SELECT AVG(marks)
+        FROM students s2
+        WHERE s2.city = s1.city
+    );
+
+
+    IMPORTANT:
+    - A subquery is enclosed within parentheses.
+    - A subquery can be used with SELECT, FROM and WHERE.
+    - Correlated subqueries refer to columns from the outer query.
+    - EXISTS, ANY and ALL can be used with subqueries.
+
+
+    ======================================================================
+    13. JOINS
+    ======================================================================
+
+    PURPOSE:
+    JOIN is used to retrieve related data from multiple tables.
+
+    TYPES OF JOINS:
+
+    +-------+------------------+--------------------------------------+
+    | S.NO  | JOIN TYPE        | PURPOSE                              |
+    +-------+------------------+--------------------------------------+
+    |  1    | INNER JOIN       | Returns matching records             |
+    |  2    | LEFT JOIN        | Returns all left table records       |
+    |  3    | RIGHT JOIN       | Returns all right table records      |
+    |  4    | CROSS JOIN       | Returns Cartesian product            |
+    |  5    | SELF JOIN        | Joins a table with itself            |
+    +-------+------------------+--------------------------------------+
+
+
+    SETUP FOR JOIN EXAMPLES:
+
+    -- Creates a departments table.
+
+    CREATE TABLE departments (
+        department_id INT PRIMARY KEY,
+        department_name VARCHAR(50)
+    );
+
+
+    -- Inserts department records.
+
+    INSERT INTO departments
+    VALUES
+    (101, 'CSE'),
+    (102, 'ECE'),
+    (103, 'MECH');
+
+
+    -- Creates an employee table.
+
+    CREATE TABLE employees (
+        id INT PRIMARY KEY,
+        name VARCHAR(50),
+        department_id INT
+    );
+
+
+    -- Inserts employee records.
+
+    INSERT INTO employees
+    VALUES
+    (1, 'Rahul', 101),
+    (2, 'Priya', 102),
+    (3, 'Arun', 101),
+    (4, 'Kiran', NULL);
+
+
+    ----------------------------------------------------------------------
+    A. INNER JOIN
+    ----------------------------------------------------------------------
+
+    -- Returns only matching records from both tables.
+
+    SELECT
+        e.id,
+        e.name,
+        d.department_name
+    FROM employees e
+    INNER JOIN departments d
+    ON e.department_id = d.department_id;
+
+
+    ----------------------------------------------------------------------
+    B. LEFT JOIN
+    ----------------------------------------------------------------------
+
+    -- Returns all employees.
+    -- Matching department details are displayed when available.
+
+    SELECT
+        e.id,
+        e.name,
+        d.department_name
+    FROM employees e
+    LEFT JOIN departments d
+    ON e.department_id = d.department_id;
+
+
+    ----------------------------------------------------------------------
+    C. RIGHT JOIN
+    ----------------------------------------------------------------------
+
+    -- Returns all departments.
+    -- Matching employee details are displayed when available.
+
+    SELECT
+        e.id,
+        e.name,
+        d.department_name
+    FROM employees e
+    RIGHT JOIN departments d
+    ON e.department_id = d.department_id;
+
+
+    ----------------------------------------------------------------------
+    D. CROSS JOIN
+    ----------------------------------------------------------------------
+
+    -- Returns every possible combination of employees and departments.
+
+    SELECT
+        e.name,
+        d.department_name
+    FROM employees e
+    CROSS JOIN departments d;
+
+
+    ----------------------------------------------------------------------
+    E. SELF JOIN
+    ----------------------------------------------------------------------
+
+    -- Joins the employees table with itself.
+    -- Displays combinations of different employees.
+
+    SELECT
+        e1.name AS employee1,
+        e2.name AS employee2
+    FROM employees e1
+    JOIN employees e2
+    ON e1.id < e2.id;
+
+
+    IMPORTANT:
+    - INNER JOIN returns matching rows.
+    - LEFT JOIN preserves all left table rows.
+    - RIGHT JOIN preserves all right table rows.
+    - CROSS JOIN returns all combinations.
+    - SELF JOIN uses aliases to refer to the same table twice.
+
+
+    ======================================================================
+    14. DISTINCT VS GROUP BY
+    ======================================================================
+
+    +----------------------+----------------------+----------------------+
+    | FEATURE              | DISTINCT             | GROUP BY             |
+    +----------------------+----------------------+----------------------+
+    | Purpose              | Removes duplicates   | Groups records       |
+    | Aggregate Functions  | Not required         | Commonly used        |
+    | Main Usage           | Unique values         | Group calculations   |
+    | Output               | Unique rows           | One row per group    |
+    +----------------------+----------------------+----------------------+
+
+
+    -- DISTINCT returns unique cities.
+
+    SELECT DISTINCT city
+    FROM students;
+
+
+    -- GROUP BY groups cities and counts students.
+
+    SELECT city, COUNT(*)
+    FROM students
+    GROUP BY city;
+
+
+    ======================================================================
+    15. COMPLETE DQL COMMAND SUMMARY
+    ======================================================================
+
+    +-------+---------------------+--------------------------------------+
+    | S.NO  | CLAUSE / KEYWORD    | PURPOSE                              |
+    +-------+---------------------+--------------------------------------+
+    |  1    | SELECT              | Retrieves records                    |
+    |  2    | DISTINCT            | Removes duplicate rows               |
+    |  3    | FROM                | Specifies the source table            |
+    |  4    | WHERE               | Filters individual records            |
+    |  5    | ORDER BY            | Sorts records                         |
+    |  6    | ASC                 | Sorts in ascending order              |
+    |  7    | DESC                | Sorts in descending order             |
+    |  8    | LIMIT               | Restricts returned records            |
+    |  9    | OFFSET              | Skips a specified number of records   |
+    | 10    | GROUP BY            | Groups records                        |
+    | 11    | HAVING              | Filters grouped records               |
+    | 12    | COUNT()             | Counts records or non-NULL values     |
+    | 13    | SUM()               | Calculates total                      |
+    | 14    | AVG()               | Calculates average                    |
+    | 15    | MIN()               | Returns minimum value                 |
+    | 16    | MAX()               | Returns maximum value                 |
+    | 17    | JOIN                | Combines related tables               |
+    | 18    | INNER JOIN          | Returns matching records              |
+    | 19    | LEFT JOIN           | Returns all left table records        |
+    | 20    | RIGHT JOIN          | Returns all right table records       |
+    | 21    | CROSS JOIN          | Returns Cartesian product             |
+    | 22    | SELF JOIN           | Joins a table with itself             |
+    | 23    | EXISTS              | Checks whether rows exist             |
+    | 24    | ANY                 | Compares against at least one value   |
+    | 25    | ALL                 | Compares against every value          |
+    +-------+---------------------+--------------------------------------+
