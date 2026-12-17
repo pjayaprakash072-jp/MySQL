@@ -302,3 +302,673 @@
             'PENDING',
             'JAVA,MYSQL,REACT'
         );
+2. SQL Command categories
+  1. DDL (DATA DEFINITION LANGUAGE)
+    DATABASE : college
+    TABLE    : students
+
+    ======================================================================
+    1. INTRODUCTION TO DDL
+    ======================================================================
+
+    DDL stands for DATA DEFINITION LANGUAGE.
+
+    PURPOSE:
+    - DDL is used to define and manage database structures.
+    - It is used to create, modify and delete database objects.
+    - It mainly works with database schemas, tables and other objects.
+    - DDL changes the structure of database objects rather than directly
+      manipulating individual records.
+
+    DATABASE OBJECTS:
+    - DATABASE
+    - TABLE
+    - VIEW
+    - INDEX
+    - SCHEMA
+
+    DDL COMMANDS:
+
+    +-------+-------------+--------------------------------------------+
+    | S.NO  | COMMAND     | PURPOSE                                    |
+    +-------+-------------+--------------------------------------------+
+    |  1    | CREATE      | Creates database objects                  |
+    |  2    | ALTER       | Modifies existing database structures     |
+    |  3    | DROP        | Deletes database objects                  |
+    |  4    | TRUNCATE    | Removes all records from a table          |
+    |  5    | RENAME      | Renames an existing database object       |
+    +-------+-------------+--------------------------------------------+
+
+
+    ======================================================================
+    2. CREATE COMMAND
+    ======================================================================
+
+    PURPOSE:
+    CREATE is used to create new database objects such as databases,
+    tables, views and indexes.
+
+    SYNTAX:
+
+    CREATE DATABASE database_name;
+
+    CREATE TABLE table_name (
+        column_name datatype constraints,
+        column_name datatype constraints
+    );
+
+
+    ----------------------------------------------------------------------
+    A. CREATE DATABASE
+    ----------------------------------------------------------------------
+
+    -- Creates a new database named college.
+
+    CREATE DATABASE college;
+
+
+    -- Displays all available databases.
+
+    SHOW DATABASES;
+
+
+    -- Selects the college database for further operations.
+
+    USE college;
+
+
+    ----------------------------------------------------------------------
+    B. CREATE TABLE
+    ----------------------------------------------------------------------
+
+    -- Creates a students table with five columns.
+
+    CREATE TABLE students (
+        id INT PRIMARY KEY,
+        name VARCHAR(50),
+        age INT,
+        email VARCHAR(100),
+        marks INT
+    );
+
+
+    -- Displays all tables in the current database.
+
+    SHOW TABLES;
+
+
+    -- Displays the structure of the students table.
+
+    DESCRIBE students;
+
+
+    -- Another way to display the table structure.
+
+    DESC students;
+
+
+    EXPECTED STRUCTURE:
+
+    +-------+-------------+------+-----+---------+----------------+
+    | FIELD | TYPE        | NULL | KEY | DEFAULT | EXTRA          |
+    +-------+-------------+------+-----+---------+----------------+
+    | id    | int         | NO   | PRI | NULL    |                |
+    | name  | varchar(50) | YES  |     | NULL    |                |
+    | age   | int         | YES  |     | NULL    |                |
+    | email | varchar(100)| YES |     | NULL    |                |
+    | marks | int         | YES  |     | NULL    |                |
+    +-------+-------------+------+-----+---------+----------------+
+
+
+    ----------------------------------------------------------------------
+    C. CREATE TABLE USING ANOTHER TABLE
+    ----------------------------------------------------------------------
+
+    -- Creates a new table using the structure and data
+    -- returned by an existing SELECT query.
+
+    CREATE TABLE students_backup AS
+    SELECT * FROM students;
+
+
+    -- Displays the newly created table.
+
+    SELECT * FROM students_backup;
+
+
+    IMPORTANT:
+    - CREATE DATABASE creates a database.
+    - CREATE TABLE creates a table.
+    - CREATE TABLE AS SELECT creates a table using query results.
+    - SHOW DATABASES displays available databases.
+    - SHOW TABLES displays tables in the current database.
+    - DESC or DESCRIBE displays table structure.
+
+
+    ======================================================================
+    3. ALTER COMMAND
+    ======================================================================
+
+    PURPOSE:
+    ALTER is used to modify the structure of an existing table.
+
+    It can be used to:
+    - Add a new column.
+    - Modify an existing column.
+    - Rename a column.
+    - Drop a column.
+    - Add constraints.
+    - Remove constraints.
+
+
+    ----------------------------------------------------------------------
+    A. ADD COLUMN
+    ----------------------------------------------------------------------
+
+    SYNTAX:
+
+    ALTER TABLE table_name
+    ADD column_name datatype;
+
+
+    -- Adds a new city column to the students table.
+
+    ALTER TABLE students
+    ADD city VARCHAR(50);
+
+
+    -- Displays the updated table structure.
+
+    DESC students;
+
+
+    ----------------------------------------------------------------------
+    B. ADD MULTIPLE COLUMNS
+    ----------------------------------------------------------------------
+
+    -- Adds two new columns to the students table.
+
+    ALTER TABLE students
+    ADD phone VARCHAR(15),
+    ADD address VARCHAR(100);
+
+
+    ----------------------------------------------------------------------
+    C. MODIFY COLUMN
+    ----------------------------------------------------------------------
+
+    SYNTAX:
+
+    ALTER TABLE table_name
+    MODIFY column_name new_datatype;
+
+
+    -- Changes the size of the name column from 50 to 100 characters.
+
+    ALTER TABLE students
+    MODIFY name VARCHAR(100);
+
+
+    -- Changes the age column to SMALLINT.
+
+    ALTER TABLE students
+    MODIFY age SMALLINT;
+
+
+    IMPORTANT:
+    - MODIFY changes the datatype or column definition.
+    - Existing data must be compatible with the new definition.
+
+
+    ----------------------------------------------------------------------
+    D. CHANGE COLUMN
+    ----------------------------------------------------------------------
+
+    SYNTAX:
+
+    ALTER TABLE table_name
+    CHANGE old_column_name new_column_name new_datatype;
+
+
+    -- Renames the phone column to mobile
+    -- and changes its datatype definition.
+
+    ALTER TABLE students
+    CHANGE phone mobile VARCHAR(20);
+
+
+    IMPORTANT:
+    - CHANGE can rename a column.
+    - CHANGE can also modify its datatype.
+    - You must specify the new column name and datatype.
+
+
+    ----------------------------------------------------------------------
+    E. RENAME COLUMN
+    ----------------------------------------------------------------------
+
+    SYNTAX:
+
+    ALTER TABLE table_name
+    RENAME COLUMN old_name TO new_name;
+
+
+    -- Renames the address column to permanent_address.
+
+    ALTER TABLE students
+    RENAME COLUMN address TO permanent_address;
+
+
+    IMPORTANT:
+    - RENAME COLUMN changes only the column name.
+    - It does not require a new datatype declaration.
+
+
+    ----------------------------------------------------------------------
+    F. DROP COLUMN
+    ----------------------------------------------------------------------
+
+    SYNTAX:
+
+    ALTER TABLE table_name
+    DROP COLUMN column_name;
+
+
+    -- Removes the permanent_address column from students.
+
+    ALTER TABLE students
+    DROP COLUMN permanent_address;
+
+
+    IMPORTANT:
+    - DROP COLUMN permanently removes the column from the table.
+    - The data stored in that column is also removed.
+
+
+    ----------------------------------------------------------------------
+    G. RENAME TABLE USING ALTER
+    ----------------------------------------------------------------------
+
+    -- Renames the students table to student_details.
+
+    ALTER TABLE students
+    RENAME TO student_details;
+
+
+    -- Renames the table back to students.
+
+    ALTER TABLE student_details
+    RENAME TO students;
+
+
+    ----------------------------------------------------------------------
+    H. ADD PRIMARY KEY
+    ----------------------------------------------------------------------
+
+    -- Adds a primary key to the id column.
+
+    ALTER TABLE students
+    ADD PRIMARY KEY (id);
+
+
+    NOTE:
+    - Use this only when the table does not already have a primary key.
+    - The selected column must contain unique, non-NULL values.
+
+
+    ----------------------------------------------------------------------
+    I. ADD UNIQUE CONSTRAINT
+    ----------------------------------------------------------------------
+
+    -- Ensures that email values are unique.
+
+    ALTER TABLE students
+    ADD CONSTRAINT unique_email UNIQUE (email);
+
+
+    ----------------------------------------------------------------------
+    J. ADD FOREIGN KEY
+    ----------------------------------------------------------------------
+
+    -- First create a departments table.
+
+    CREATE TABLE departments (
+        department_id INT PRIMARY KEY,
+        department_name VARCHAR(50)
+    );
+
+
+    -- Adds a department_id column to students.
+
+    ALTER TABLE students
+    ADD department_id INT;
+
+
+    -- Creates a foreign key relationship.
+
+    ALTER TABLE students
+    ADD CONSTRAINT fk_department
+    FOREIGN KEY (department_id)
+    REFERENCES departments(department_id);
+
+
+    ----------------------------------------------------------------------
+    K. DROP CONSTRAINT
+    ----------------------------------------------------------------------
+
+    -- Removes the foreign key relationship.
+
+    ALTER TABLE students
+    DROP FOREIGN KEY fk_department;
+
+
+    -- Removes the unique constraint.
+
+    ALTER TABLE students
+    DROP INDEX unique_email;
+
+
+    IMPORTANT:
+    - ALTER modifies the structure of an existing table.
+    - ADD adds columns or constraints.
+    - MODIFY changes a column definition.
+    - CHANGE renames and modifies a column.
+    - RENAME COLUMN changes a column name.
+    - DROP COLUMN removes a column.
+    - Constraints can also be added or removed using ALTER.
+
+
+    ======================================================================
+    4. DROP COMMAND
+    ======================================================================
+
+    PURPOSE:
+    DROP is used to permanently delete database objects.
+
+    It can delete:
+    - Database
+    - Table
+    - View
+    - Index
+
+
+    ----------------------------------------------------------------------
+    A. DROP TABLE
+    ----------------------------------------------------------------------
+
+    SYNTAX:
+
+    DROP TABLE table_name;
+
+
+    -- Permanently deletes the students_backup table.
+
+    DROP TABLE students_backup;
+
+
+    -- Displays available tables.
+
+    SHOW TABLES;
+
+
+    ----------------------------------------------------------------------
+    B. DROP DATABASE
+    ----------------------------------------------------------------------
+
+    SYNTAX:
+
+    DROP DATABASE database_name;
+
+
+    -- Permanently deletes the college database.
+
+    DROP DATABASE college;
+
+
+    IMPORTANT:
+    - DROP TABLE deletes the entire table structure and its data.
+    - DROP DATABASE deletes the database and its contained objects.
+    - DROP is a destructive operation.
+    - Always verify the object name before executing DROP.
+
+
+    ----------------------------------------------------------------------
+    C. DROP TABLE IF EXISTS
+    ----------------------------------------------------------------------
+
+    -- Deletes the table only if it exists.
+    -- Avoids an error when the table is not present.
+
+    DROP TABLE IF EXISTS students_backup;
+
+
+    ----------------------------------------------------------------------
+    D. DROP DATABASE IF EXISTS
+    ----------------------------------------------------------------------
+
+    -- Deletes the database only if it exists.
+
+    DROP DATABASE IF EXISTS college;
+
+
+    ======================================================================
+    5. TRUNCATE COMMAND
+    ======================================================================
+
+    PURPOSE:
+    TRUNCATE is used to remove all records from an existing table
+    while keeping its table structure.
+
+    SYNTAX:
+
+    TRUNCATE TABLE table_name;
+
+
+    -- Removes all records from students.
+    -- The table structure remains unchanged.
+
+    TRUNCATE TABLE students;
+
+
+    -- Displays the table structure after truncation.
+
+    DESC students;
+
+
+    -- Displays records after truncation.
+    -- The result will contain zero rows.
+
+    SELECT * FROM students;
+
+
+    IMPORTANT:
+    - TRUNCATE removes all records.
+    - TRUNCATE does not remove the table structure.
+    - Columns and their datatypes remain unchanged.
+    - TRUNCATE does not support a WHERE condition.
+    - In MySQL, TRUNCATE is treated as DDL.
+    - It causes an implicit commit and generally cannot be rolled back.
+    - AUTO_INCREMENT counters are reset in MySQL.
+
+
+    ======================================================================
+    6. RENAME COMMAND
+    ======================================================================
+
+    PURPOSE:
+    RENAME is used to change the name of an existing database object.
+
+    SYNTAX:
+
+    RENAME TABLE old_table_name TO new_table_name;
+
+
+    ----------------------------------------------------------------------
+    A. RENAME TABLE
+    ----------------------------------------------------------------------
+
+    -- Renames students to student_details.
+
+    RENAME TABLE students TO student_details;
+
+
+    -- Displays all tables.
+
+    SHOW TABLES;
+
+
+    -- Renames student_details back to students.
+
+    RENAME TABLE student_details TO students;
+
+
+    ----------------------------------------------------------------------
+    B. RENAME MULTIPLE TABLES
+    ----------------------------------------------------------------------
+
+    -- Renames two tables in a single statement.
+
+    RENAME TABLE
+        students TO students_backup,
+        departments TO departments_backup;
+
+
+    IMPORTANT:
+    - RENAME TABLE changes the table name.
+    - It does not delete the table data.
+    - It does not change the columns or their datatypes.
+    - MySQL supports renaming multiple tables in one statement.
+
+
+    ======================================================================
+    7. DIFFERENCE BETWEEN DDL COMMANDS
+    ======================================================================
+
+    +-----------+--------------------------------+----------------------+
+    | COMMAND   | PURPOSE                        | EFFECT               |
+    +-----------+--------------------------------+----------------------+
+    | CREATE    | Creates database objects      | Creates structure    |
+    | ALTER     | Modifies existing structures  | Changes structure    |
+    | DROP      | Deletes database objects      | Removes structure    |
+    | TRUNCATE  | Removes all table records     | Keeps structure      |
+    | RENAME    | Changes object name           | Renames object       |
+    +-----------+--------------------------------+----------------------+
+
+
+    ----------------------------------------------------------------------
+    DDL COMMANDS - COMPARISON
+    ----------------------------------------------------------------------
+
+    +-------------+-------------+-------------+----------------------+
+    | OPERATION   | STRUCTURE   | DATA        | WHERE SUPPORT        |
+    +-------------+-------------+-------------+----------------------+
+    | CREATE      | Creates     | Empty table | No                   |
+    | ALTER       | Modifies    | Preserved   | No                   |
+    | DROP        | Deletes     | Deleted     | No                   |
+    | TRUNCATE    | Preserved   | All removed | No                   |
+    | RENAME      | Preserved   | Preserved   | No                   |
+    +-------------+-------------+-------------+----------------------+
+
+
+    ======================================================================
+    8. IMPORTANT DDL CONCEPTS
+    ======================================================================
+
+
+    A. IMPLICIT COMMIT
+
+    - In MySQL, DDL statements generally cause an implicit commit.
+    - This means an active transaction is committed before execution
+      of many DDL statements.
+    - DDL operations such as CREATE, ALTER, DROP and TRUNCATE
+      generally cannot be undone using ROLLBACK.
+
+
+    B. AUTO_INCREMENT
+
+    -- Creates a table with an automatically increasing ID.
+
+    CREATE TABLE employee (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(50),
+        salary INT
+    );
+
+
+    -- Inserts records without specifying the ID.
+
+    INSERT INTO employee (name, salary)
+    VALUES
+    ('Rahul', 30000),
+    ('Priya', 35000);
+
+
+    -- Displays automatically generated IDs.
+
+    SELECT * FROM employee;
+
+
+    C. IF NOT EXISTS
+
+    -- Creates a database only if it does not already exist.
+
+    CREATE DATABASE IF NOT EXISTS college;
+
+
+    -- Creates a table only if it does not already exist.
+
+    CREATE TABLE IF NOT EXISTS students (
+        id INT PRIMARY KEY,
+        name VARCHAR(50)
+    );
+
+
+    D. CONSTRAINTS
+
+    Constraints are rules applied to table columns
+    to maintain data accuracy and integrity.
+
+    +-------+-------------+--------------------------------------+
+    | S.NO  | CONSTRAINT  | PURPOSE                              |
+    +-------+-------------+--------------------------------------+
+    |  1    | PRIMARY KEY | Uniquely identifies each record      |
+    |  2    | FOREIGN KEY | Creates a relationship between tables|
+    |  3    | UNIQUE      | Prevents duplicate values            |
+    |  4    | NOT NULL    | Prevents NULL values                 |
+    |  5    | CHECK       | Checks a specified condition          |
+    |  6    | DEFAULT     | Provides a default value              |
+    +-------+-------------+--------------------------------------+
+
+
+    -- Example of multiple constraints.
+
+    CREATE TABLE employee_details (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        name VARCHAR(50) NOT NULL,
+        email VARCHAR(100) UNIQUE,
+        age INT CHECK (age >= 18),
+        city VARCHAR(50) DEFAULT 'Chennai'
+    );
+
+
+    ======================================================================
+    9. COMPLETE DDL COMMAND SUMMARY
+    ======================================================================
+
+    +-------+-------------+--------------------------------------------+
+    | S.NO  | COMMAND     | EXAMPLE                                    |
+    +-------+-------------+--------------------------------------------+
+    |  1    | CREATE      | CREATE DATABASE college;                  |
+    |  2    | CREATE      | CREATE TABLE students (...);               |
+    |  3    | ALTER       | ALTER TABLE students ADD city VARCHAR(50); |
+    |  4    | ALTER       | ALTER TABLE students MODIFY name VARCHAR(100);|
+    |  5    | ALTER       | ALTER TABLE students DROP COLUMN city;    |
+    |  6    | ALTER       | ALTER TABLE students RENAME TO student_details;|
+    |  7    | DROP        | DROP TABLE students;                       |
+    |  8    | DROP        | DROP DATABASE college;                     |
+    |  9    | TRUNCATE    | TRUNCATE TABLE students;                   |
+    | 10    | RENAME      | RENAME TABLE students TO student_details; |
+    +-------+-------------+--------------------------------------------+
+
+
+
