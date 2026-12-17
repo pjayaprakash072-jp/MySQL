@@ -20736,7 +20736,6 @@
   END OF TOPIC:
   SQL TRANSACTIONS AND CONCURRENCY CONTROL
   ======================================================================
-
 13. MYSQL QUERY OPTIMIZATION AND PERFORMANCE TUNING
 
     ======================================================================
@@ -22865,3 +22864,1998 @@
     END OF TOPIC:
     MYSQL QUERY OPTIMIZATION AND PERFORMANCE TUNING
     ======================================================================
+14. DATABASE ADMINISTRATION
+    ============================================================
+    1. INTRODUCTION TO DATABASE ADMINISTRATION
+    ============================================================
+
+    Database Administration (DBA) is the process of managing, maintaining, securing, monitoring, and backing up databases.
+
+    A Database Administrator (DBA) is responsible for:
+
+    1. Creating and managing database users.
+    2. Assigning and removing privileges.
+    3. Managing database roles.
+    4. Securing database access.
+    5. Managing authentication.
+    6. Taking database backups.
+    7. Restoring databases after failures.
+    8. Monitoring database performance.
+    9. Managing replication.
+    10. Maintaining database availability.
+
+    IMPORTANT:
+    Database administration focuses on keeping a database secure, reliable, available, and efficient.
+
+
+    ============================================================
+    2. MYSQL USER MANAGEMENT
+    ============================================================
+
+    MySQL allows multiple users to connect to the same database server.
+
+    Each user can have different permissions.
+
+    Example:
+
+    root       -> Full administrative access
+    manager    -> Can manage products
+    developer  -> Can access development database
+    viewer     -> Can only read data
+
+    A MySQL account is identified using:
+
+    'username'@'host'
+
+    Example:
+
+    'rahul'@'localhost'
+
+    Here:
+
+    rahul      -> Username
+    localhost  -> Connection host
+
+    IMPORTANT:
+    'rahul'@'localhost' and 'rahul'@'%' are different MySQL accounts.
+
+    localhost means connections from the local machine.
+
+    % means connections from any host, subject to network and server restrictions.
+
+
+    ------------------------------------------------------------
+    2.1 CREATE USER
+    ------------------------------------------------------------
+
+    Used to create a new MySQL user.
+
+    SYNTAX:
+
+    CREATE USER 'username'@'host'
+    IDENTIFIED BY 'password';
+
+    EXAMPLE:
+
+    CREATE USER 'developer'@'localhost'
+    IDENTIFIED BY 'StrongPassword123!';
+
+    This creates a user named developer.
+
+    NOTE:
+    Use strong, unique passwords in real applications. Never commit passwords to Git or store them in plain-text application code.
+
+
+    ------------------------------------------------------------
+    2.2 SHOW USERS
+    ------------------------------------------------------------
+
+    MySQL does not provide a simple SHOW USERS command.
+
+    You can retrieve account names using:
+
+    SELECT user, host
+    FROM mysql.user;
+
+    This requires appropriate access to the mysql system schema.
+
+
+    ------------------------------------------------------------
+    2.3 ALTER USER
+    ------------------------------------------------------------
+
+    Used to modify an existing user account.
+
+    Example:
+
+    ALTER USER 'developer'@'localhost'
+    IDENTIFIED BY 'NewStrongPassword456!';
+
+    This changes the user's password.
+
+    To lock an account:
+
+    ALTER USER 'developer'@'localhost' ACCOUNT LOCK;
+
+    To unlock an account:
+
+    ALTER USER 'developer'@'localhost' ACCOUNT UNLOCK;
+
+
+    ------------------------------------------------------------
+    2.4 RENAME USER
+    ------------------------------------------------------------
+
+    Used to rename a MySQL account.
+
+    SYNTAX:
+
+    RENAME USER 'old_user'@'localhost'
+    TO 'new_user'@'localhost';
+
+    EXAMPLE:
+
+    RENAME USER 'developer'@'localhost'
+    TO 'backend_developer'@'localhost';
+
+
+    ------------------------------------------------------------
+    2.5 DROP USER
+    ------------------------------------------------------------
+
+    Used to permanently remove a user account.
+
+    SYNTAX:
+
+    DROP USER 'username'@'host';
+
+    EXAMPLE:
+
+    DROP USER 'developer'@'localhost';
+
+    IMPORTANT:
+    DROP USER removes the account and its privileges.
+
+    It does not automatically delete the databases or tables owned or accessed by that user.
+
+
+    ============================================================
+    3. MYSQL PRIVILEGES
+    ============================================================
+
+    Privileges define what operations a user can perform.
+
+    For example:
+
+    SELECT  -> Read data
+    INSERT  -> Insert data
+    UPDATE  -> Modify data
+    DELETE  -> Delete data
+    CREATE  -> Create databases or tables
+    ALTER   -> Modify table structures
+    DROP    -> Delete databases or tables
+    EXECUTE -> Execute stored procedures and functions
+
+    A user without the required privilege cannot perform the corresponding operation.
+
+
+    ------------------------------------------------------------
+    3.1 TYPES OF PRIVILEGES
+    ------------------------------------------------------------
+
+    A. GLOBAL PRIVILEGES
+
+    Apply to the entire MySQL server.
+
+    Example:
+
+    GRANT SELECT ON *.*
+    TO 'viewer'@'localhost';
+
+    *.* means all databases and all tables.
+
+    B. DATABASE-LEVEL PRIVILEGES
+
+    Apply to a particular database.
+
+    Example:
+
+    GRANT SELECT, INSERT, UPDATE
+    ON company_db.*
+    TO 'developer'@'localhost';
+
+    company_db.* means every table inside company_db.
+
+    C. TABLE-LEVEL PRIVILEGES
+
+    Apply to a specific table.
+
+    Example:
+
+    GRANT SELECT, INSERT
+    ON company_db.employees
+    TO 'developer'@'localhost';
+
+    D. COLUMN-LEVEL PRIVILEGES
+
+    Apply to selected columns.
+
+    Example:
+
+    GRANT SELECT (name, email)
+    ON company_db.employees
+    TO 'viewer'@'localhost';
+
+    This user can read only the name and email columns through this column-level grant.
+
+    E. ROUTINE-LEVEL PRIVILEGES
+
+    Apply to stored procedures and functions.
+
+    Example:
+
+    GRANT EXECUTE
+    ON PROCEDURE company_db.get_employees
+    TO 'developer'@'localhost';
+
+
+    ============================================================
+    4. GRANT COMMAND
+    ============================================================
+
+    GRANT is used to assign privileges to users or roles.
+
+    SYNTAX:
+
+    GRANT privilege_name
+    ON database_name.table_name
+    TO 'username'@'host';
+
+    EXAMPLE 1:
+
+    GRANT SELECT
+    ON company_db.*
+    TO 'viewer'@'localhost';
+
+    The viewer can read data from company_db.
+
+    EXAMPLE 2:
+
+    GRANT SELECT, INSERT, UPDATE
+    ON company_db.*
+    TO 'developer'@'localhost';
+
+    The developer can:
+
+    - Read data.
+    - Insert data.
+    - Update data.
+
+    But cannot automatically delete tables or drop the database.
+
+    EXAMPLE 3:
+
+    GRANT ALL PRIVILEGES
+    ON company_db.*
+    TO 'admin_user'@'localhost';
+
+    This grants all applicable privileges at the specified database scope.
+
+    IMPORTANT:
+    Avoid granting ALL PRIVILEGES unnecessarily. Give each user only the permissions required for their job.
+
+
+    ============================================================
+    5. REVOKE COMMAND
+    ============================================================
+
+    REVOKE removes privileges previously granted to a user or role.
+
+    SYNTAX:
+
+    REVOKE privilege_name
+    ON database_name.table_name
+    FROM 'username'@'host';
+
+    EXAMPLE:
+
+    REVOKE INSERT
+    ON company_db.*
+    FROM 'developer'@'localhost';
+
+    Now the developer cannot insert data using that database-level privilege.
+
+    Remove multiple privileges:
+
+    REVOKE INSERT, UPDATE
+    ON company_db.*
+    FROM 'developer'@'localhost';
+
+    IMPORTANT:
+
+    REVOKE removes privileges.
+
+    DROP USER removes the account.
+
+    These are two different operations.
+
+
+    ------------------------------------------------------------
+    5.1 SHOW GRANTS
+    ------------------------------------------------------------
+
+    Used to display the privileges assigned to a user.
+
+    SYNTAX:
+
+    SHOW GRANTS FOR 'username'@'host';
+
+    EXAMPLE:
+
+    SHOW GRANTS FOR 'developer'@'localhost';
+
+    To see your own privileges:
+
+    SHOW GRANTS;
+
+
+    ------------------------------------------------------------
+    5.2 FLUSH PRIVILEGES
+    ------------------------------------------------------------
+
+    Command:
+
+    FLUSH PRIVILEGES;
+
+    It reloads the privilege tables.
+
+    IMPORTANT:
+
+    Normally, you do not need FLUSH PRIVILEGES after:
+
+    CREATE USER
+    ALTER USER
+    DROP USER
+    GRANT
+    REVOKE
+
+    MySQL automatically updates account privileges through these commands.
+
+    It is generally needed only after direct modifications to grant tables, which should normally be avoided.
+
+
+    ============================================================
+    6. MYSQL ROLES
+    ============================================================
+
+    A role is a named collection of privileges.
+
+    Instead of assigning the same privileges separately to multiple users, we can create a role and assign it to users.
+
+    Example:
+
+    Suppose three employees need SELECT and INSERT privileges.
+
+    Without roles:
+
+    GRANT SELECT, INSERT
+    ON company_db.*
+    TO 'user1'@'localhost';
+
+    GRANT SELECT, INSERT
+    ON company_db.*
+    TO 'user2'@'localhost';
+
+    GRANT SELECT, INSERT
+    ON company_db.*
+    TO 'user3'@'localhost';
+
+    With roles:
+
+    Create one role and assign it to all three users.
+
+
+    ------------------------------------------------------------
+    6.1 CREATE ROLE
+    ------------------------------------------------------------
+
+    SYNTAX:
+
+    CREATE ROLE 'role_name';
+
+    EXAMPLE:
+
+    CREATE ROLE 'developer_role';
+
+    This creates a role.
+
+
+    ------------------------------------------------------------
+    6.2 GRANT PRIVILEGES TO ROLE
+    ------------------------------------------------------------
+
+    GRANT SELECT, INSERT, UPDATE
+    ON company_db.*
+    TO 'developer_role';
+
+    Now developer_role contains these privileges.
+
+
+    ------------------------------------------------------------
+    6.3 CREATE USERS
+    ------------------------------------------------------------
+
+    CREATE USER 'user1'@'localhost'
+    IDENTIFIED BY 'StrongPassword123!';
+
+    CREATE USER 'user2'@'localhost'
+    IDENTIFIED BY 'AnotherStrongPassword456!';
+
+
+    ------------------------------------------------------------
+    6.4 ASSIGN ROLE TO USERS
+    ------------------------------------------------------------
+
+    GRANT 'developer_role'
+    TO 'user1'@'localhost';
+
+    GRANT 'developer_role'
+    TO 'user2'@'localhost';
+
+    Both users have been assigned the developer_role.
+
+
+    ------------------------------------------------------------
+    6.5 ACTIVATE ROLE
+    ------------------------------------------------------------
+
+    SET ROLE 'developer_role';
+
+    This activates the role for the current session.
+
+    To activate all granted roles:
+
+    SET ROLE ALL;
+
+    To deactivate roles:
+
+    SET ROLE NONE;
+
+
+    ------------------------------------------------------------
+    6.6 SET DEFAULT ROLE
+    ------------------------------------------------------------
+
+    A role may be granted to a user without automatically becoming active in every new session.
+
+    To make a role active by default:
+
+    SET DEFAULT ROLE 'developer_role'
+    TO 'user1'@'localhost';
+
+    This configures the role as the user's default role.
+
+
+    ------------------------------------------------------------
+    6.7 DROP ROLE
+    ------------------------------------------------------------
+
+    DROP ROLE 'developer_role';
+
+    This removes the role.
+
+    IMPORTANT:
+    When a role is dropped, its privileges are no longer available through that role.
+
+
+    ============================================================
+    7. MYSQL AUTHENTICATION
+    ============================================================
+
+    Authentication verifies the identity of a user connecting to MySQL.
+
+    It answers:
+
+    WHO ARE YOU?
+
+    Authorization answers:
+
+    WHAT ARE YOU ALLOWED TO DO?
+
+    Example:
+
+    A user provides:
+
+    Username: developer
+    Password: ********
+
+    MySQL checks the credentials and authentication configuration.
+
+    If authentication succeeds, MySQL then checks whether the user has permission to execute the requested SQL command.
+
+
+    ------------------------------------------------------------
+    7.1 AUTHENTICATION PLUGINS
+    ------------------------------------------------------------
+
+    MySQL supports different authentication methods.
+
+    A. caching_sha2_password
+
+    This is the default authentication plugin for accounts in MySQL 8.0.
+
+    Example:
+
+    CREATE USER 'app_user'@'localhost'
+    IDENTIFIED WITH caching_sha2_password
+    BY 'StrongPassword123!';
+
+    B. mysql_native_password
+
+    This is an older authentication plugin.
+
+    It may be encountered in older MySQL installations and compatibility scenarios.
+
+    It is deprecated in MySQL 8.0.34 and disabled by default in MySQL 8.4.
+
+    Avoid choosing it for new systems unless a specific compatibility requirement exists.
+
+    C. Other authentication plugins
+
+    MySQL can also support external authentication mechanisms, depending on the edition and installed plugins.
+
+
+    ------------------------------------------------------------
+    7.2 PASSWORD MANAGEMENT
+    ------------------------------------------------------------
+
+    Change a password:
+
+    ALTER USER 'app_user'@'localhost'
+    IDENTIFIED BY 'NewStrongPassword789!';
+
+    Lock a user:
+
+    ALTER USER 'app_user'@'localhost' ACCOUNT LOCK;
+
+    Unlock a user:
+
+    ALTER USER 'app_user'@'localhost' ACCOUNT UNLOCK;
+
+    IMPORTANT SECURITY PRACTICES:
+
+    1. Use strong passwords.
+    2. Avoid sharing accounts.
+    3. Do not hardcode passwords in source code.
+    4. Use environment variables or a secrets manager.
+    5. Rotate credentials when necessary.
+    6. Remove unused accounts.
+    7. Restrict login hosts.
+    8. Use secure authentication mechanisms.
+
+
+    ============================================================
+    8. MYSQL CONNECTION SECURITY
+    ============================================================
+
+    A database should not be publicly accessible without proper protection.
+
+    Important security measures:
+
+    1. Restrict network access.
+    2. Use firewall rules.
+    3. Avoid exposing the MySQL port publicly.
+    4. Use TLS for connections over untrusted networks.
+    5. Restrict users to required hosts.
+    6. Use strong authentication.
+    7. Disable unnecessary accounts.
+
+    Example:
+
+    'developer'@'localhost'
+
+    is more restrictive than:
+
+    'developer'@'%'
+
+    The '%' host allows connections from any host that can reach the server and satisfies other connection requirements.
+
+    It does not bypass firewalls or network restrictions.
+
+
+    ------------------------------------------------------------
+    8.1 TLS / SSL
+    ------------------------------------------------------------
+
+    TLS encrypts data transmitted between a client and the MySQL server.
+
+    Without encryption, network traffic may be exposed to interception.
+
+    MySQL supports encrypted connections using TLS.
+
+    You can require encrypted connections for a particular account:
+
+    ALTER USER 'secure_user'@'%'
+    REQUIRE SSL;
+
+    This requires the account to connect using an encrypted connection.
+
+    For production environments, configure valid server certificates and client verification where appropriate.
+
+
+    ------------------------------------------------------------
+    8.2 BIND ADDRESS
+    ------------------------------------------------------------
+
+    The bind-address configuration controls which network interfaces MySQL listens on.
+
+    Example:
+
+    bind-address = 127.0.0.1
+
+    This restricts MySQL to listening on the local loopback interface.
+
+    A server intended to accept remote connections may require a private network interface address instead.
+
+    IMPORTANT:
+    Changing bind-address alone does not make a server secure. Use firewall rules, TLS, account restrictions, and strong authentication together.
+
+
+    ============================================================
+    9. MYSQL BACKUP
+    ============================================================
+
+    A backup is a copy of database data that can be used to recover information after failure.
+
+    Why are backups important?
+
+    1. Accidental deletion.
+    2. Hardware failure.
+    3. Software bugs.
+    4. Database corruption.
+    5. Ransomware or security incidents.
+    6. Human mistakes.
+    7. Disaster recovery.
+
+    Example:
+
+    Suppose an employee accidentally executes:
+
+    DROP DATABASE company_db;
+
+    Without a backup, recovery may be difficult or impossible.
+
+    With a valid backup, the database can be restored.
+
+
+    ------------------------------------------------------------
+    9.1 TYPES OF BACKUPS
+    ------------------------------------------------------------
+
+    A. FULL BACKUP
+
+    Copies the entire database or selected database objects.
+
+    B. INCREMENTAL BACKUP
+
+    Copies changes made since a previous backup.
+
+    C. DIFFERENTIAL BACKUP
+
+    Copies changes made since the last full backup.
+
+    D. LOGICAL BACKUP
+
+    Stores database objects and data as SQL statements or another logical representation.
+
+    Example:
+
+    mysqldump
+
+    E. PHYSICAL BACKUP
+
+    Copies database files and storage structures.
+
+    Physical backup tools can be useful for large databases and faster recovery.
+
+    IMPORTANT:
+    The exact backup strategy depends on database size, storage engine, downtime requirements, and recovery objectives.
+
+
+    ============================================================
+    10. MYSQLDUMP
+    ============================================================
+
+    mysqldump is a MySQL command-line utility used to create logical backups.
+
+    It exports database structures and data into SQL statements.
+
+    Example database:
+
+    company_db
+
+    ------------------------------------------------------------
+    10.1 BACKUP A SINGLE DATABASE
+    ------------------------------------------------------------
+
+    COMMAND:
+
+    mysqldump -u root -p company_db > company_backup.sql
+
+    Explanation:
+
+    mysqldump       -> Backup utility
+    -u root         -> MySQL username
+    -p              -> Ask for password
+    company_db      -> Database name
+    >               -> Redirect output into a file
+    company_backup.sql -> Backup file
+
+    After executing, MySQL asks for the password.
+
+
+    ------------------------------------------------------------
+    10.2 BACKUP ALL DATABASES
+    ------------------------------------------------------------
+
+    COMMAND:
+
+    mysqldump -u root -p --all-databases > all_backup.sql
+
+    This exports all databases accessible to the account, subject to required privileges.
+
+
+    ------------------------------------------------------------
+    10.3 BACKUP A PARTICULAR TABLE
+    ------------------------------------------------------------
+
+    COMMAND:
+
+    mysqldump -u root -p company_db employees > employees_backup.sql
+
+    This exports the employees table from company_db.
+
+
+    ------------------------------------------------------------
+    10.4 BACKUP ONLY STRUCTURE
+    ------------------------------------------------------------
+
+    COMMAND:
+
+    mysqldump -u root -p --no-data company_db > structure_backup.sql
+
+    This exports the database structure without table data.
+
+
+    ------------------------------------------------------------
+    10.5 BACKUP ONLY DATA
+    ------------------------------------------------------------
+
+    COMMAND:
+
+    mysqldump -u root -p --no-create-info company_db > data_backup.sql
+
+    This exports data without CREATE TABLE statements.
+
+
+    ------------------------------------------------------------
+    10.6 CONSISTENT INNODB BACKUP
+    ------------------------------------------------------------
+
+    COMMAND:
+
+    mysqldump -u root -p --single-transaction company_db > company_backup.sql
+
+    The --single-transaction option creates a consistent snapshot for transactional tables such as InnoDB.
+
+    IMPORTANT:
+
+    1. It does not guarantee a consistent snapshot for nontransactional tables.
+    2. Avoid concurrent DDL operations such as ALTER TABLE or DROP TABLE during the dump.
+    3. It is useful when you want to avoid locking InnoDB tables for the entire backup.
+
+
+    ============================================================
+    11. MYSQL RESTORATION
+    ============================================================
+
+    Restoration means recovering database structures and data from a backup.
+
+    Suppose you have:
+
+    company_backup.sql
+
+    You want to restore it into MySQL.
+
+
+    ------------------------------------------------------------
+    11.1 RESTORE A DATABASE
+    ------------------------------------------------------------
+
+    First, create the database if the dump does not create it:
+
+    CREATE DATABASE company_db;
+
+    Then exit the MySQL client and run:
+
+    mysql -u root -p company_db < company_backup.sql
+
+    This executes the SQL statements stored in the backup file.
+
+
+    ------------------------------------------------------------
+    11.2 RESTORE USING MYSQL CLIENT
+    ------------------------------------------------------------
+
+    You can also restore from inside the MySQL command-line client.
+
+    First:
+
+    mysql -u root -p
+
+    Then:
+
+    CREATE DATABASE company_db;
+
+    USE company_db;
+
+    SOURCE /path/to/company_backup.sql;
+
+    This executes the SQL file.
+
+    IMPORTANT:
+    A dump created with --databases or --all-databases may contain CREATE DATABASE and USE statements. Review the dump before restoring it into an existing environment.
+
+
+    ------------------------------------------------------------
+    11.3 BACKUP AND RESTORE WORKFLOW
+    ------------------------------------------------------------
+
+    BACKUP:
+
+    1. Identify the database.
+    2. Choose the backup type.
+    3. Execute mysqldump.
+    4. Store the backup securely.
+    5. Verify that the backup file exists.
+    6. Test restoration.
+
+    RESTORE:
+
+    1. Identify the required backup.
+    2. Prepare the target MySQL server.
+    3. Create the target database if needed.
+    4. Restore the SQL file.
+    5. Verify tables and records.
+    6. Test application connectivity.
+
+    IMPORTANT:
+    A backup is not reliable until you have successfully tested restoring it.
+
+
+    ============================================================
+    12. BINARY LOGS
+    ============================================================
+
+    Binary logs (binlogs) record database changes made by the MySQL server.
+
+    They are useful for:
+
+    1. Replication.
+    2. Point-in-time recovery.
+    3. Auditing certain database changes.
+    4. Recovering data after a backup.
+
+    Example:
+
+    Suppose you take a full backup at 10:00 AM.
+
+    At 11:00 AM, someone accidentally deletes important records.
+
+    If binary logging was enabled and the required logs are available, you may be able to restore the backup and replay changes only up to the point before the deletion.
+
+
+    ------------------------------------------------------------
+    12.1 ENABLE BINARY LOGGING
+    ------------------------------------------------------------
+
+    In MySQL server configuration:
+
+    [mysqld]
+    server-id = 1
+    log_bin = mysql-bin
+
+    The exact configuration file and restart procedure depend on the operating system and installation.
+
+    server-id uniquely identifies a server in a replication topology.
+
+    log_bin enables binary logging.
+
+
+    ------------------------------------------------------------
+    12.2 VIEW BINARY LOGS
+    ------------------------------------------------------------
+
+    SHOW BINARY LOGS;
+
+    This displays available binary log files.
+
+
+    ------------------------------------------------------------
+    12.3 VIEW CURRENT BINARY LOG
+    ------------------------------------------------------------
+
+    SHOW MASTER STATUS;
+
+    In newer MySQL terminology, use:
+
+    SHOW BINARY LOG STATUS;
+
+    The newer terminology is available in modern MySQL 8.4 releases.
+
+    Version compatibility matters when choosing commands.
+
+
+    ------------------------------------------------------------
+    12.4 POINT-IN-TIME RECOVERY (PITR)
+    ------------------------------------------------------------
+
+    PITR allows recovery to a specific time or binary log position.
+
+    General workflow:
+
+    1. Restore the most recent full backup.
+    2. Identify the required binary log files.
+    3. Replay the logs up to the desired point.
+    4. Verify the recovered data.
+
+    The mysqlbinlog utility can read and process binary log files.
+
+    Example concept:
+
+    mysqlbinlog --stop-datetime="2026-12-17 10:30:00" mysql-bin.000001
+
+    This displays events up to the specified time.
+
+    For an actual recovery, the output must be applied to the restored database using a carefully planned procedure.
+
+    IMPORTANT:
+    Store backups and binary logs securely. Protect them from accidental deletion and unauthorized access.
+
+
+    ============================================================
+    13. MYSQL REPLICATION
+    ============================================================
+
+    Replication means copying database changes from one MySQL server to another.
+
+    It is commonly used for:
+
+    1. High availability.
+    2. Read scaling.
+    3. Disaster recovery.
+    4. Data distribution.
+    5. Reporting workloads.
+
+    Example architecture:
+
+    APPLICATION
+        |
+        v
+    SOURCE SERVER
+        |
+        | Binary Logs
+        v
+    REPLICA SERVER
+
+    The source server records changes.
+
+    The replica receives and applies those changes.
+
+
+    ------------------------------------------------------------
+    13.1 SOURCE AND REPLICA
+    ------------------------------------------------------------
+
+    SOURCE SERVER:
+
+    The server that provides changes to replicas.
+
+    REPLICA SERVER:
+
+    The server that receives and applies changes from the source.
+
+    Older MySQL documentation used:
+
+    MASTER -> SLAVE
+
+    Modern terminology uses:
+
+    SOURCE -> REPLICA
+
+
+    ------------------------------------------------------------
+    13.2 HOW REPLICATION WORKS
+    ------------------------------------------------------------
+
+    General workflow:
+
+    1. An application inserts data into the source.
+    2. The source records the transaction in its binary log.
+    3. The replica retrieves the binary log events.
+    4. The replica processes the events.
+    5. The replica applies the changes.
+    6. The data becomes available on the replica.
+
+    Example:
+
+    SOURCE:
+
+    INSERT INTO employees (id, name)
+    VALUES (1, 'Rahul');
+
+    REPLICA:
+
+    The corresponding change is replicated.
+
+    The replica eventually contains the new employee record.
+
+
+    ------------------------------------------------------------
+    13.3 BASIC REPLICATION CONFIGURATION
+    ------------------------------------------------------------
+
+    This is a conceptual example of a basic source/replica setup.
+
+    SOURCE CONFIGURATION:
+
+    [mysqld]
+    server-id = 1
+    log_bin = mysql-bin
+
+    REPLICA CONFIGURATION:
+
+    [mysqld]
+    server-id = 2
+    relay_log = relay-bin
+
+    Each server must have a unique server-id.
+
+    Create a dedicated replication account on the source:
+
+    CREATE USER 'replication_user'@'replica_private_ip'
+    IDENTIFIED BY 'StrongReplicationPassword!';
+
+    GRANT REPLICATION SLAVE
+    ON *.*
+    TO 'replication_user'@'replica_private_ip';
+
+    IMPORTANT:
+    The REPLICATION SLAVE privilege is still the privilege name used by MySQL for this purpose.
+
+    Configure the replica using the source connection details and the appropriate binary log or GTID information.
+
+    Modern MySQL uses:
+
+    CHANGE REPLICATION SOURCE TO ...
+
+    Older versions used:
+
+    CHANGE MASTER TO ...
+
+    The full setup also requires:
+
+    1. Initial data synchronization.
+    2. Correct source log coordinates or GTID configuration.
+    3. Network connectivity.
+    4. Appropriate replication credentials.
+    5. Starting and verifying the replication process.
+
+    A production setup should follow the official procedure for the exact MySQL version.
+
+
+    ------------------------------------------------------------
+    13.4 GTID REPLICATION
+    ------------------------------------------------------------
+
+    GTID means Global Transaction Identifier.
+
+    Each transaction receives a unique identifier.
+
+    Benefits:
+
+    1. Simplifies replication configuration.
+    2. Helps identify transactions.
+    3. Makes failover and source changes easier.
+    4. Reduces dependence on manually tracking binary log coordinates.
+
+    Example configuration concept:
+
+    gtid_mode = ON
+    enforce_gtid_consistency = ON
+
+    GTID replication is commonly used in modern MySQL environments.
+
+
+    ------------------------------------------------------------
+    13.5 TYPES OF REPLICATION
+    ------------------------------------------------------------
+
+    A. ASYNCHRONOUS REPLICATION
+
+    The source does not wait for the replica to confirm that a transaction has been applied.
+
+    Advantages:
+
+    - Low impact on source performance.
+    - Commonly used.
+    - Simple architecture.
+
+    Disadvantage:
+
+    - Replica lag or data loss during failures is possible.
+
+    B. SEMISYNCHRONOUS REPLICATION
+
+    The source waits for acknowledgment that at least one replica has received the transaction.
+
+    It does not necessarily mean the transaction has already been applied on that replica.
+
+    C. GROUP REPLICATION
+
+    A MySQL technology that allows multiple servers to coordinate membership and transaction handling.
+
+    It can be used as a foundation for highly available database architectures.
+
+
+    ------------------------------------------------------------
+    13.6 REPLICATION LAG
+    ------------------------------------------------------------
+
+    Replication lag means the replica is behind the source.
+
+    Example:
+
+    SOURCE:
+    Employee salary updated at 10:00 AM.
+
+    REPLICA:
+    Still shows the old salary at 10:00:05 AM.
+
+    Possible reasons:
+
+    1. Network delays.
+    2. Heavy write workload.
+    3. Slow replica hardware.
+    4. Long-running transactions.
+    5. Replication processing delays.
+
+    Applications using replicas must consider possible stale reads.
+
+
+    ------------------------------------------------------------
+    13.7 REPLICATION IS NOT A BACKUP
+    ------------------------------------------------------------
+
+    IMPORTANT:
+
+    Suppose someone executes:
+
+    DROP TABLE employees;
+
+    This operation may also be replicated.
+
+    Therefore, replication does not protect against all accidental deletions or corruption.
+
+    Use both:
+
+    BACKUPS + REPLICATION
+
+    They solve different problems.
+
+
+    ============================================================
+    14. MYSQL MONITORING
+    ============================================================
+
+    Monitoring means continuously checking the database server's health and behavior.
+
+    Important monitoring areas:
+
+    1. CPU usage.
+    2. Memory usage.
+    3. Disk space.
+    4. Database connections.
+    5. Running queries.
+    6. Slow queries.
+    7. Replication lag.
+    8. Transaction activity.
+    9. Lock waits.
+    10. Error logs.
+
+
+    ------------------------------------------------------------
+    14.1 SHOW PROCESSLIST
+    ------------------------------------------------------------
+
+    Used to view currently running MySQL connections and queries.
+
+    COMMAND:
+
+    SHOW PROCESSLIST;
+
+    For more complete query text:
+
+    SHOW FULL PROCESSLIST;
+
+    Important columns include:
+
+    Id       -> Connection ID
+    User     -> Connected user
+    Host     -> Client host
+    db       -> Current database
+    Command  -> Current command
+    Time     -> Time spent in current state
+    State    -> Current state
+    Info     -> SQL statement
+
+    This helps identify long-running queries and connections.
+
+
+    ------------------------------------------------------------
+    14.2 SHOW STATUS
+    ------------------------------------------------------------
+
+    Used to display server status variables.
+
+    Example:
+
+    SHOW GLOBAL STATUS;
+
+    View connection count:
+
+    SHOW GLOBAL STATUS LIKE 'Threads_connected';
+
+    View total connection attempts:
+
+    SHOW GLOBAL STATUS LIKE 'Connections';
+
+    View uptime:
+
+    SHOW GLOBAL STATUS LIKE 'Uptime';
+
+
+    ------------------------------------------------------------
+    14.3 SHOW VARIABLES
+    ------------------------------------------------------------
+
+    Used to view MySQL configuration variables.
+
+    Example:
+
+    SHOW VARIABLES LIKE 'max_connections';
+
+    This displays the configured maximum number of simultaneous client connections.
+
+
+    ------------------------------------------------------------
+    14.4 PERFORMANCE SCHEMA
+    ------------------------------------------------------------
+
+    Performance Schema is a built-in MySQL feature for monitoring server execution and performance.
+
+    It collects information about:
+
+    1. SQL statements.
+    2. Wait events.
+    3. Locks.
+    4. Transactions.
+    5. Memory usage.
+    6. Table activity.
+    7. Server performance.
+
+    Example:
+
+    SELECT *
+    FROM performance_schema.events_statements_summary_by_digest;
+
+    This provides aggregated statement statistics by normalized SQL digest.
+
+    Performance Schema is especially useful for database performance investigations.
+
+
+    ------------------------------------------------------------
+    14.5 INFORMATION_SCHEMA
+    ------------------------------------------------------------
+
+    INFORMATION_SCHEMA contains metadata about databases and database objects.
+
+    Example:
+
+    SHOW DATABASES;
+
+    Equivalent metadata query:
+
+    SELECT schema_name
+    FROM information_schema.schemata;
+
+    View tables:
+
+    SELECT table_name
+    FROM information_schema.tables
+    WHERE table_schema = 'company_db';
+
+    View columns:
+
+    SELECT column_name, data_type
+    FROM information_schema.columns
+    WHERE table_schema = 'company_db'
+    AND table_name = 'employees';
+
+
+    ============================================================
+    15. MYSQL LOGS
+    ============================================================
+
+    MySQL provides different logs for monitoring and troubleshooting.
+
+    A. ERROR LOG
+
+    Records server errors, startup information, and other important events.
+
+    B. GENERAL QUERY LOG
+
+    Records client connections and SQL statements received by the server.
+
+    It can generate significant overhead and should be enabled carefully.
+
+    C. SLOW QUERY LOG
+
+    Records queries that exceed the configured execution-time threshold.
+
+    D. BINARY LOG
+
+    Records database changes and supports replication and point-in-time recovery.
+
+    IMPORTANT:
+    Logs can contain sensitive information. Protect log files and control access.
+
+
+    ------------------------------------------------------------
+    15.1 SLOW QUERY LOG
+    ------------------------------------------------------------
+
+    Example configuration:
+
+    [mysqld]
+    slow_query_log = ON
+    long_query_time = 2
+
+    This configures MySQL to log queries that exceed the specified threshold.
+
+    The value 2 means approximately two seconds.
+
+    The exact logging behavior depends on additional settings and the MySQL version.
+
+
+    ============================================================
+    16. DATABASE MAINTENANCE
+    ============================================================
+
+    Database maintenance helps keep the database reliable and efficient.
+
+
+    ------------------------------------------------------------
+    16.1 ANALYZE TABLE
+    ------------------------------------------------------------
+
+    Updates table statistics used by the query optimizer.
+
+    COMMAND:
+
+    ANALYZE TABLE employees;
+
+    It helps MySQL estimate the cost of different query execution plans.
+
+
+    ------------------------------------------------------------
+    16.2 OPTIMIZE TABLE
+    ------------------------------------------------------------
+
+    Used for table optimization and storage reorganization.
+
+    COMMAND:
+
+    OPTIMIZE TABLE employees;
+
+    For InnoDB, this can rebuild a table and may reclaim space in certain circumstances.
+
+    IMPORTANT:
+
+    1. It may consume significant resources.
+    2. It can require additional disk space.
+    3. It may cause operational impact.
+    4. Do not execute it unnecessarily.
+
+    Use it only when the expected benefit justifies the cost.
+
+
+    ------------------------------------------------------------
+    16.3 CHECK TABLE
+    ------------------------------------------------------------
+
+    Used to check a table for certain errors.
+
+    COMMAND:
+
+    CHECK TABLE employees;
+
+
+    ------------------------------------------------------------
+    16.4 REPAIR TABLE
+    ------------------------------------------------------------
+
+    Used to repair supported storage engines, such as MyISAM.
+
+    COMMAND:
+
+    REPAIR TABLE employees;
+
+    IMPORTANT:
+    REPAIR TABLE is not a general InnoDB repair command. InnoDB recovery requires different procedures.
+
+
+    ============================================================
+    17. SQL INJECTION PREVENTION
+    ============================================================
+
+    SQL injection is a security vulnerability where an attacker manipulates SQL queries through untrusted input.
+
+    Example of unsafe application code:
+
+    const sql =
+    "SELECT * FROM users WHERE email = '" + email + "'";
+
+    If user input is directly concatenated into SQL, an attacker may alter the query's intended meaning.
+
+
+    ------------------------------------------------------------
+    17.1 PREPARED STATEMENTS
+    ------------------------------------------------------------
+
+    Prepared statements separate SQL structure from user-provided values.
+
+    Example using MySQL:
+
+    PREPARE user_query FROM
+    'SELECT * FROM users WHERE email = ?';
+
+    SET @email = 'rahul@gmail.com';
+
+    EXECUTE user_query USING @email;
+
+    DEALLOCATE PREPARE user_query;
+
+    The ? is a parameter placeholder.
+
+    In application code, use the prepared-statement or parameterized-query API provided by your database driver.
+
+    IMPORTANT:
+
+    1. Never build SQL using untrusted input concatenation.
+    2. Use parameterized queries.
+    3. Validate input.
+    4. Apply least-privilege database accounts.
+    5. Do not expose detailed database errors to end users.
+
+    Prepared statements protect values, but dynamic table names and column names need separate allow-list validation.
+
+
+    ============================================================
+    18. LEAST PRIVILEGE PRINCIPLE
+    ============================================================
+
+    The principle of least privilege means:
+
+    Give each user only the permissions required to perform their work.
+
+    Example:
+
+    Application user:
+    - SELECT
+    - INSERT
+    - UPDATE
+
+    Reporting user:
+    - SELECT only
+
+    Database administrator:
+    - Administrative permissions required for database management.
+
+    A normal application should not connect using the root account.
+
+    Example:
+
+    CREATE USER 'app_user'@'localhost'
+    IDENTIFIED BY 'StrongApplicationPassword!';
+
+    GRANT SELECT, INSERT, UPDATE
+    ON company_db.*
+    TO 'app_user'@'localhost';
+
+    This provides limited access to the application.
+
+
+    ============================================================
+    19. DISASTER RECOVERY
+    ============================================================
+
+    Disaster recovery is the process of restoring database services after a major failure.
+
+    Examples:
+
+    1. Server failure.
+    2. Storage failure.
+    3. Accidental database deletion.
+    4. Cyberattack.
+    5. Data corruption.
+    6. Data-center outage.
+
+    A disaster recovery plan should define:
+
+    1. Backup frequency.
+    2. Backup storage location.
+    3. Recovery procedures.
+    4. Responsible personnel.
+    5. Recovery testing.
+    6. Failover strategy.
+    7. Recovery objectives.
+
+
+    ------------------------------------------------------------
+    19.1 RPO
+    ------------------------------------------------------------
+
+    RPO = Recovery Point Objective.
+
+    It defines how much data loss is acceptable, measured in time.
+
+    Example:
+
+    RPO = 15 minutes.
+
+    This means the recovery strategy should aim to lose no more than 15 minutes of data.
+
+    ------------------------------------------------------------
+    19.2 RTO
+    ------------------------------------------------------------
+
+    RTO = Recovery Time Objective.
+
+    It defines how long the system can remain unavailable.
+
+    Example:
+
+    RTO = 1 hour.
+
+    This means the system should be restored within one hour.
+
+    IMPORTANT:
+
+    RPO -> How much data can we lose?
+
+    RTO -> How long can the system remain unavailable?
+
+
+    ============================================================
+    20. MYSQL SECURITY BEST PRACTICES
+    ============================================================
+
+    Follow these practices in production environments.
+
+    1. Never use root credentials in application code.
+    2. Create separate accounts for applications and administrators.
+    3. Follow the least privilege principle.
+    4. Use strong and unique passwords.
+    5. Restrict user hosts.
+    6. Use TLS for connections over untrusted networks.
+    7. Keep MySQL updated.
+    8. Remove unused accounts.
+    9. Review user privileges regularly.
+    10. Take regular backups.
+    11. Test restoration procedures.
+    12. Secure backup files.
+    13. Protect binary logs.
+    14. Monitor failed login attempts.
+    15. Avoid exposing MySQL directly to the public internet.
+    16. Use firewall rules.
+    17. Use prepared statements.
+    18. Store secrets outside source code.
+    19. Monitor slow queries and server errors.
+    20. Have a disaster recovery plan.
+
+
+    ============================================================
+    21. PRACTICAL EXAMPLE: COMPLETE USER SECURITY WORKFLOW
+    ============================================================
+
+    Suppose we have a database:
+
+    company_db
+
+    We want:
+
+    1. An application user who can read and modify records.
+    2. A reporting user who can only read records.
+    3. A developer role containing development privileges.
+
+    STEP 1: CREATE DATABASE
+
+    CREATE DATABASE company_db;
+
+    STEP 2: CREATE APPLICATION USER
+
+    CREATE USER 'app_user'@'localhost'
+    IDENTIFIED BY 'StrongAppPassword123!';
+
+    STEP 3: ASSIGN APPLICATION PRIVILEGES
+
+    GRANT SELECT, INSERT, UPDATE, DELETE
+    ON company_db.*
+    TO 'app_user'@'localhost';
+
+    STEP 4: CREATE REPORTING USER
+
+    CREATE USER 'report_user'@'localhost'
+    IDENTIFIED BY 'StrongReportPassword456!';
+
+    STEP 5: ASSIGN READ-ONLY PRIVILEGES
+
+    GRANT SELECT
+    ON company_db.*
+    TO 'report_user'@'localhost';
+
+    STEP 6: CREATE DEVELOPER ROLE
+
+    CREATE ROLE 'developer_role';
+
+    STEP 7: ASSIGN PRIVILEGES TO ROLE
+
+    GRANT SELECT, INSERT, UPDATE
+    ON company_db.*
+    TO 'developer_role';
+
+    STEP 8: CREATE DEVELOPER USER
+
+    CREATE USER 'developer'@'localhost'
+    IDENTIFIED BY 'StrongDeveloperPassword789!';
+
+    STEP 9: ASSIGN ROLE
+
+    GRANT 'developer_role'
+    TO 'developer'@'localhost';
+
+    STEP 10: SET DEFAULT ROLE
+
+    SET DEFAULT ROLE 'developer_role'
+    TO 'developer'@'localhost';
+
+    STEP 11: VERIFY PRIVILEGES
+
+    SHOW GRANTS FOR 'app_user'@'localhost';
+
+    SHOW GRANTS FOR 'report_user'@'localhost';
+
+    SHOW GRANTS FOR 'developer'@'localhost';
+
+    This is a basic example of managing different access levels in a database.
+
+
+    ============================================================
+    22. IMPORTANT DIFFERENCES
+    ============================================================
+
+    GRANT vs REVOKE
+
+    GRANT  -> Assign privileges.
+    REVOKE -> Remove privileges.
+
+    DROP USER vs REVOKE
+
+    DROP USER -> Remove the account.
+    REVOKE    -> Remove selected privileges.
+
+    AUTHENTICATION vs AUTHORIZATION
+
+    Authentication -> Verifies identity.
+    Authorization  -> Checks permissions.
+
+    BACKUP vs REPLICATION
+
+    Backup      -> Creates a recovery copy.
+    Replication -> Copies changes to another server.
+
+    SOURCE vs REPLICA
+
+    Source  -> Provides database changes.
+    Replica -> Receives and applies changes.
+
+    RPO vs RTO
+
+    RPO -> Acceptable data loss measured in time.
+    RTO -> Acceptable recovery time.
+
+    LOGICAL vs PHYSICAL BACKUP
+
+    Logical  -> Exports database objects and data.
+    Physical -> Copies database storage structures and files.
+
+    MYSQLDUMP vs BINARY LOG
+
+    mysqldump  -> Creates logical database backups.
+    Binary log -> Records database changes.
+
+
+    ============================================================
+    23. IMPORTANT MYSQL COMMAND REVISION
+    ============================================================
+
+    USER MANAGEMENT:
+
+    CREATE USER
+    ALTER USER
+    RENAME USER
+    DROP USER
+
+    PRIVILEGE MANAGEMENT:
+
+    GRANT
+    REVOKE
+    SHOW GRANTS
+
+    ROLE MANAGEMENT:
+
+    CREATE ROLE
+    DROP ROLE
+    SET ROLE
+    SET DEFAULT ROLE
+
+    DATABASE BACKUP:
+
+    mysqldump
+
+    DATABASE RESTORE:
+
+    mysql
+
+    MONITORING:
+
+    SHOW PROCESSLIST
+    SHOW STATUS
+    SHOW VARIABLES
+
+    METADATA:
+
+    INFORMATION_SCHEMA
+    PERFORMANCE_SCHEMA
+
+    TABLE MAINTENANCE:
+
+    ANALYZE TABLE
+    OPTIMIZE TABLE
+    CHECK TABLE
+    REPAIR TABLE
+
+    REPLICATION:
+
+    SHOW REPLICA STATUS
+    SHOW BINARY LOGS
+    CHANGE REPLICATION SOURCE TO
+
+
+    ============================================================
+    24. INTERVIEW QUESTIONS
+    ============================================================
+
+    1. What is database administration?
+
+    2. What is the role of a DBA?
+
+    3. How do you create a MySQL user?
+
+    4. What does 'username'@'host' mean?
+
+    5. What is the difference between localhost and %?
+
+    6. What are MySQL privileges?
+
+    7. What is the difference between GRANT and REVOKE?
+
+    8. What is the difference between DROP USER and REVOKE?
+
+    9. What is a MySQL role?
+
+    10. Why are roles useful?
+
+    11. What is the difference between authentication and authorization?
+
+    12. What is TLS?
+
+    13. What is the principle of least privilege?
+
+    14. What is mysqldump?
+
+    15. What is the difference between logical and physical backups?
+
+    16. What is the purpose of --single-transaction?
+
+    17. What is database restoration?
+
+    18. What are binary logs?
+
+    19. What is point-in-time recovery?
+
+    20. What is MySQL replication?
+
+    21. What is the difference between a source and a replica?
+
+    22. What is GTID?
+
+    23. What is replication lag?
+
+    24. Why is replication not a replacement for backup?
+
+    25. What is Performance Schema?
+
+    26. What is INFORMATION_SCHEMA?
+
+    27. What is the slow query log?
+
+    28. What is SQL injection?
+
+    29. How do prepared statements prevent SQL injection?
+
+    30. What are RPO and RTO?
+
+
+    ============================================================
+    25. PRACTICE QUESTIONS
+    ============================================================
+
+    Create a database named company_db.
+
+    1. Create a user named developer.
+
+    2. Create a user named manager.
+
+    3. Give developer SELECT and INSERT privileges.
+
+    4. Give manager SELECT, INSERT, UPDATE, and DELETE privileges.
+
+    5. Remove INSERT privilege from developer.
+
+    6. Display the privileges of developer.
+
+    7. Create a role named read_only_role.
+
+    8. Give the role SELECT permission on company_db.
+
+    9. Assign the role to a user named report_user.
+
+    10. Set the role as the default role.
+
+    11. Lock the developer account.
+
+    12. Unlock the developer account.
+
+    13. Change the manager password.
+
+    14. Rename the developer account.
+
+    15. Remove the report_user account.
+
+    16. Create a logical backup of company_db.
+
+    17. Create a structure-only backup.
+
+    18. Restore the database from a backup.
+
+    19. Display the current MySQL connections.
+
+    20. Display the maximum connection setting.
+
+    21. Display available binary logs.
+
+    22. Explain how replication works.
+
+    23. Explain the difference between RPO and RTO.
+
+    24. Explain how prepared statements prevent SQL injection.
+
+
+    ============================================================
+    26. FINAL REVISION
+    ============================================================
+
+    MYSQL DATABASE ADMINISTRATION AND SECURITY
+
+    USER MANAGEMENT
+        |
+        |-- CREATE USER
+        |-- ALTER USER
+        |-- RENAME USER
+        |-- DROP USER
+        |
+    PRIVILEGE MANAGEMENT
+        |
+        |-- GRANT
+        |-- REVOKE
+        |-- SHOW GRANTS
+        |
+    ROLE MANAGEMENT
+        |
+        |-- CREATE ROLE
+        |-- GRANT ROLE
+        |-- SET ROLE
+        |-- SET DEFAULT ROLE
+        |
+    AUTHENTICATION AND SECURITY
+        |
+        |-- Password management
+        |-- Authentication plugins
+        |-- TLS
+        |-- Firewall
+        |-- Least privilege
+        |-- SQL injection prevention
+        |
+    BACKUP AND RECOVERY
+        |
+        |-- mysqldump
+        |-- Logical backup
+        |-- Physical backup
+        |-- Restoration
+        |-- Binary logs
+        |-- Point-in-time recovery
+        |
+    REPLICATION
+        |
+        |-- Source
+        |-- Replica
+        |-- GTID
+        |-- Replication lag
+        |-- Group Replication
+        |
+    MONITORING
+        |
+        |-- SHOW PROCESSLIST
+        |-- SHOW STATUS
+        |-- Performance Schema
+        |-- INFORMATION_SCHEMA
+        |-- MySQL Logs
+        |
+    DISASTER RECOVERY
+        |
+        |-- RPO
+        |-- RTO
+        |-- Backup strategy
+        |-- Recovery testing
+
+    ============================================================
+    END OF TOPIC
+    ============================================================
+
+    IMPORTANT LEARNING ORDER:
+
+    1. Master CREATE USER and DROP USER.
+    2. Understand GRANT and REVOKE.
+    3. Practice roles.
+    4. Understand authentication and authorization.
+    5. Practice mysqldump and restoration.
+    6. Understand binary logs and PITR.
+    7. Learn replication architecture.
+    8. Practice monitoring commands.
+    9. Study SQL injection prevention.
+    10. Understand production security and disaster recovery.
+
+    You should be comfortable with these concepts before moving into advanced production database architecture.
+
