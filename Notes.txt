@@ -3774,6 +3774,551 @@
     | RELEASE SAVEPOINT  | Removes a savepoint                  |
     | SET TRANSACTION    | Configures transaction characteristics|
     +--------------------+--------------------------------------+
+3. ACID PROPERTIES IN DBMS
+  1. WHAT IS ACID?
+  -----------------
+
+  ACID stands for:
+
+  A -> Atomicity
+  C -> Consistency
+  I -> Isolation
+  D -> Durability
+
+  ACID properties ensure that database transactions are
+  processed reliably, even when errors, failures, or
+  multiple users accessing the database occur.
+
+  MAIN PURPOSES:
+
+  - Prevent incomplete transactions.
+  - Maintain database consistency.
+  - Handle concurrent transactions safely.
+  - Protect committed data from being lost.
 
 
-    
+  2. ATOMICITY
+  -------------
+
+  Atomicity means ALL operations in a transaction must
+  succeed together, or NONE of them should take effect.
+
+  In simple words:
+
+  ALL OR NOTHING.
+
+  EXAMPLE:
+
+  Suppose Rahul transfers Rs. 1000 to Priya.
+
+  Two operations are required:
+
+  1. Deduct Rs. 1000 from Rahul.
+  2. Add Rs. 1000 to Priya.
+
+  Suppose the first operation succeeds but the second
+  operation fails.
+
+  Without atomicity:
+  - Rahul loses Rs. 1000.
+  - Priya does not receive Rs. 1000.
+
+  With atomicity:
+  - Both operations succeed.
+  OR
+  - Both operations are rolled back.
+
+  SQL EXAMPLE:
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = balance - 1000
+  WHERE account_name = 'Rahul';
+
+  UPDATE accounts
+  SET balance = balance + 1000
+  WHERE account_name = 'Priya';
+
+  COMMIT;
+
+  -- If an error occurs before COMMIT:
+  -- Execute ROLLBACK to undo the uncommitted changes.
+
+  ROLLBACK;
+
+  -- Use ROLLBACK instead of COMMIT when the transaction
+  -- must be cancelled.
+
+  IMPORTANT:
+
+  Atomicity prevents partial transaction completion.
+
+
+  3. CONSISTENCY
+  ---------------
+
+  Consistency means a transaction must take the database
+  from one valid state to another valid state.
+
+  It ensures that database rules and constraints remain
+  satisfied after a successful transaction.
+
+  EXAMPLE:
+
+  Suppose a bank account must never have a negative balance.
+
+  RULE:
+
+  balance >= 0
+
+  Before transaction:
+
+  +-----------+---------+
+  | ACCOUNT   | BALANCE |
+  +-----------+---------+
+  | Rahul     | 5000    |
+  | Priya     | 3000    |
+  +-----------+---------+
+
+  Rahul transfers Rs. 1000 to Priya.
+
+  After transaction:
+
+  +-----------+---------+
+  | ACCOUNT   | BALANCE |
+  +-----------+---------+
+  | Rahul     | 4000    |
+  | Priya     | 4000    |
+  +-----------+---------+
+
+  The total money remains the same.
+
+  5000 + 3000 = 8000
+  4000 + 4000 = 8000
+
+  The database remains in a valid state.
+
+  SQL EXAMPLE:
+
+  CREATE TABLE accounts (
+      id INT PRIMARY KEY,
+      account_name VARCHAR(50),
+      balance DECIMAL(10,2),
+      CHECK (balance >= 0)
+  );
+
+  -- CHECK constraint prevents negative balances
+  -- in MySQL versions that enforce CHECK constraints.
+
+  IMPORTANT:
+
+  Consistency is maintained through:
+  - PRIMARY KEY
+  - FOREIGN KEY
+  - UNIQUE
+  - NOT NULL
+  - CHECK
+  - Application-level business rules
+  - Correct transaction logic
+
+  Consistency ensures that database rules are not violated
+  by a successful transaction.
+
+
+  4. ISOLATION
+  -------------
+
+  Isolation means concurrent transactions should not
+  interfere with each other's intermediate operations.
+
+  Each transaction should behave as if it is executing
+  independently, according to the selected isolation level.
+
+  EXAMPLE:
+
+  Suppose two users access the same bank account.
+
+  Initial balance = Rs. 5000
+
+  Transaction T1:
+  - Reads balance = Rs. 5000.
+  - Deducts Rs. 1000.
+
+  Transaction T2:
+  - Reads balance = Rs. 5000.
+  - Deducts Rs. 2000.
+
+  If both transactions execute without proper concurrency
+  control, they may overwrite each other's changes.
+
+  This can produce an incorrect final balance.
+
+  Isolation helps prevent such concurrency problems.
+
+  IMPORTANT CONCURRENCY PROBLEMS:
+
+  4.1 DIRTY READ
+
+  A dirty read happens when one transaction reads data
+  modified by another transaction that has not committed.
+
+  Example:
+
+  T1:
+  UPDATE accounts
+  SET balance = 4000
+  WHERE id = 1;
+
+  -- T1 has not committed.
+
+  T2:
+  SELECT balance
+  FROM accounts
+  WHERE id = 1;
+
+  -- T2 may read 4000 before T1 commits,
+  -- if the isolation level permits dirty reads.
+
+  If T1 executes ROLLBACK, T2 has read a value that
+  was never committed.
+
+
+  4.2 NON-REPEATABLE READ
+
+  A non-repeatable read happens when the same transaction
+  reads the same row twice and gets different values
+  because another transaction committed an update.
+
+  Example:
+
+  T1:
+  START TRANSACTION;
+
+  SELECT balance
+  FROM accounts
+  WHERE id = 1;
+
+  -- Result: 5000
+
+  T2:
+  UPDATE accounts
+  SET balance = 4000
+  WHERE id = 1;
+
+  COMMIT;
+
+  T1:
+  SELECT balance
+  FROM accounts
+  WHERE id = 1;
+
+  -- Under READ COMMITTED, result may be 4000.
+
+  The same query returns different values inside T1.
+
+
+  4.3 PHANTOM READ
+
+  A phantom read happens when a transaction executes the
+  same search condition again and finds a different set
+  of rows because another transaction inserted or deleted
+  matching records.
+
+  Example:
+
+  T1:
+  START TRANSACTION;
+
+  SELECT *
+  FROM students
+  WHERE age >= 20;
+
+  -- Returns 3 rows.
+
+  T2:
+  INSERT INTO students (name, age)
+  VALUES ('Kiran', 22);
+
+  COMMIT;
+
+  T1:
+  SELECT *
+  FROM students
+  WHERE age >= 20;
+
+  -- Under isolation levels that permit phantom reads,
+  -- this query may now return 4 rows.
+
+
+  5. ISOLATION LEVELS
+  --------------------
+
+  Isolation levels determine how much one transaction
+  is isolated from other concurrent transactions.
+
+  MySQL supports four standard isolation levels.
+
+  +------------------+------------+-------------------+-------------+
+  | ISOLATION LEVEL  | DIRTY READ | NON-REPEATABLE    | PHANTOM     |
+  |                  |            | READ              | READ        |
+  +------------------+------------+-------------------+-------------+
+  | READ UNCOMMITTED | Possible   | Possible          | Possible    |
+  | READ COMMITTED   | Prevented  | Possible          | Possible    |
+  | REPEATABLE READ  | Prevented  | Prevented         | Prevented*  |
+  | SERIALIZABLE     | Prevented  | Prevented         | Prevented   |
+  +------------------+------------+-------------------+-------------+
+
+  * In MySQL InnoDB, REPEATABLE READ uses consistent
+    snapshots and next-key locking in relevant locking
+    operations to prevent phantom rows. Behavior depends
+    on the type of query and locking used.
+
+
+  5.1 READ UNCOMMITTED
+
+  - Lowest isolation level.
+  - Allows dirty reads.
+  - A transaction may read uncommitted changes.
+  - Can cause inconsistent results.
+
+  SET SESSION TRANSACTION ISOLATION LEVEL
+  READ UNCOMMITTED;
+
+
+  5.2 READ COMMITTED
+
+  - Reads only committed data.
+  - Prevents dirty reads.
+  - Non-repeatable reads can occur.
+  - Phantom reads can occur.
+
+  SET SESSION TRANSACTION ISOLATION LEVEL
+  READ COMMITTED;
+
+
+  5.3 REPEATABLE READ
+
+  - Repeated consistent reads see the same snapshot.
+  - Prevents dirty reads.
+  - Prevents non-repeatable reads.
+  - MySQL InnoDB uses this as its default isolation level.
+  - Locking reads have additional locking behavior.
+
+  SET SESSION TRANSACTION ISOLATION LEVEL
+  REPEATABLE READ;
+
+
+  5.4 SERIALIZABLE
+
+  - Strictest standard isolation level.
+  - Transactions behave as though they execute serially.
+  - Reduces concurrency.
+  - Can cause more blocking and waiting.
+
+  SET SESSION TRANSACTION ISOLATION LEVEL
+  SERIALIZABLE;
+
+
+  6. DURABILITY
+  --------------
+
+  Durability means once a transaction is successfully
+  committed, its changes remain saved even if a system
+  failure occurs afterward.
+
+  In simple words:
+
+  COMMITTED DATA MUST BE PRESERVED.
+
+  EXAMPLE:
+
+  Suppose Rahul transfers Rs. 1000 to Priya.
+
+  START TRANSACTION;
+
+  UPDATE accounts
+  SET balance = balance - 1000
+  WHERE account_name = 'Rahul';
+
+  UPDATE accounts
+  SET balance = balance + 1000
+  WHERE account_name = 'Priya';
+
+  COMMIT;
+
+  After COMMIT:
+  - The transaction is committed.
+  - The changes are durable.
+  - A subsequent system crash should not erase
+    the committed transaction.
+
+  MySQL InnoDB uses mechanisms such as:
+  - Redo logs.
+  - Write-ahead logging.
+  - Recovery procedures.
+
+  These help recover committed changes after a crash.
+
+  IMPORTANT:
+
+  Durability protects committed transactions.
+  ROLLBACK cannot undo a transaction after it has
+  already been committed.
+
+
+  7. COMPLETE ACID EXAMPLE
+  -------------------------
+
+  Consider an online banking application.
+
+  Rahul transfers Rs. 1000 to Priya.
+
+  Initial balances:
+
+  +-----------+---------+
+  | ACCOUNT   | BALANCE |
+  +-----------+---------+
+  | Rahul     | 5000    |
+  | Priya     | 3000    |
+  +-----------+---------+
+
+  SQL:
+
+  START TRANSACTION;
+
+  -- Deduct money from Rahul.
+
+  UPDATE accounts
+  SET balance = balance - 1000
+  WHERE account_name = 'Rahul'
+  AND balance >= 1000;
+
+  -- Add money to Priya.
+
+  UPDATE accounts
+  SET balance = balance + 1000
+  WHERE account_name = 'Priya';
+
+  COMMIT;
+
+  ACID EXPLANATION:
+
+  ATOMICITY:
+  Both account updates must succeed together.
+  If the transaction fails, roll back the changes.
+
+  CONSISTENCY:
+  The database must maintain its rules.
+  For example, account balances must not become negative.
+
+  ISOLATION:
+  Concurrent transactions must not interfere
+  with each other's operations.
+
+  DURABILITY:
+  After COMMIT, the transfer must remain saved
+  even after a system failure.
+
+  NOTE:
+  A production application must check that both accounts
+  exist and that the expected number of rows were updated.
+  If any validation fails, it must ROLLBACK rather than
+  COMMIT.
+
+
+  8. ACID VS TCL
+  ---------------
+
+  +----------------+--------------------------------------+
+  | TCL            | ACID                                 |
+  +----------------+--------------------------------------+
+  | SQL commands   | Transaction properties               |
+  | Controls       | Defines transaction reliability     |
+  | transactions   |                                      |
+  | COMMIT         | Atomicity                            |
+  | ROLLBACK       | Consistency                          |
+  | SAVEPOINT      | Isolation                            |
+  |                | Durability                           |
+  +----------------+--------------------------------------+
+
+  IMPORTANT:
+
+  TCL provides commands to control transactions.
+
+  ACID defines the properties that reliable transactions
+  should satisfy.
+
+  They are related, but they are not the same thing.
+
+
+  9. ACID SUMMARY
+  ----------------
+
+  +-------------+----------------------------------------+
+  | PROPERTY    | MEANING                                |
+  +-------------+----------------------------------------+
+  | ATOMICITY   | All operations succeed or none do     |
+  | CONSISTENCY | Database moves between valid states   |
+  | ISOLATION   | Concurrent transactions do not        |
+  |             | improperly interfere                   |
+  | DURABILITY  | Committed changes are preserved       |
+  +-------------+----------------------------------------+
+
+
+  10. IMPORTANT INTERVIEW QUESTIONS
+  ----------------------------------
+
+  Q1. What is ACID?
+
+  ACID is a set of four properties that ensure reliable
+  database transactions.
+
+  Q2. What is Atomicity?
+
+  All operations in a transaction succeed together,
+  or none of them take effect.
+
+  Q3. What is Consistency?
+
+  A transaction must preserve database rules and
+  move the database from one valid state to another.
+
+  Q4. What is Isolation?
+
+  Concurrent transactions should not improperly
+  interfere with one another.
+
+  Q5. What is Durability?
+
+  Committed changes must remain saved even after
+  system failures.
+
+  Q6. Which isolation level is the strictest?
+
+  SERIALIZABLE.
+
+  Q7. Which isolation level is the default in MySQL InnoDB?
+
+  REPEATABLE READ.
+
+  Q8. What is a dirty read?
+
+  Reading uncommitted data from another transaction.
+
+  Q9. What is a non-repeatable read?
+
+  Reading the same row twice and getting different
+  values because another transaction committed an update.
+
+  Q10. What is a phantom read?
+
+  Executing the same search condition twice and getting
+  a different set of matching rows.
+
+
+  ============================================================
+                  END OF ACID PROPERTIES NOTES
+  ============================================================
+
+
