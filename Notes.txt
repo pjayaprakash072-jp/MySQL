@@ -3274,5 +3274,506 @@
     | SHOW GRANTS          | Displays user privileges             |
     | CURRENT_USER()       | Shows authenticated account          |
     +----------------------+--------------------------------------+
+  5. TRANSACTION CONTROL LANGUAGE
+    1. WHAT IS TCL?
+    ----------------
+
+    TCL stands for Transaction Control Language.
+
+    TCL is used to manage transactions in a database.
+
+    A transaction is a group of SQL operations treated as
+    a single logical unit of work.
+
+    Main purposes:
+    - Save changes permanently.
+    - Undo unwanted changes.
+    - Create temporary points to return to.
+    - Maintain data consistency.
+    - Control transaction behavior.
+
+    TCL COMMANDS:
+
+    +------------------+--------------------------------------+
+    | COMMAND          | PURPOSE                              |
+    +------------------+--------------------------------------+
+    | COMMIT           | Permanently saves transaction changes|
+    | ROLLBACK         | Undoes uncommitted changes           |
+    | SAVEPOINT        | Creates a point inside a transaction |
+    | ROLLBACK TO      | Returns to a savepoint               |
+    | RELEASE SAVEPOINT| Removes a savepoint                  |
+    | SET TRANSACTION  | Configures transaction characteristics|
+    +------------------+--------------------------------------+
 
 
+    2. WHAT IS A TRANSACTION?
+    --------------------------
+
+    A transaction is a sequence of SQL statements that
+    perform one logical operation.
+
+    Example:
+
+    Suppose Rahul transfers Rs. 1000 to Priya.
+
+    Two operations are required:
+
+    1. Deduct Rs. 1000 from Rahul's account.
+    2. Add Rs. 1000 to Priya's account.
+
+    Both operations should succeed together.
+
+    If one operation fails, we should undo the other operation.
+
+    This is where transactions are useful.
+
+
+    3. COMMIT COMMAND
+    ------------------
+
+    COMMIT is used to permanently save the changes made
+    during the current transaction.
+
+    Syntax:
+
+    COMMIT;
+
+    Example:
+
+    START TRANSACTION;
+
+    UPDATE students
+    SET age = 23
+    WHERE id = 1;
+
+    COMMIT;
+
+    -- Starts a transaction.
+    -- Updates the age of student with id 1.
+    -- Saves the change permanently.
+
+
+    4. ROLLBACK COMMAND
+    --------------------
+
+    ROLLBACK is used to undo changes made during the current
+    transaction that have not been committed.
+
+    Syntax:
+
+    ROLLBACK;
+
+    Example:
+
+    START TRANSACTION;
+
+    UPDATE students
+    SET age = 25
+    WHERE id = 1;
+
+    ROLLBACK;
+
+    -- Starts a transaction.
+    -- Changes the age to 25.
+    -- ROLLBACK cancels the uncommitted change.
+    -- The previous age is restored.
+
+
+    IMPORTANT:
+
+    COMMIT    -> Saves changes.
+    ROLLBACK  -> Undoes uncommitted changes.
+
+
+    5. SAVEPOINT COMMAND
+    ---------------------
+
+    SAVEPOINT is used to create a named point inside a
+    transaction.
+
+    It allows us to roll back part of a transaction instead
+    of cancelling the entire transaction.
+
+    Syntax:
+
+    SAVEPOINT savepoint_name;
+
+    Example:
+
+    START TRANSACTION;
+
+    UPDATE students
+    SET age = 23
+    WHERE id = 1;
+
+    SAVEPOINT sp1;
+
+    UPDATE students
+    SET age = 24
+    WHERE id = 2;
+
+    SAVEPOINT sp2;
+
+    UPDATE students
+    SET age = 25
+    WHERE id = 3;
+
+    -- Three records have been updated.
+
+
+    6. ROLLBACK TO SAVEPOINT
+    -------------------------
+
+    ROLLBACK TO SAVEPOINT is used to undo changes made after
+    a particular savepoint.
+
+    Syntax:
+
+    ROLLBACK TO SAVEPOINT savepoint_name;
+
+    Example:
+
+    START TRANSACTION;
+
+    UPDATE students
+    SET age = 23
+    WHERE id = 1;
+
+    SAVEPOINT sp1;
+
+    UPDATE students
+    SET age = 24
+    WHERE id = 2;
+
+    SAVEPOINT sp2;
+
+    UPDATE students
+    SET age = 25
+    WHERE id = 3;
+
+    ROLLBACK TO SAVEPOINT sp1;
+
+    -- The update for id 2 and id 3 is undone.
+    -- The update for id 1 remains pending.
+    -- The transaction is still active.
+
+    COMMIT;
+
+    -- Saves the remaining change for id 1.
+
+
+    7. RELEASE SAVEPOINT
+    ---------------------
+
+    RELEASE SAVEPOINT removes a previously created savepoint.
+
+    Syntax:
+
+    RELEASE SAVEPOINT savepoint_name;
+
+    Example:
+
+    START TRANSACTION;
+
+    UPDATE students
+    SET age = 23
+    WHERE id = 1;
+
+    SAVEPOINT sp1;
+
+    UPDATE students
+    SET age = 24
+    WHERE id = 2;
+
+    RELEASE SAVEPOINT sp1;
+
+    COMMIT;
+
+    -- Removes savepoint sp1.
+    -- Does not undo the updates.
+    -- COMMIT saves the changes.
+
+
+    8. SET TRANSACTION
+    -------------------
+
+    SET TRANSACTION is used to configure transaction
+    characteristics.
+
+    It can control:
+    - Isolation level.
+    - Read-only transactions.
+    - Read-write transactions.
+
+    8.1 SET ISOLATION LEVEL
+
+    Syntax:
+
+    SET TRANSACTION ISOLATION LEVEL
+    isolation_level;
+
+    MySQL supports these isolation levels:
+
+    +------------------+--------------------------------------+
+    | ISOLATION LEVEL  | PURPOSE                              |
+    +------------------+--------------------------------------+
+    | READ UNCOMMITTED | Allows reading uncommitted data      |
+    | READ COMMITTED   | Reads only committed data            |
+    | REPEATABLE READ  | Repeated reads return consistent     |
+    |                  | results within a transaction         |
+    | SERIALIZABLE     | Provides the strictest isolation     |
+    +------------------+--------------------------------------+
+
+    Example:
+
+    SET TRANSACTION ISOLATION LEVEL
+    READ COMMITTED;
+
+    START TRANSACTION;
+
+    SELECT * FROM students;
+
+    COMMIT;
+
+    -- Sets the isolation level for the next transaction.
+
+
+    8.2 READ ONLY TRANSACTION
+
+    A read-only transaction is intended for reading data.
+
+    Example:
+
+    START TRANSACTION READ ONLY;
+
+    SELECT * FROM students;
+
+    COMMIT;
+
+    -- Reads records without modifying database data.
+
+
+    8.3 READ WRITE TRANSACTION
+
+    A read-write transaction allows data modifications.
+
+    Example:
+
+    START TRANSACTION READ WRITE;
+
+    UPDATE students
+    SET age = 22
+    WHERE id = 1;
+
+    COMMIT;
+
+    -- Allows changes to database records.
+
+
+    9. START TRANSACTION
+    ---------------------
+
+    START TRANSACTION begins a new transaction.
+
+    Syntax:
+
+    START TRANSACTION;
+
+    Alternative:
+
+    BEGIN;
+
+    Example:
+
+    START TRANSACTION;
+
+    INSERT INTO students (name, age)
+    VALUES ('Rahul', 22);
+
+    COMMIT;
+
+    -- Begins a transaction.
+    -- Inserts a student.
+    -- Saves the change.
+
+
+    10. COMPLETE BANK TRANSFER EXAMPLE
+    -----------------------------------
+
+    Consider two bank accounts:
+
+    +-----------+---------+
+    | ACCOUNT   | BALANCE |
+    +-----------+---------+
+    | Rahul     | 5000    |
+    | Priya     | 3000    |
+    +-----------+---------+
+
+    Rahul wants to transfer Rs. 1000 to Priya.
+
+    SQL:
+
+    START TRANSACTION;
+
+    -- Deduct money from Rahul.
+
+    UPDATE accounts
+    SET balance = balance - 1000
+    WHERE account_name = 'Rahul';
+
+    -- Add money to Priya.
+
+    UPDATE accounts
+    SET balance = balance + 1000
+    WHERE account_name = 'Priya';
+
+    -- Save both operations.
+
+    COMMIT;
+
+    EXPECTED RESULT:
+
+    +-----------+---------+
+    | ACCOUNT   | BALANCE |
+    +-----------+---------+
+    | Rahul     | 4000    |
+    | Priya     | 4000    |
+    +-----------+---------+
+
+    IMPORTANT:
+
+    If an error occurs before COMMIT, execute ROLLBACK
+    to undo the uncommitted changes.
+
+    In a real application, the transaction should also
+    validate that:
+    - Both accounts exist.
+    - Rahul has sufficient balance.
+    - The transfer amount is valid.
+    - Both updates affect the expected records.
+
+
+    11. AUTOCOMMIT IN MYSQL
+    ------------------------
+
+    AUTOCOMMIT determines whether each individual statement
+    is committed automatically.
+
+    By default, MySQL normally has AUTOCOMMIT enabled.
+
+    Check AUTOCOMMIT:
+
+    SELECT @@autocommit;
+
+    Possible values:
+
+    1 -> AUTOCOMMIT enabled.
+    0 -> AUTOCOMMIT disabled.
+
+    Disable AUTOCOMMIT:
+
+    SET autocommit = 0;
+
+    -- Changes are not automatically committed.
+
+    Example:
+
+    SET autocommit = 0;
+
+    UPDATE students
+    SET age = 23
+    WHERE id = 1;
+
+    ROLLBACK;
+
+    -- Undoes the uncommitted update.
+
+    Enable AUTOCOMMIT:
+
+    SET autocommit = 1;
+
+    -- Enables automatic commit behavior again.
+
+    IMPORTANT:
+
+    With AUTOCOMMIT enabled, an individual successful
+    statement is normally committed automatically when
+    it completes.
+
+    START TRANSACTION can still be used to group multiple
+    statements into one transaction.
+
+
+    12. TCL VS DML
+    ---------------
+
+    +----------------+--------------------------------------+
+    | DML            | TCL                                  |
+    +----------------+--------------------------------------+
+    | Works with     | Controls transactions                |
+    | database data  |                                      |
+    | INSERT         | COMMIT                               |
+    | UPDATE         | ROLLBACK                             |
+    | DELETE         | SAVEPOINT                            |
+    | SELECT         | ROLLBACK TO SAVEPOINT                |
+    +----------------+--------------------------------------+
+
+    DML performs data operations.
+
+    TCL controls whether transactional changes are saved
+    or undone.
+
+
+    13. IMPORTANT MYSQL NOTES
+    --------------------------
+
+    1. COMMIT saves the current transaction.
+    2. ROLLBACK undoes uncommitted transactional changes.
+    3. SAVEPOINT creates a rollback point.
+    4. ROLLBACK TO SAVEPOINT undoes changes after that point.
+    5. RELEASE SAVEPOINT removes a savepoint.
+    6. START TRANSACTION begins a transaction.
+    7. AUTOCOMMIT is enabled by default in MySQL.
+    8. SET TRANSACTION controls transaction characteristics.
+    9. Transactions require a transactional storage engine.
+    10. In MySQL, InnoDB supports transactions.
+    11. MyISAM does not support transactional rollback.
+    12. Many DDL statements, such as CREATE, ALTER, DROP and
+        TRUNCATE, cause implicit commits in MySQL.
+    13. ROLLBACK cannot undo changes that have already been
+        committed.
+    14. Savepoints are useful when only part of a transaction
+        needs to be undone.
+
+    IMPORTANT:
+
+    For transaction examples, use InnoDB tables.
+
+    You can check the table engine using:
+
+    SHOW TABLE STATUS
+    WHERE Name = 'students';
+
+    You can also check using:
+
+    SHOW CREATE TABLE students;
+
+
+    14. TCL SUMMARY
+    ----------------
+
+    +--------------------+--------------------------------------+
+    | COMMAND            | PURPOSE                              |
+    +--------------------+--------------------------------------+
+    | START TRANSACTION  | Begins a transaction                 |
+    | BEGIN              | Begins a transaction                 |
+    | COMMIT             | Saves changes                        |
+    | ROLLBACK           | Undoes uncommitted changes           |
+    | SAVEPOINT          | Creates a rollback point             |
+    | ROLLBACK TO        | Returns to a savepoint               |
+    | RELEASE SAVEPOINT  | Removes a savepoint                  |
+    | SET TRANSACTION    | Configures transaction characteristics|
+    +--------------------+--------------------------------------+
+
+
+    
