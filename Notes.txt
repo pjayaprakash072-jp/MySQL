@@ -7226,4 +7226,2426 @@
   ============================================================
                     END OF SQL JOINS NOTES
   ============================================================
+8. MYSQL INDEXES
+  # ================================================================
+  # 1. WHAT IS AN INDEX?
+  # ================================================================
+
+  An INDEX is a database object used to find records faster without
+  scanning every row in a table.
+
+  Think of an index in a book:
+
+      Without an index:
+          You search every page to find a particular topic.
+
+      With an index:
+          You check the index, find the page number, and go directly
+          to the required information.
+
+  The same concept applies to database indexes.
+
+  Example:
+
+      CREATE TABLE students (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          age INT,
+          city VARCHAR(100)
+      );
+
+  Suppose the table contains 1,00,000 student records.
+
+  Query:
+
+      SELECT *
+      FROM students
+      WHERE name = 'Rahul';
+
+  Without an index:
+      MySQL may scan every row to find Rahul.
+
+  With an index on name:
+      MySQL can use the index to locate matching records more
+      efficiently.
+
+  IMPORTANT:
+
+      Indexes improve data retrieval performance.
+
+      However, indexes require:
+          1. Additional storage.
+          2. Maintenance during INSERT operations.
+          3. Maintenance during UPDATE operations.
+          4. Maintenance during DELETE operations.
+
+  Therefore, creating indexes on every column is NOT recommended.
+
+
+  # ================================================================
+  # 2. WHY DO WE NEED INDEXES?
+  # ================================================================
+
+  Consider a table containing 1,00,000 records.
+
+  Without an index:
+
+      SELECT *
+      FROM students
+      WHERE age = 21;
+
+  MySQL may examine many or all rows.
+
+  With an index:
+
+      CREATE INDEX idx_students_age
+      ON students(age);
+
+  Now MySQL can use the index to locate records with age = 21.
+
+  BENEFITS:
+
+      1. Faster SELECT queries.
+      2. Faster WHERE condition searches.
+      3. Faster JOIN operations in suitable cases.
+      4. Faster ORDER BY operations in suitable cases.
+      5. Faster GROUP BY operations in suitable cases.
+      6. UNIQUE indexes enforce uniqueness.
+      7. Composite indexes support searches using multiple columns.
+
+  DISADVANTAGES:
+
+      1. Additional disk storage.
+      2. Slower INSERT operations because indexes must be maintained.
+      3. Slower UPDATE operations when indexed values change.
+      4. Slower DELETE operations because index entries must be removed.
+      5. Too many indexes can reduce overall write performance.
+
+
+  # ================================================================
+  # 3. HOW DOES AN INDEX WORK?
+  # ================================================================
+
+  MySQL commonly uses B-Tree-based indexes for InnoDB tables.
+
+  Example table:
+
+      students
+
+      +----+--------+-----+
+      | id | name   | age |
+      +----+--------+-----+
+      |  1 | Rahul  |  22 |
+      |  2 | Priya  |  21 |
+      |  3 | Arun   |  23 |
+      |  4 | Kiran  |  22 |
+      |  5 | Sneha  |  20 |
+      +----+--------+-----+
+
+  Suppose we create an index:
+
+      CREATE INDEX idx_age
+      ON students(age);
+
+  Conceptually, the index stores sorted age values with references
+  to the corresponding table records.
+
+      INDEX ON AGE
+
+      +-----+------------------+
+      | Age | Record Reference |
+      +-----+------------------+
+      |  20 | Record 5         |
+      |  21 | Record 2         |
+      |  22 | Record 1, 4      |
+      |  23 | Record 3         |
+      +-----+------------------+
+
+  When we execute:
+
+      SELECT *
+      FROM students
+      WHERE age = 22;
+
+  MySQL can search the index for age = 22 and retrieve the
+  corresponding records.
+
+  NOTE:
+
+      This is a simplified representation.
+
+      In InnoDB, secondary index entries contain the indexed
+      column values and the primary key value, rather than
+      a direct physical row address.
+
+
+  # ================================================================
+  # 4. TYPES OF INDEXES IN MYSQL
+  # ================================================================
+
+  Important index types and concepts:
+
+      1. PRIMARY KEY INDEX
+      2. UNIQUE INDEX
+      3. NORMAL / NON-UNIQUE INDEX
+      4. COMPOSITE / MULTI-COLUMN INDEX
+      5. CLUSTERED INDEX
+      6. SECONDARY INDEX
+      7. FULLTEXT INDEX
+      8. SPATIAL INDEX
+
+  IMPORTANT:
+
+      These categories describe different properties.
+
+      For example:
+          A PRIMARY KEY is unique.
+          In InnoDB, the PRIMARY KEY is the clustered index.
+          A composite index contains multiple columns.
+          A composite index can also be unique.
+
+
+  # ================================================================
+  # 5. PRIMARY KEY INDEX
+  # ================================================================
+
+  A PRIMARY KEY uniquely identifies every row in a table.
+
+  When we create a PRIMARY KEY, MySQL automatically creates
+  a unique index for it.
+
+  Example:
+
+      CREATE TABLE students (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          age INT
+      );
+
+  Here:
+
+      id is the PRIMARY KEY.
+
+      MySQL creates an index for id automatically.
+
+  We can check the indexes:
+
+      SHOW INDEX FROM students;
+
+  IMPORTANT CHARACTERISTICS:
+
+      1. Primary key values must be unique.
+      2. Primary key columns cannot contain NULL.
+      3. A table can have only one PRIMARY KEY constraint.
+      4. A primary key can contain multiple columns.
+      5. In InnoDB, the primary key is used as the clustered index.
+
+
+  # ================================================================
+  # 6. UNIQUE INDEX
+  # ================================================================
+
+  A UNIQUE INDEX ensures that duplicate non-NULL indexed values
+  are not allowed.
+
+  Example:
+
+      CREATE TABLE users (
+          id INT PRIMARY KEY,
+          email VARCHAR(150),
+          username VARCHAR(100)
+      );
+
+  Create a unique index:
+
+      CREATE UNIQUE INDEX idx_users_email
+      ON users(email);
+
+  Now duplicate non-NULL email values are rejected.
+
+  Example:
+
+      INSERT INTO users VALUES
+      (1, 'rahul@gmail.com', 'rahul');
+
+      -- This is rejected because the email already exists.
+      INSERT INTO users VALUES
+      (2, 'rahul@gmail.com', 'rahul2');
+
+  ERROR:
+
+      Duplicate entry for key 'idx_users_email'
+
+  IMPORTANT:
+
+      In MySQL, a UNIQUE index can contain multiple NULL values.
+
+      Example:
+          NULL
+          NULL
+          NULL
+
+      These NULL values are permitted in a UNIQUE index.
+
+      However, if a column is also declared NOT NULL, NULL
+      values are not permitted.
+
+
+  # ================================================================
+  # 7. NORMAL / NON-UNIQUE INDEX
+  # ================================================================
+
+  A normal index does not enforce uniqueness.
+
+  It allows duplicate values.
+
+  Example:
+
+      CREATE INDEX idx_students_age
+      ON students(age);
+
+  Suppose the data is:
+
+      +----+--------+-----+
+      | id | name   | age |
+      +----+--------+-----+
+      |  1 | Rahul  |  22 |
+      |  2 | Priya  |  21 |
+      |  3 | Arun   |  22 |
+      |  4 | Kiran  |  23 |
+      +----+--------+-----+
+
+  Duplicate age values are allowed.
+
+  Query:
+
+      SELECT *
+      FROM students
+      WHERE age = 22;
+
+  The index can help MySQL locate both matching records.
+
+
+  # ================================================================
+  # 8. CLUSTERED INDEX
+  # ================================================================
+
+  A CLUSTERED INDEX determines how table records are organized
+  in the index structure.
+
+  In MySQL InnoDB:
+
+      The PRIMARY KEY is the clustered index.
+
+  In simple words:
+
+      The actual table data is stored in the leaf pages of the
+      clustered index.
+
+  Example:
+
+      CREATE TABLE employees (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          salary DECIMAL(10,2)
+      );
+
+  Here:
+
+      id is the PRIMARY KEY.
+
+      In InnoDB, the table data is organized using the clustered
+      index on id.
+
+  Conceptual representation:
+
+      CLUSTERED INDEX ON ID
+
+      +----+--------+----------+
+      | ID | Name   | Salary   |
+      +----+--------+----------+
+      |  1 | Rahul  | 30000.00 |
+      |  2 | Priya  | 40000.00 |
+      |  3 | Arun   | 35000.00 |
+      |  4 | Kiran  | 45000.00 |
+      +----+--------+----------+
+
+  IMPORTANT CHARACTERISTICS:
+
+      1. InnoDB has one clustered index per table.
+      2. Usually, the PRIMARY KEY is the clustered index.
+      3. Actual row data is stored in the clustered index leaf pages.
+      4. If no PRIMARY KEY exists, InnoDB selects a suitable
+        non-NULL UNIQUE index as the clustered index.
+      5. If neither exists, InnoDB creates a hidden clustered
+        index using an internal row ID.
+
+  IMPORTANT:
+
+      A clustered index is not a separate copy of the table.
+      It is the index structure that stores the actual row data.
+
+      The data is organized by the clustered index key, but this
+      does not guarantee the order of rows returned by SELECT.
+
+      Always use ORDER BY when a particular result order is required.
+
+
+  # ================================================================
+  # 9. SECONDARY INDEX
+  # ================================================================
+
+  A SECONDARY INDEX is any InnoDB index that is not the
+  clustered index.
+
+  Example:
+
+      CREATE TABLE employees (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          salary DECIMAL(10,2),
+          department VARCHAR(100)
+      );
+
+  Create a secondary index:
+
+      CREATE INDEX idx_salary
+      ON employees(salary);
+
+  Here:
+
+      PRIMARY KEY INDEX:
+          id
+
+      SECONDARY INDEX:
+          salary
+
+  In InnoDB, a secondary index stores:
+
+      1. The indexed column value.
+      2. The corresponding PRIMARY KEY value.
+
+  Example:
+
+      INDEX ON SALARY
+
+      +----------+-------------+
+      | Salary   | Primary Key |
+      +----------+-------------+
+      | 30000.00 | 1           |
+      | 35000.00 | 3           |
+      | 40000.00 | 2           |
+      | 45000.00 | 4           |
+      +----------+-------------+
+
+  Query:
+
+      SELECT *
+      FROM employees
+      WHERE salary = 40000;
+
+  MySQL can:
+
+      1. Search the secondary index.
+      2. Find the corresponding primary key.
+      3. Use the primary key to retrieve the complete row
+        from the clustered index.
+
+  This additional lookup is commonly called a
+  SECONDARY-TO-CLUSTERED INDEX LOOKUP.
+
+
+  # ================================================================
+  # 10. CLUSTERED INDEX VS SECONDARY INDEX
+  # ================================================================
+
+      +----------------------+-------------------------+
+      | CLUSTERED INDEX      | SECONDARY INDEX         |
+      +----------------------+-------------------------+
+      | Stores actual row   | Stores indexed values   |
+      | data in leaf pages  | and primary key values  |
+      +----------------------+-------------------------+
+      | One per InnoDB      | Multiple can exist      |
+      | table                |                         |
+      +----------------------+-------------------------+
+      | Usually PRIMARY KEY | Any other index         |
+      +----------------------+-------------------------+
+      | Determines the      | Provides another way    |
+      | table's index       | to search records       |
+      | organization        |                         |
+      +----------------------+-------------------------+
+      | Direct access to    | May require an          |
+      | complete row        | additional lookup       |
+      +----------------------+-------------------------+
+
+  IMPORTANT:
+
+      InnoDB uses a B+Tree structure for both clustered and
+      secondary indexes.
+
+      The difference is what the leaf pages contain.
+
+
+  # ================================================================
+  # 11. WHAT IS B-TREE?
+  # ================================================================
+
+  B-TREE stands for Balanced Tree.
+
+  It is a tree-based data structure used by database systems
+  to organize indexed data.
+
+  A balanced tree keeps its height relatively small so that
+  searching does not require scanning every record.
+
+  B-TREE CONCEPT:
+
+                          [ 30 ]
+                          /      \
+                        /        \
+                    [10,20]      [40,50]
+                    /  |  \       /  |  \
+                  ... ... ...   ... ... ...
+
+  This is only a simplified illustration.
+
+  IMPORTANT:
+
+      MySQL InnoDB commonly implements indexes using B+Trees,
+      not a simple binary search tree.
+
+      In a B+Tree:
+
+          1. Internal nodes guide the search.
+          2. Leaf nodes contain indexed entries.
+          3. Leaf nodes are linked for efficient range scanning.
+          4. The tree remains balanced.
+
+  WHY B+TREE?
+
+      1. Efficient searching.
+      2. Efficient range queries.
+      3. Efficient sorting.
+      4. Efficient ordered traversal.
+      5. Fewer disk accesses compared with scanning a large table.
+
+  Example:
+
+      SELECT *
+      FROM students
+      WHERE age BETWEEN 20 AND 25;
+
+  A B+Tree index can help MySQL find the starting value and
+  scan the relevant range.
+
+  SIMPLIFIED COMPLEXITY:
+
+      Table scan:
+          O(N)
+
+      Balanced tree search:
+          O(log N)
+
+  Where:
+
+      N = Number of indexed records.
+
+  NOTE:
+
+      These are simplified algorithmic comparisons.
+      Actual query performance depends on selectivity, table size,
+      storage, caching, and the execution plan.
+
+
+  # ================================================================
+  # 12. CREATE INDEX COMMAND
+  # ================================================================
+
+  Syntax:
+
+      CREATE INDEX index_name
+      ON table_name(column_name);
+
+  Example:
+
+      CREATE INDEX idx_students_name
+      ON students(name);
+
+  This creates a normal index on the name column.
+
+  Create an index on age:
+
+      CREATE INDEX idx_students_age
+      ON students(age);
+
+  Create an index on city:
+
+      CREATE INDEX idx_students_city
+      ON students(city);
+
+
+  # ================================================================
+  # 13. CREATE UNIQUE INDEX COMMAND
+  # ================================================================
+
+  Syntax:
+
+      CREATE UNIQUE INDEX index_name
+      ON table_name(column_name);
+
+  Example:
+
+      CREATE UNIQUE INDEX idx_users_email
+      ON users(email);
+
+  This prevents duplicate non-NULL email values.
+
+
+  # ================================================================
+  # 14. CREATE INDEX USING ALTER TABLE
+  # ================================================================
+
+  We can also create indexes using ALTER TABLE.
+
+  Create a normal index:
+
+      ALTER TABLE students
+      ADD INDEX idx_students_age(age);
+
+  Create a unique index:
+
+      ALTER TABLE users
+      ADD UNIQUE INDEX idx_users_email(email);
+
+  Add a primary key:
+
+      ALTER TABLE students
+      ADD PRIMARY KEY(id);
+
+  IMPORTANT:
+
+      A PRIMARY KEY can only be added if the existing data
+      satisfies the primary key requirements.
+
+
+  # ================================================================
+  # 15. COMPOSITE INDEX
+  # ================================================================
+
+  A COMPOSITE INDEX is an index created using two or more columns.
+
+  It is also called:
+
+      1. Multi-column index.
+      2. Compound index.
+
+  Example:
+
+      CREATE INDEX idx_city_age
+      ON students(city, age);
+
+  This index contains:
+
+      First column:
+          city
+
+      Second column:
+          age
+
+  Conceptual representation:
+
+      +----------+-----+
+      | City     | Age |
+      +----------+-----+
+      | Chennai  |  20 |
+      | Chennai  |  21 |
+      | Chennai  |  22 |
+      | Hyderabad|  20 |
+      | Hyderabad|  23 |
+      | Mumbai   |  21 |
+      +----------+-----+
+
+  The index is ordered first by city and then by age
+  within each city.
+
+  Example queries:
+
+      -- Uses the leading city column.
+      SELECT *
+      FROM students
+      WHERE city = 'Chennai';
+
+      -- Uses both city and age.
+      SELECT *
+      FROM students
+      WHERE city = 'Chennai'
+        AND age = 22;
+
+      -- Can use the city prefix and scan its age range.
+      SELECT *
+      FROM students
+      WHERE city = 'Chennai'
+        AND age BETWEEN 20 AND 23;
+
+  IMPORTANT:
+
+      Composite indexes follow the LEFTMOST PREFIX RULE.
+
+
+  # ================================================================
+  # 16. LEFTMOST PREFIX RULE
+  # ================================================================
+
+  Suppose we create:
+
+      CREATE INDEX idx_city_age_name
+      ON students(city, age, name);
+
+  The index column order is:
+
+      1. city
+      2. age
+      3. name
+
+  MySQL can generally use the leftmost prefixes:
+
+      city
+      city + age
+      city + age + name
+
+  EXAMPLES:
+
+      +--------------------------------------+-------------------+
+      | QUERY                                | INDEX USAGE       |
+      +--------------------------------------+-------------------+
+      | WHERE city = 'Chennai'               | Can use index     |
+      +--------------------------------------+-------------------+
+      | WHERE city = 'Chennai' AND age = 22  | Can use index     |
+      +--------------------------------------+-------------------+
+      | WHERE city = 'Chennai' AND age = 22  | Can use all three|
+      | AND name = 'Rahul'                   | columns           |
+      +--------------------------------------+-------------------+
+      | WHERE age = 22                       | No leftmost       |
+      |                                      | prefix            |
+      +--------------------------------------+-------------------+
+      | WHERE name = 'Rahul'                 | No leftmost       |
+      |                                      | prefix            |
+      +--------------------------------------+-------------------+
+
+  IMPORTANT:
+
+      A composite index on (city, age, name) is not equivalent
+      to three independent indexes.
+
+      The optimizer may still use other indexes or choose a
+      table scan depending on the query and execution plan.
+
+      MySQL can sometimes use skip scan optimization in particular
+      situations, but do not design indexes assuming that it will
+      replace the leftmost prefix rule.
+
+
+  # ================================================================
+  # 17. ORDER OF COLUMNS IN COMPOSITE INDEX
+  # ================================================================
+
+  Column order is very important.
+
+  Example:
+
+      CREATE INDEX idx_city_age
+      ON students(city, age);
+
+  This is different from:
+
+      CREATE INDEX idx_age_city
+      ON students(age, city);
+
+  Consider these queries:
+
+      SELECT *
+      FROM students
+      WHERE city = 'Chennai'
+        AND age = 22;
+
+      SELECT *
+      FROM students
+      WHERE age = 22;
+
+      SELECT *
+      FROM students
+      WHERE city = 'Chennai';
+
+  If your workload frequently searches by city first,
+  (city, age) may be more suitable.
+
+  If your workload frequently searches by age first,
+  (age, city) may be more suitable.
+
+  RULES TO CONSIDER:
+
+      1. Understand the actual queries.
+      2. Consider equality conditions.
+      3. Consider range conditions.
+      4. Consider ORDER BY requirements.
+      5. Consider GROUP BY requirements.
+      6. Consider column selectivity.
+      7. Test using EXPLAIN.
+
+  IMPORTANT:
+
+      Do not blindly follow the rule that the most selective
+      column must always come first.
+
+      The best order depends on the complete query workload.
+
+
+  # ================================================================
+  # 18. DROP INDEX
+  # ================================================================
+
+  DROP INDEX removes an index from a table.
+
+  Syntax:
+
+      DROP INDEX index_name
+      ON table_name;
+
+  Example:
+
+      DROP INDEX idx_students_age
+      ON students;
+
+  Using ALTER TABLE:
+
+      ALTER TABLE students
+      DROP INDEX idx_students_age;
+
+  Drop a unique index:
+
+      DROP INDEX idx_users_email
+      ON users;
+
+  IMPORTANT:
+
+      You cannot drop a PRIMARY KEY using DROP INDEX.
+
+      To remove a primary key:
+
+          ALTER TABLE students
+          DROP PRIMARY KEY;
+
+      Dropping a PRIMARY KEY may fail if other tables have
+      foreign keys referencing it.
+
+
+  # ================================================================
+  # 19. SHOW INDEX
+  # ================================================================
+
+  To display indexes available in a table:
+
+      SHOW INDEX FROM students;
+
+  Alternative:
+
+      SHOW INDEXES FROM students;
+
+  This displays information such as:
+
+      1. Table name.
+      2. Non_unique.
+      3. Key_name.
+      4. Seq_in_index.
+      5. Column_name.
+      6. Index_type.
+      7. Cardinality.
+
+  IMPORTANT COLUMNS:
+
+      Key_name:
+          Name of the index.
+
+      Non_unique:
+          0 = Unique index.
+          1 = Non-unique index.
+
+      Seq_in_index:
+          Position of a column in a composite index.
+
+      Column_name:
+          Indexed column name.
+
+      Index_type:
+          Index structure type, commonly BTREE for InnoDB.
+
+
+  # ================================================================
+  # 20. EXPLAIN COMMAND
+  # ================================================================
+
+  EXPLAIN is used to understand how MySQL plans to execute a query.
+
+  It helps identify whether MySQL uses an index or scans a table.
+
+  Example:
+
+      EXPLAIN
+      SELECT *
+      FROM students
+      WHERE age = 22;
+
+  IMPORTANT EXPLAIN COLUMNS:
+
+      +-------------+-------------------------------------------+
+      | COLUMN      | PURPOSE                                   |
+      +-------------+-------------------------------------------+
+      | id          | Query block identifier                    |
+      | select_type | Type of SELECT query                      |
+      | table       | Table being accessed                      |
+      | type        | Access method                             |
+      | possible_keys| Indexes that may be used                  |
+      | key         | Index actually selected                   |
+      | key_len     | Length of key parts used                  |
+      | ref         | Values or columns compared with the index |
+      | rows        | Estimated rows examined                   |
+      | filtered    | Estimated percentage passing conditions   |
+      | Extra       | Additional execution information          |
+      +-------------+-------------------------------------------+
+
+  IMPORTANT:
+
+      possible_keys:
+          Indexes MySQL considers usable.
+
+      key:
+          Index actually selected.
+
+      rows:
+          Estimated number of rows MySQL expects to examine.
+
+      Extra:
+          May show information such as Using index,
+          Using where, or Using filesort.
+
+
+  # ================================================================
+  # 21. EXPLAIN ACCESS TYPES
+  # ================================================================
+
+  The type column gives information about how MySQL accesses rows.
+
+  Common access types:
+
+      1. system
+      2. const
+      3. eq_ref
+      4. ref
+      5. range
+      6. index
+      7. ALL
+
+  GENERAL INTERPRETATION:
+
+      const:
+          A constant lookup using a PRIMARY KEY or UNIQUE index.
+
+      eq_ref:
+          A single matching row is accessed for each combination
+          of rows from preceding tables in a join.
+
+      ref:
+          MySQL uses a non-unique index lookup.
+
+      range:
+          MySQL scans a range of index values.
+
+      index:
+          MySQL scans the entire index.
+
+      ALL:
+          MySQL performs a full table scan.
+
+  GENERAL GUIDELINE:
+
+      const, eq_ref, ref, range:
+          Often efficient access methods.
+
+      index:
+          May be useful, but scans the entire index.
+
+      ALL:
+          Full table scan; may be expensive on large tables.
+
+  IMPORTANT:
+
+      ALL is not always bad.
+
+      If a table is small or a query needs most of its rows,
+      a full table scan may be faster than using an index.
+
+      Never judge performance using type alone.
+
+
+  # ================================================================
+  # 22. EXPLAIN ANALYZE
+  # ================================================================
+
+  EXPLAIN ANALYZE executes the query and reports actual execution
+  information.
+
+  Example:
+
+      EXPLAIN ANALYZE
+      SELECT *
+      FROM students
+      WHERE age = 22;
+
+  Difference:
+
+      EXPLAIN:
+          Shows the estimated execution plan.
+
+      EXPLAIN ANALYZE:
+          Executes the query and reports actual execution details,
+          including timing and actual row counts.
+
+  IMPORTANT:
+
+      EXPLAIN ANALYZE actually runs the query.
+
+      Use caution with queries that modify data.
+
+      It is available in MySQL 8.0.18 and later.
+
+
+  # ================================================================
+  # 23. HOW INDEXES IMPROVE WHERE CONDITIONS
+  # ================================================================
+
+  Without index:
+
+      SELECT *
+      FROM employees
+      WHERE department = 'IT';
+
+  Create an index:
+
+      CREATE INDEX idx_department
+      ON employees(department);
+
+  Now:
+
+      SELECT *
+      FROM employees
+      WHERE department = 'IT';
+
+  MySQL may use the index to find IT employees.
+
+  Other examples:
+
+      -- Equality search.
+      SELECT *
+      FROM employees
+      WHERE id = 10;
+
+      -- Range search.
+      SELECT *
+      FROM employees
+      WHERE salary BETWEEN 30000 AND 50000;
+
+      -- IN condition.
+      SELECT *
+      FROM employees
+      WHERE department IN ('IT', 'HR');
+
+      -- IS NULL condition.
+      SELECT *
+      FROM employees
+      WHERE department IS NULL;
+
+  Indexes can help these conditions when suitable indexes exist
+  and the optimizer chooses to use them.
+
+
+  # ================================================================
+  # 24. INDEXES AND LIKE OPERATOR
+  # ================================================================
+
+  LIKE is used for pattern matching.
+
+  Example:
+
+      SELECT *
+      FROM students
+      WHERE name LIKE 'Rah%';
+
+  A B-Tree index on name can often help with this prefix search.
+
+  Create index:
+
+      CREATE INDEX idx_name
+      ON students(name);
+
+  Query:
+
+      SELECT *
+      FROM students
+      WHERE name LIKE 'Rah%';
+
+  This may use the index.
+
+  However:
+
+      SELECT *
+      FROM students
+      WHERE name LIKE '%Rah';
+
+      SELECT *
+      FROM students
+      WHERE name LIKE '%Rah%';
+
+  A normal B-Tree index generally cannot perform an efficient
+  left-to-right range lookup for these leading-wildcard patterns.
+
+  IMPORTANT:
+
+      LIKE 'Rah%':
+          Can use a suitable B-Tree index.
+
+      LIKE '%Rah':
+          Generally cannot use a B-Tree index for an efficient
+          prefix lookup.
+
+      LIKE '%Rah%':
+          Generally cannot use a B-Tree index for an efficient
+          prefix lookup.
+
+  For full-text searching, consider FULLTEXT indexes where
+  their search behavior matches your requirements.
+
+
+  # ================================================================
+  # 25. INDEXES AND FUNCTIONS
+  # ================================================================
+
+  Applying a function to an indexed column can prevent MySQL
+  from using a normal index efficiently.
+
+  Example:
+
+      CREATE INDEX idx_name
+      ON students(name);
+
+  Query:
+
+      SELECT *
+      FROM students
+      WHERE UPPER(name) = 'RAHUL';
+
+  The normal index on name may not be used for an efficient
+  lookup because the indexed column is wrapped in UPPER().
+
+  Better approach:
+
+      If the column's collation is case-insensitive, use:
+
+      SELECT *
+      FROM students
+      WHERE name = 'RAHUL';
+
+  Alternatively, in supported MySQL versions, consider a
+  functional index or an indexed generated column.
+
+  Example functional index (MySQL 8.0.13+):
+
+      CREATE INDEX idx_upper_name
+      ON students((UPPER(name)));
+
+  Now the expression can be indexed.
+
+  IMPORTANT:
+
+      Functional indexes have expression and data-type restrictions.
+      Check compatibility with your MySQL version.
+
+
+  # ================================================================
+  # 26. COVERING INDEX
+  # ================================================================
+
+  A COVERING INDEX is an index that contains all the columns
+  needed by a particular query.
+
+  Example:
+
+      CREATE TABLE employees (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          department VARCHAR(100),
+          salary DECIMAL(10,2)
+      );
+
+  Create a composite index:
+
+      CREATE INDEX idx_department_name
+      ON employees(department, name);
+
+  Query:
+
+      SELECT department, name
+      FROM employees
+      WHERE department = 'IT';
+
+  The index contains:
+
+      department
+      name
+
+  Therefore, MySQL may retrieve the required information
+  directly from the index without looking up the full table row.
+
+  This is called a COVERING INDEX.
+
+  In EXPLAIN, you may see:
+
+      Using index
+
+  IMPORTANT:
+
+      A covering index is not a separate index type.
+
+      It describes how an existing index satisfies a particular query.
+
+      Covering indexes can reduce additional table lookups.
+
+
+  # ================================================================
+  # 27. INDEX CARDINALITY AND SELECTIVITY
+  # ================================================================
+
+  CARDINALITY:
+
+      Cardinality represents the estimated number of distinct
+      values in an indexed column or index prefix.
+
+  Example:
+
+      +----+--------+--------+
+      | id | name   | gender |
+      +----+--------+--------+
+      |  1 | Rahul  | Male   |
+      |  2 | Priya  | Female |
+      |  3 | Arun   | Male   |
+      |  4 | Kiran  | Male   |
+      +----+--------+--------+
+
+  Distinct values:
+
+      id:
+          4 distinct values.
+
+      name:
+          4 distinct values.
+
+      gender:
+          2 distinct values.
+
+  SELECTIVITY:
+
+      Selectivity describes how effectively a condition narrows
+      down the number of matching rows.
+
+  A commonly used estimate is:
+
+      Selectivity =
+          Number of distinct values / Total number of rows
+
+  Example:
+
+      Total rows = 1000
+
+      Distinct email values = 1000
+
+      Selectivity = 1000 / 1000
+                  = 1.0
+
+      Distinct gender values = 2
+
+      Selectivity = 2 / 1000
+                  = 0.002
+
+  INTERPRETATION:
+
+      A unique email column usually has high selectivity.
+
+      A gender column usually has low selectivity.
+
+  IMPORTANT:
+
+      High-selectivity columns are often good candidates for
+      indexes.
+
+      However, low-selectivity indexes can still be useful
+      depending on the query, table size, and data distribution.
+
+      The optimizer considers more than selectivity alone.
+
+
+  # ================================================================
+  # 28. INDEXES AND JOIN OPERATIONS
+  # ================================================================
+
+  Indexes can improve JOIN performance.
+
+  Example:
+
+      CREATE TABLE departments (
+          id INT PRIMARY KEY,
+          department_name VARCHAR(100)
+      );
+
+      CREATE TABLE employees (
+          id INT PRIMARY KEY,
+          name VARCHAR(100),
+          department_id INT,
+          FOREIGN KEY (department_id)
+              REFERENCES departments(id)
+      );
+
+  The departments.id column is indexed because it is a PRIMARY KEY.
+
+  For employees.department_id:
+
+      CREATE INDEX idx_employee_department
+      ON employees(department_id);
+
+  Now execute:
+
+      SELECT
+          employees.name,
+          departments.department_name
+      FROM employees
+      INNER JOIN departments
+          ON employees.department_id = departments.id;
+
+  The index on employees.department_id may help with suitable
+  join plans.
+
+  IMPORTANT:
+
+      MySQL InnoDB requires suitable indexes for foreign key
+      constraints and automatically creates a supporting index
+      when one is missing.
+
+      An existing suitable index may already support the JOIN.
+      Do not create duplicate indexes unnecessarily.
+
+
+  # ================================================================
+  # 29. INDEXES AND ORDER BY
+  # ================================================================
+
+  Indexes can help retrieve records in a required order.
+
+  Example:
+
+      CREATE INDEX idx_salary
+      ON employees(salary);
+
+  Query:
+
+      SELECT *
+      FROM employees
+      ORDER BY salary;
+
+  MySQL may use the index to retrieve rows in salary order.
+
+  Descending order:
+
+      SELECT *
+      FROM employees
+      ORDER BY salary DESC;
+
+  MySQL can scan a suitable B-Tree index in reverse order.
+
+  Composite index example:
+
+      CREATE INDEX idx_department_salary
+      ON employees(department, salary);
+
+  Query:
+
+      SELECT *
+      FROM employees
+      WHERE department = 'IT'
+      ORDER BY salary;
+
+  The composite index may support both the department filter
+  and salary ordering.
+
+  IMPORTANT:
+
+      Whether an index avoids sorting depends on the query,
+      index column order, direction, and execution plan.
+
+      Check EXPLAIN to verify.
+
+
+  # ================================================================
+  # 30. INDEXES AND GROUP BY
+  # ================================================================
+
+  Indexes can sometimes improve GROUP BY operations.
+
+  Example:
+
+      CREATE INDEX idx_department
+      ON employees(department);
+
+  Query:
+
+      SELECT
+          department,
+          COUNT(*) AS total_employees
+      FROM employees
+      GROUP BY department;
+
+  MySQL may use the index to help process the grouping.
+
+  However:
+
+      An index does not guarantee that GROUP BY will be faster.
+
+      The optimizer decides based on the query and available indexes.
+
+
+  # ================================================================
+  # 31. INDEX MERGE
+  # ================================================================
+
+  Index Merge is an optimization where MySQL uses multiple
+  indexes for a single table access and combines their results.
+
+  Example:
+
+      CREATE INDEX idx_age
+      ON students(age);
+
+      CREATE INDEX idx_city
+      ON students(city);
+
+  Query:
+
+      SELECT *
+      FROM students
+      WHERE age = 22
+        AND city = 'Chennai';
+
+  MySQL may use both indexes through an Index Merge plan.
+
+  However, a composite index may be more efficient for a
+  frequently executed query:
+
+      CREATE INDEX idx_age_city
+      ON students(age, city);
+
+  IMPORTANT:
+
+      Index Merge is not always better than a composite index.
+
+      Use EXPLAIN to understand the chosen execution plan.
+
+
+  # ================================================================
+  # 32. INVISIBLE INDEX
+  # ================================================================
+
+  An INVISIBLE INDEX is an index that exists in the table
+  but is ignored by the optimizer by default.
+
+  It is useful for testing the effect of removing an index
+  without immediately deleting it.
+
+  Create an invisible index:
+
+      CREATE INDEX idx_age
+      ON students(age)
+      INVISIBLE;
+
+  Make it visible:
+
+      ALTER TABLE students
+      ALTER INDEX idx_age VISIBLE;
+
+  Make it invisible:
+
+      ALTER TABLE students
+      ALTER INDEX idx_age INVISIBLE;
+
+  Drop it permanently:
+
+      DROP INDEX idx_age
+      ON students;
+
+  IMPORTANT:
+
+      Invisible indexes are available in MySQL 8.0 and later.
+
+      An invisible index is still maintained during INSERT,
+      UPDATE, and DELETE operations.
+
+      Making an index invisible does not remove its storage cost.
+
+
+  # ================================================================
+  # 33. FULLTEXT INDEX
+  # ================================================================
+
+  A FULLTEXT INDEX is designed for text-search operations.
+
+  It is useful when searching for words or terms inside
+  large text columns.
+
+  Example:
+
+      CREATE TABLE articles (
+          id INT PRIMARY KEY,
+          title VARCHAR(200),
+          content TEXT,
+          FULLTEXT(title, content)
+      );
+
+  Insert sample data:
+
+      INSERT INTO articles VALUES
+      (1, 'MySQL Basics',
+          'Learn database fundamentals and SQL queries'),
+
+      (2, 'Java Programming',
+          'Learn Java programming and object oriented concepts'),
+
+      (3, 'Database Indexes',
+          'Learn database indexes and query optimization');
+
+  Search:
+
+      SELECT *
+      FROM articles
+      WHERE MATCH(title, content)
+      AGAINST('database' IN NATURAL LANGUAGE MODE);
+
+  IMPORTANT:
+
+      FULLTEXT search is different from a normal B-Tree index.
+
+      It is designed for full-text searching rather than
+      ordinary equality and range lookups.
+
+      FULLTEXT supports particular text data types and search modes.
+      Tokenization, stopwords, and minimum word lengths can affect
+      search results.
+
+
+  # ================================================================
+  # 34. SPATIAL INDEX
+  # ================================================================
+
+  A SPATIAL INDEX is used for spatial or geographic data.
+
+  It is useful for working with:
+
+      1. Geographic coordinates.
+      2. Locations.
+      3. Points.
+      4. Lines.
+      5. Polygons.
+
+  Example:
+
+      CREATE TABLE locations (
+          id INT PRIMARY KEY,
+          position POINT NOT NULL SRID 4326,
+          SPATIAL INDEX idx_position(position)
+      );
+
+  Spatial indexes are designed to support spatial queries.
+
+  IMPORTANT:
+
+      Spatial indexes have specific requirements involving
+      spatial data types and coordinate reference systems.
+
+      They are not general-purpose replacements for B-Tree indexes.
+
+
+  # ================================================================
+  # 35. REDUNDANT AND DUPLICATE INDEXES
+  # ================================================================
+
+  Creating unnecessary indexes wastes storage and can reduce
+  write performance.
+
+  Example:
+
+      CREATE INDEX idx_age
+      ON students(age);
+
+      CREATE INDEX idx_age_name
+      ON students(age, name);
+
+  The composite index starts with age.
+
+  Therefore, it may also support queries that search using
+  only age.
+
+  The separate idx_age index may be redundant depending on
+  the workload and query requirements.
+
+  However, do not automatically delete it.
+
+  Consider:
+
+      1. Index size.
+      2. Query performance.
+      3. Index coverage.
+      4. Write overhead.
+      5. Sort direction and other index properties.
+      6. Whether the index is used by other queries.
+
+  IMPORTANT:
+
+      A composite index is not always a perfect replacement
+      for a separate single-column index.
+
+
+  # ================================================================
+  # 36. INDEXES AND INSERT, UPDATE, DELETE
+  # ================================================================
+
+  Indexes improve many read operations, but they create
+  additional work during data modification.
+
+  INSERT:
+
+      INSERT INTO students
+      VALUES (10, 'Ravi', 22, 'Chennai');
+
+  MySQL must:
+
+      1. Insert the row into the table.
+      2. Update the clustered index.
+      3. Update applicable secondary indexes.
+      4. Maintain unique index constraints.
+
+  UPDATE:
+
+      UPDATE students
+      SET age = 23
+      WHERE id = 10;
+
+  If age is indexed, MySQL must update the relevant index entry.
+
+  DELETE:
+
+      DELETE FROM students
+      WHERE id = 10;
+
+  MySQL must remove the row and maintain the affected indexes.
+
+  CONCLUSION:
+
+      More indexes can improve read performance.
+
+      Too many indexes can reduce write performance.
+
+
+  # ================================================================
+  # 37. WHY MYSQL MAY NOT USE AN INDEX
+  # ================================================================
+
+  Even when an index exists, MySQL may choose not to use it.
+
+  COMMON REASONS:
+
+      1. The table is small.
+      2. The query retrieves a large percentage of rows.
+      3. The indexed column has low selectivity.
+      4. The query uses a leading wildcard in LIKE.
+      5. A function is applied to the indexed column.
+      6. Data type conversions affect index usage.
+      7. The composite index's leftmost prefix is not available.
+      8. The optimizer estimates a table scan is cheaper.
+      9. Index statistics are outdated or inaccurate.
+
+  Example:
+
+      CREATE INDEX idx_age
+      ON students(age);
+
+  Query:
+
+      SELECT *
+      FROM students;
+
+  MySQL may choose a table scan because the query needs
+  every row.
+
+  Another example:
+
+      SELECT *
+      FROM students
+      WHERE age + 1 = 23;
+
+  This expression may prevent efficient use of a normal
+  index on age.
+
+  Rewrite:
+
+      SELECT *
+      FROM students
+      WHERE age = 22;
+
+  IMPORTANT:
+
+      Do not assume that an existing index must always be used.
+
+
+  # ================================================================
+  # 38. INDEX HINTS
+  # ================================================================
+
+  MySQL provides index hints to influence the optimizer.
+
+  USE INDEX:
+
+      SELECT *
+      FROM students
+      USE INDEX (idx_age)
+      WHERE age = 22;
+
+  This suggests that MySQL should consider the specified index.
+
+  FORCE INDEX:
+
+      SELECT *
+      FROM students
+      FORCE INDEX (idx_age)
+      WHERE age = 22;
+
+  This strongly encourages the use of the specified index.
+
+  IGNORE INDEX:
+
+      SELECT *
+      FROM students
+      IGNORE INDEX (idx_age)
+      WHERE age = 22;
+
+  This tells MySQL not to use the specified index for the
+  relevant table access.
+
+  IMPORTANT:
+
+      Do not use index hints without testing.
+
+      The optimizer usually makes a better decision using
+      current statistics and query information.
+
+      A forced index can make a query slower.
+
+
+  # ================================================================
+  # 39. INDEX STATISTICS
+  # ================================================================
+
+  MySQL uses statistics to estimate query costs.
+
+  Sometimes statistics may become outdated.
+
+  We can refresh table statistics using:
+
+      ANALYZE TABLE students;
+
+  This helps MySQL update index statistics.
+
+  Check table information:
+
+      SHOW TABLE STATUS LIKE 'students';
+
+  Check index information:
+
+      SHOW INDEX FROM students;
+
+  IMPORTANT:
+
+      ANALYZE TABLE updates statistics.
+
+      It does not guarantee that every query will become faster.
+
+
+  # ================================================================
+  # 40. INDEX DESIGN BEST PRACTICES
+  # ================================================================
+
+  Follow these guidelines when designing indexes.
+
+      1. Create indexes on frequently searched columns.
+
+      2. Index columns frequently used in JOIN conditions.
+
+      3. Consider indexes for frequently used ORDER BY operations.
+
+      4. Consider composite indexes for common multi-column
+        search conditions.
+
+      5. Choose composite index column order based on actual
+        query patterns.
+
+      6. Avoid creating indexes on every column.
+
+      7. Avoid duplicate and unnecessary indexes.
+
+      8. Prefer narrow indexes when practical.
+
+      9. Keep primary keys reasonably small because InnoDB
+        stores primary key values in secondary index entries.
+
+      10. Use EXPLAIN to inspect query execution plans.
+
+      11. Use EXPLAIN ANALYZE to compare actual execution behavior.
+
+      12. Monitor both read and write performance.
+
+      13. Test indexes with realistic data.
+
+      14. Do not assume an index always improves performance.
+
+      15. Revisit indexes as application query patterns change.
+
+
+  # ================================================================
+  # 41. PRACTICAL INDEX EXAMPLE
+  # ================================================================
+
+  Create database:
+
+      CREATE DATABASE index_practice;
+
+      USE index_practice;
+
+  Create table:
+
+      CREATE TABLE employees (
+          id INT PRIMARY KEY AUTO_INCREMENT,
+          name VARCHAR(100) NOT NULL,
+          email VARCHAR(150) NOT NULL,
+          age INT,
+          department VARCHAR(100),
+          salary DECIMAL(10,2)
+      );
+
+  Insert sample data:
+
+      INSERT INTO employees
+      (name, email, age, department, salary)
+      VALUES
+      ('Rahul', 'rahul@gmail.com', 22, 'IT', 30000),
+      ('Priya', 'priya@gmail.com', 21, 'HR', 40000),
+      ('Arun', 'arun@gmail.com', 23, 'IT', 35000),
+      ('Kiran', 'kiran@gmail.com', 22, 'Finance', 45000),
+      ('Sneha', 'sneha@gmail.com', 24, 'HR', 50000),
+      ('Ravi', 'ravi@gmail.com', 25, 'IT', 55000);
+
+  STEP 1: CHECK EXISTING INDEXES
+
+      SHOW INDEX FROM employees;
+
+  STEP 2: CREATE NORMAL INDEX
+
+      CREATE INDEX idx_employee_age
+      ON employees(age);
+
+  STEP 3: CREATE UNIQUE INDEX
+
+      CREATE UNIQUE INDEX idx_employee_email
+      ON employees(email);
+
+  STEP 4: CREATE COMPOSITE INDEX
+
+      CREATE INDEX idx_department_salary
+      ON employees(department, salary);
+
+  STEP 5: SEARCH USING INDEXED COLUMN
+
+      SELECT *
+      FROM employees
+      WHERE age = 22;
+
+  STEP 6: SEARCH USING COMPOSITE INDEX
+
+      SELECT *
+      FROM employees
+      WHERE department = 'IT'
+        AND salary > 30000;
+
+  STEP 7: CHECK EXECUTION PLAN
+
+      EXPLAIN
+      SELECT *
+      FROM employees
+      WHERE department = 'IT'
+        AND salary > 30000;
+
+  STEP 8: CHECK ACTUAL EXECUTION
+
+      EXPLAIN ANALYZE
+      SELECT *
+      FROM employees
+      WHERE department = 'IT'
+        AND salary > 30000;
+
+  STEP 9: DROP AN INDEX
+
+      DROP INDEX idx_employee_age
+      ON employees;
+
+  STEP 10: CHECK INDEXES AGAIN
+
+      SHOW INDEX FROM employees;
+
+
+  # ================================================================
+  # 42. REAL-WORLD INDEXING EXAMPLE
+  # ================================================================
+
+  Consider an e-commerce application.
+
+  Tables:
+
+      users
+      products
+      categories
+      orders
+      order_items
+      payments
+
+  POSSIBLE INDEX DESIGN:
+
+      USERS TABLE:
+
+          PRIMARY KEY:
+              id
+
+          UNIQUE INDEX:
+              email
+
+      PRODUCTS TABLE:
+
+          PRIMARY KEY:
+              id
+
+          INDEX:
+              category_id
+
+          INDEX:
+              price
+
+      ORDERS TABLE:
+
+          PRIMARY KEY:
+              id
+
+          INDEX:
+              user_id
+
+          INDEX:
+              order_date
+
+          COMPOSITE INDEX:
+              (user_id, order_date)
+
+      ORDER_ITEMS TABLE:
+
+          PRIMARY KEY:
+              id
+
+          INDEX:
+              order_id
+
+          INDEX:
+              product_id
+
+      PAYMENTS TABLE:
+
+          PRIMARY KEY:
+              id
+
+          UNIQUE INDEX:
+              transaction_id
+
+          INDEX:
+              order_id
+
+  EXAMPLE QUERY:
+
+      SELECT *
+      FROM orders
+      WHERE user_id = 10
+      ORDER BY order_date DESC;
+
+  A suitable composite index:
+
+      CREATE INDEX idx_user_order_date
+      ON orders(user_id, order_date);
+
+  This index may support:
+
+      1. Filtering by user_id.
+      2. Retrieving records in order_date order.
+      3. Efficient access to a user's order history.
+
+  IMPORTANT:
+
+      This is an example design, not a universal index list.
+
+      The correct indexes depend on actual application queries,
+      table sizes, data distribution, and performance measurements.
+
+
+  # ================================================================
+  # 43. CLUSTERED INDEX VS PRIMARY KEY
+  # ================================================================
+
+  These concepts are related but not identical.
+
+  PRIMARY KEY:
+
+      A logical constraint that uniquely identifies each row.
+
+  CLUSTERED INDEX:
+
+      The InnoDB index structure that stores the actual table rows
+      in its leaf pages.
+
+  In InnoDB:
+
+      The PRIMARY KEY is normally the clustered index.
+
+  Example:
+
+      CREATE TABLE products (
+          product_id INT PRIMARY KEY,
+          product_name VARCHAR(100)
+      );
+
+  Here:
+
+      product_id:
+          PRIMARY KEY constraint.
+
+      Clustered index:
+          InnoDB's index structure organized by product_id.
+
+  IMPORTANT:
+
+      A table can have only one clustered index.
+
+      A table can have multiple secondary indexes.
+
+
+  # ================================================================
+  # 44. INDEX VS FULL TABLE SCAN
+  # ================================================================
+
+      +----------------------+-------------------------+
+      | INDEX SCAN           | FULL TABLE SCAN         |
+      +----------------------+-------------------------+
+      | Reads index entries  | Examines table rows     |
+      +----------------------+-------------------------+
+      | Useful for selective | Useful when many rows   |
+      | searches              | are needed               |
+      +----------------------+-------------------------+
+      | Can reduce rows      | May read all table rows |
+      | examined              |                         |
+      +----------------------+-------------------------+
+      | May require extra    | Reads table data        |
+      | row lookups           | directly                 |
+      +----------------------+-------------------------+
+
+  IMPORTANT:
+
+      An index scan is not always faster.
+
+      If a query needs most of the rows, scanning the table
+      can be more efficient.
+
+      The optimizer chooses the access method based on estimated cost.
+
+
+  # ================================================================
+  # 45. IMPORTANT DIFFERENCES
+  # ================================================================
+
+  PRIMARY KEY VS UNIQUE INDEX
+
+      +----------------------+-------------------------+
+      | PRIMARY KEY          | UNIQUE INDEX            |
+      +----------------------+-------------------------+
+      | Uniquely identifies  | Enforces uniqueness    |
+      | each row              |                         |
+      +----------------------+-------------------------+
+      | Cannot contain NULL  | Can contain multiple   |
+      |                      | NULL values in MySQL    |
+      +----------------------+-------------------------+
+      | One PRIMARY KEY      | Multiple UNIQUE        |
+      | constraint per table | indexes are allowed    |
+      +----------------------+-------------------------+
+      | InnoDB clustered     | Usually secondary      |
+      | index by default     | if not the PK          |
+      +----------------------+-------------------------+
+
+  NORMAL INDEX VS COMPOSITE INDEX
+
+      +----------------------+-------------------------+
+      | NORMAL INDEX         | COMPOSITE INDEX         |
+      +----------------------+-------------------------+
+      | Uses one column      | Uses multiple columns   |
+      +----------------------+-------------------------+
+      | Searches one indexed | Supports suitable      |
+      | column                | multi-column searches   |
+      +----------------------+-------------------------+
+      | Example: age         | Example: city, age      |
+      +----------------------+-------------------------+
+
+  B-TREE VS FULLTEXT INDEX
+
+      +----------------------+-------------------------+
+      | B-TREE INDEX         | FULLTEXT INDEX          |
+      +----------------------+-------------------------+
+      | Equality searches    | Word-based text search  |
+      +----------------------+-------------------------+
+      | Range searches       | Natural language and    |
+      |                      | boolean text searching |
+      +----------------------+-------------------------+
+      | Supports ordered    | Designed for searching |
+      | traversal             | text content            |
+      +----------------------+-------------------------+
+
+
+  # ================================================================
+  # 46. IMPORTANT MYSQL INDEX RULES
+  # ================================================================
+
+      1. InnoDB uses B+Tree indexes for PRIMARY KEY and
+        ordinary secondary indexes.
+
+      2. The InnoDB PRIMARY KEY is the clustered index.
+
+      3. InnoDB secondary indexes contain the PRIMARY KEY value.
+
+      4. A table can have only one clustered index.
+
+      5. A table can have multiple secondary indexes.
+
+      6. UNIQUE indexes prevent duplicate non-NULL values.
+
+      7. MySQL UNIQUE indexes allow multiple NULL values.
+
+      8. Composite indexes follow the leftmost prefix principle.
+
+      9. LIKE 'abc%' can often use a B-Tree index.
+
+      10. LIKE '%abc%' generally cannot use a normal B-Tree
+          index for an efficient prefix lookup.
+
+      11. Indexes can improve SELECT, JOIN, ORDER BY, and
+          GROUP BY operations.
+
+      12. Indexes add overhead to INSERT, UPDATE, and DELETE.
+
+      13. EXPLAIN displays the estimated query execution plan.
+
+      14. EXPLAIN ANALYZE executes the query and reports
+          actual execution information.
+
+      15. MySQL does not guarantee that an index will always
+          be used.
+
+      16. InnoDB automatically creates a supporting index
+          for a foreign key when necessary.
+
+      17. A covering index contains all the columns needed
+          by a particular query.
+
+      18. A small table may be faster to scan than to access
+          through an index.
+
+      19. An index does not guarantee the order of SELECT results.
+
+      20. Use ORDER BY whenever a specific output order is required.
+
+
+  # ================================================================
+  # 47. INTERVIEW QUESTIONS
+  # ================================================================
+
+  Q1. What is an index in MySQL?
+
+      An index is a database structure used to locate records
+      efficiently without scanning the entire table.
+
+  Q2. Why do we use indexes?
+
+      To improve data retrieval performance for suitable queries.
+
+  Q3. What are the disadvantages of indexes?
+
+      They require storage and add overhead to INSERT, UPDATE,
+      and DELETE operations.
+
+  Q4. What is a clustered index?
+
+      In InnoDB, it is the index structure whose leaf pages
+      contain the actual table rows.
+
+  Q5. What is a secondary index?
+
+      An index other than the clustered index. In InnoDB,
+      its entries contain indexed values and primary key values.
+
+  Q6. How many clustered indexes can a table have?
+
+      One clustered index in an InnoDB table.
+
+  Q7. What is a B+Tree?
+
+      A balanced tree structure used by InnoDB indexes to
+      support efficient searches and ordered range scans.
+
+  Q8. What is a composite index?
+
+      An index created using two or more columns.
+
+  Q9. What is the leftmost prefix rule?
+
+      A composite index can generally support searches using
+      its leftmost column or consecutive leftmost column prefixes.
+
+  Q10. What is a UNIQUE index?
+
+      An index that prevents duplicate non-NULL indexed values.
+
+  Q11. Can a UNIQUE index contain NULL values?
+
+      Yes. MySQL permits multiple NULL values in a UNIQUE index.
+
+  Q12. What is a covering index?
+
+      An index containing all the columns needed by a query.
+
+  Q13. What is index cardinality?
+
+      An estimate of the number of distinct values in an index
+      or index prefix.
+
+  Q14. What is index selectivity?
+
+      It describes how effectively an indexed condition narrows
+      down the matching rows.
+
+  Q15. What is EXPLAIN?
+
+      A command that displays the query execution plan.
+
+  Q16. What is EXPLAIN ANALYZE?
+
+      It executes the query and reports actual execution
+      information along with the plan.
+
+  Q17. Does MySQL always use an available index?
+
+      No. The optimizer may choose a table scan if it estimates
+      that the scan is cheaper.
+
+  Q18. Can an index improve JOIN performance?
+
+      Yes. Suitable indexes on join columns can reduce lookup work.
+
+  Q19. Can we create multiple indexes on one table?
+
+      Yes. A table can have multiple secondary indexes.
+
+  Q20. Can a table have multiple PRIMARY KEY constraints?
+
+      No. A table can have only one PRIMARY KEY constraint,
+      although that key can contain multiple columns.
+
+  Q21. What happens when we delete an index?
+
+      MySQL removes the index structure. The table data remains.
+
+  Q22. What is an invisible index?
+
+      An index that exists but is ignored by the optimizer
+      unless made visible or specifically tested using
+      applicable optimizer settings.
+
+  Q23. What is Index Merge?
+
+      An optimization where MySQL combines results from
+      multiple indexes for one table access.
+
+  Q24. What is a FULLTEXT index?
+
+      An index designed for searching words and text content.
+
+  Q25. What is a SPATIAL index?
+
+      An index designed for spatial and geographic data.
+
+
+  # ================================================================
+  # 48. PRACTICE TASKS
+  # ================================================================
+
+  Use the employees table created earlier.
+
+  TASK 1:
+
+      Create a normal index on age.
+
+  TASK 2:
+
+      Create a unique index on email.
+
+  TASK 3:
+
+      Create an index on department.
+
+  TASK 4:
+
+      Create a composite index on department and salary.
+
+  TASK 5:
+
+      Display all indexes using SHOW INDEX.
+
+  TASK 6:
+
+      Retrieve employees whose age is 22.
+
+  TASK 7:
+
+      Retrieve IT department employees with salary above 30000.
+
+  TASK 8:
+
+      Use EXPLAIN to inspect the query from TASK 7.
+
+  TASK 9:
+
+      Use EXPLAIN ANALYZE to inspect the same query.
+
+  TASK 10:
+
+      Drop the index on age.
+
+  TASK 11:
+
+      Create an index on name.
+
+  TASK 12:
+
+      Test LIKE 'Ra%' and LIKE '%Ra%' using EXPLAIN.
+
+  TASK 13:
+
+      Create an invisible index on salary.
+
+  TASK 14:
+
+      Make the invisible index visible.
+
+  TASK 15:
+
+      Create a FULLTEXT index on an article table and test
+      MATCH() AGAINST().
+
+
+  # ================================================================
+  # 49. FINAL SUMMARY
+  # ================================================================
+
+  INDEX:
+
+      A structure that helps MySQL find records efficiently.
+
+  PRIMARY KEY INDEX:
+
+      A unique index used to identify rows.
+      In InnoDB, it is normally the clustered index.
+
+  UNIQUE INDEX:
+
+      Prevents duplicate non-NULL indexed values.
+
+  NORMAL INDEX:
+
+      Supports searching without enforcing uniqueness.
+
+  COMPOSITE INDEX:
+
+      An index created using multiple columns.
+
+  CLUSTERED INDEX:
+
+      InnoDB index whose leaf pages contain the actual table rows.
+
+  SECONDARY INDEX:
+
+      An additional index that stores indexed values and
+      primary key values.
+
+  B+TREE:
+
+      A balanced tree structure used by InnoDB for common indexes.
+
+  COVERING INDEX:
+
+      An index that contains all the columns needed by a query.
+
+  FULLTEXT INDEX:
+
+      Supports text-based searching.
+
+  SPATIAL INDEX:
+
+      Supports spatial and geographic operations.
+
+  EXPLAIN:
+
+      Displays the estimated query execution plan.
+
+  EXPLAIN ANALYZE:
+
+      Executes a query and reports actual execution details.
+
+  LEFTMOST PREFIX:
+
+      A composite index can generally be used through its
+      consecutive leftmost column prefixes.
+
+  FINAL RULE:
+
+      Good indexing is not about creating as many indexes as
+      possible.
+
+      It is about creating the RIGHT indexes for the queries
+      your application actually executes.
+
+
+  # ================================================================
+  #                  END OF MYSQL INDEXES
+  # ================================================================
 
