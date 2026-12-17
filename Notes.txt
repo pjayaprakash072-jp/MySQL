@@ -5235,3 +5235,1115 @@
                END OF DATABASE NORMALIZATION NOTES
   ============================================================
 
+5. DATABASE KEYS AND RELATIONSHIPS IN DBMS
+
+  1. WHAT ARE DATABASE KEYS?
+  ----------------------------
+
+  A database key is an attribute or a combination of
+  attributes used to identify records uniquely or
+  establish relationships between tables.
+
+  MAIN PURPOSES:
+
+  1. Uniquely identify each record.
+  2. Prevent duplicate records.
+  3. Maintain data integrity.
+  4. Establish relationships between tables.
+  5. Retrieve data efficiently.
+  6. Enforce database constraints.
+
+  TYPES OF DATABASE KEYS:
+
+  +------------------+--------------------------------------+
+  | KEY              | PURPOSE                              |
+  +------------------+--------------------------------------+
+  | SUPER KEY        | Uniquely identifies a record         |
+  | CANDIDATE KEY    | Minimal super key                    |
+  | PRIMARY KEY      | Selected candidate key               |
+  | ALTERNATE KEY    | Candidate key not selected as PK     |
+  | FOREIGN KEY      | Connects related tables              |
+  | COMPOSITE KEY    | Key containing multiple columns      |
+  | UNIQUE KEY       | Enforces uniqueness                   |
+  | NATURAL KEY      | Uses meaningful real-world data       |
+  | SURROGATE KEY    | Artificially generated identifier    |
+  +------------------+--------------------------------------+
+
+
+  2. SUPER KEY
+  -------------
+
+  A super key is an attribute or combination of attributes
+  that uniquely identifies every record in a table.
+
+  EXAMPLE:
+
+  STUDENTS:
+
+  +------------+--------------+-------------------+-----+
+  | student_id | student_name | email             | age |
+  +------------+--------------+-------------------+-----+
+  | 1          | Rahul        | rahul@gmail.com   | 22  |
+  | 2          | Priya        | priya@gmail.com   | 21  |
+  | 3          | Arun         | arun@gmail.com    | 23  |
+  +------------+--------------+-------------------+-----+
+
+  Assume:
+  - student_id is unique.
+  - email is unique.
+
+  POSSIBLE SUPER KEYS:
+
+  1. student_id
+  2. email
+  3. student_id + student_name
+  4. student_id + email
+  5. email + age
+  6. student_id + email + age
+
+  All these combinations uniquely identify a record.
+
+  IMPORTANT:
+
+  A super key may contain unnecessary attributes.
+
+  Example:
+
+  student_id + student_name
+
+  student_id alone is sufficient to identify the record.
+
+  Therefore, the combination is a super key but is not
+  a minimal super key.
+
+  SQL:
+
+  CREATE TABLE students (
+      student_id INT,
+      student_name VARCHAR(50),
+      email VARCHAR(100),
+      age INT,
+
+      UNIQUE (student_id),
+      UNIQUE (email)
+  );
+
+  NOTE:
+
+  A super key is a relational database concept.
+  SQL does not provide a separate SUPER KEY constraint.
+
+
+  3. CANDIDATE KEY
+  -----------------
+
+  A candidate key is a minimal super key.
+
+  It uniquely identifies every record and contains
+  no unnecessary attributes.
+
+  EXAMPLE:
+
+  STUDENTS:
+
+  +------------+--------------+-------------------+
+  | student_id | student_name | email             |
+  +------------+--------------+-------------------+
+  | 1          | Rahul        | rahul@gmail.com   |
+  | 2          | Priya        | priya@gmail.com   |
+  | 3          | Arun         | arun@gmail.com    |
+  +------------+--------------+-------------------+
+
+  Assume both student_id and email are unique.
+
+  CANDIDATE KEYS:
+
+  1. student_id
+  2. email
+
+  Both can independently identify a student.
+
+  WHY ARE THEY CANDIDATE KEYS?
+
+  student_id:
+  - Unique.
+  - No additional column is required.
+
+  email:
+  - Unique.
+  - No additional column is required.
+
+  IMPORTANT:
+
+  Candidate key = Minimal super key.
+
+
+  4. PRIMARY KEY
+  ---------------
+
+  A primary key is the candidate key selected to
+  uniquely identify each record in a table.
+
+  RULES:
+
+  1. Must contain unique values.
+  2. Cannot contain NULL values.
+  3. Only one PRIMARY KEY constraint per table.
+  4. Can contain multiple columns.
+  5. Should remain stable whenever possible.
+
+  EXAMPLE:
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      email VARCHAR(100)
+  );
+
+  INSERT INTO students
+  VALUES (1, 'Rahul', 'rahul@gmail.com');
+
+  INSERT INTO students
+  VALUES (2, 'Priya', 'priya@gmail.com');
+
+  -- Both records have unique student_id values.
+
+  INVALID EXAMPLE:
+
+  INSERT INTO students
+  VALUES (1, 'Arun', 'arun@gmail.com');
+
+  -- ERROR: Duplicate primary key value.
+  -- student_id = 1 already exists.
+
+  INVALID EXAMPLE:
+
+  INSERT INTO students
+  VALUES (NULL, 'Kiran', 'kiran@gmail.com');
+
+  -- ERROR: Primary key cannot be NULL.
+
+  CHECK PRIMARY KEY:
+
+  SHOW CREATE TABLE students;
+
+  IMPORTANT:
+
+  A primary key guarantees unique identification
+  of records within a table.
+
+
+  5. ALTERNATE KEY
+  -----------------
+
+  An alternate key is a candidate key that is not
+  selected as the primary key.
+
+  EXAMPLE:
+
+  STUDENTS:
+
+  +------------+--------------+-------------------+
+  | student_id | student_name | email             |
+  +------------+--------------+-------------------+
+  | 1          | Rahul        | rahul@gmail.com   |
+  | 2          | Priya        | priya@gmail.com   |
+  +------------+--------------+-------------------+
+
+  Assume:
+
+  student_id -> Candidate key
+  email       -> Candidate key
+
+  We select student_id as the PRIMARY KEY.
+
+  Therefore:
+
+  student_id -> Primary key
+  email       -> Alternate key
+
+  SQL:
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      email VARCHAR(100) UNIQUE
+  );
+
+  -- email is an alternate candidate key.
+  -- UNIQUE ensures email values cannot be duplicated.
+
+  IMPORTANT:
+
+  Alternate key is a database design concept.
+  There is no separate SQL keyword called ALTERNATE KEY.
+
+
+  6. FOREIGN KEY
+  ---------------
+
+  A foreign key is a column or group of columns in one
+  table that references a candidate key, usually the
+  primary key, in another table.
+
+  MAIN PURPOSES:
+
+  1. Connect two tables.
+  2. Maintain referential integrity.
+  3. Prevent invalid references.
+  4. Maintain consistency between related records.
+
+  EXAMPLE:
+
+  DEPARTMENTS:
+
+  +-----------+------------------+
+  | dept_id   | dept_name        |
+  +-----------+------------------+
+  | 101       | Computer Science |
+  | 102       | Electronics      |
+  +-----------+------------------+
+
+  STUDENTS:
+
+  +------------+--------------+---------+
+  | student_id | student_name | dept_id |
+  +------------+--------------+---------+
+  | 1          | Rahul        | 101     |
+  | 2          | Priya        | 101     |
+  | 3          | Arun         | 102     |
+  +------------+--------------+---------+
+
+  Here:
+
+  DEPARTMENTS.dept_id -> PRIMARY KEY
+
+  STUDENTS.dept_id -> FOREIGN KEY
+
+  SQL:
+
+  CREATE TABLE departments (
+      dept_id INT PRIMARY KEY,
+      dept_name VARCHAR(100)
+  );
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      dept_id INT,
+
+      FOREIGN KEY (dept_id)
+      REFERENCES departments(dept_id)
+  );
+
+  -- departments is the parent table.
+  -- students is the child table.
+  -- students.dept_id references departments.dept_id.
+
+  INVALID EXAMPLE:
+
+  INSERT INTO students
+  VALUES (4, 'Kiran', 999);
+
+  -- ERROR: dept_id = 999 does not exist in departments.
+  -- The foreign key prevents an invalid reference.
+
+  IMPORTANT:
+
+  A foreign key can contain NULL values unless
+  the column is defined as NOT NULL.
+
+  A foreign key does not automatically make its
+  column unique.
+
+
+  7. COMPOSITE KEY
+  -----------------
+
+  A composite key is a key consisting of two or more
+  columns that together uniquely identify a record.
+
+  EXAMPLE:
+
+  ENROLLMENTS:
+
+  +------------+-----------+-------+
+  | student_id | course_id | grade |
+  +------------+-----------+-------+
+  | 1          | 101       | A     |
+  | 1          | 102       | B     |
+  | 2          | 101       | A     |
+  | 2          | 102       | C     |
+  +------------+-----------+-------+
+
+  Here:
+
+  student_id alone is not unique.
+
+  course_id alone is not unique.
+
+  But the combination:
+
+  (student_id, course_id)
+
+  uniquely identifies each enrollment.
+
+  SQL:
+
+  CREATE TABLE enrollments (
+      student_id INT,
+      course_id INT,
+      grade VARCHAR(5),
+
+      PRIMARY KEY (student_id, course_id)
+  );
+
+  -- Both columns together form the primary key.
+
+  INSERT INTO enrollments
+  VALUES (1, 101, 'A');
+
+  INSERT INTO enrollments
+  VALUES (1, 102, 'B');
+
+  -- Both are valid because the combinations differ.
+
+  INVALID:
+
+  INSERT INTO enrollments
+  VALUES (1, 101, 'C');
+
+  -- ERROR: Duplicate combination (1, 101).
+
+  IMPORTANT:
+
+  Composite key = Combination of two or more columns
+  used to identify a record uniquely.
+
+
+  8. UNIQUE KEY
+  --------------
+
+  A UNIQUE constraint ensures that values in a column
+  or combination of columns are unique.
+
+  EXAMPLE:
+
+  CREATE TABLE users (
+      user_id INT PRIMARY KEY,
+      username VARCHAR(50) UNIQUE,
+      email VARCHAR(100) UNIQUE
+  );
+
+  -- user_id is the primary key.
+  -- username must be unique.
+  -- email must be unique.
+
+  INSERT INTO users
+  VALUES (1, 'rahul', 'rahul@gmail.com');
+
+  INSERT INTO users
+  VALUES (2, 'priya', 'priya@gmail.com');
+
+  INVALID:
+
+  INSERT INTO users
+  VALUES (3, 'rahul', 'arun@gmail.com');
+
+  -- ERROR: username already exists.
+
+  PRIMARY KEY VS UNIQUE KEY:
+
+  +-------------------+-------------------------+
+  | PRIMARY KEY       | UNIQUE KEY              |
+  +-------------------+-------------------------+
+  | Unique values     | Unique values           |
+  | Cannot be NULL    | Can allow NULL values   |
+  | One PK per table  | Multiple UNIQUE         |
+  |                   | constraints allowed    |
+  | Main row identity | Enforces alternate      |
+  |                   | uniqueness              |
+  +-------------------+-------------------------+
+
+  MYSQL NOTE:
+
+  A MySQL UNIQUE index can contain multiple NULL values
+  because NULL is not treated as equal to another NULL
+  for unique-index comparison.
+
+
+  9. NATURAL KEY
+  ---------------
+
+  A natural key is a key that uses meaningful real-world
+  data to identify a record.
+
+  EXAMPLES:
+
+  - Email address.
+  - Passport number.
+  - Vehicle registration number.
+  - Government-issued identifier.
+
+  Example:
+
+  CREATE TABLE employees (
+      employee_email VARCHAR(100) PRIMARY KEY,
+      employee_name VARCHAR(50)
+  );
+
+  -- Here email is used as a natural key.
+
+  ADVANTAGES:
+
+  1. Has real-world meaning.
+  2. Can avoid creating a separate identifier.
+
+  DISADVANTAGES:
+
+  1. Real-world values may change.
+  2. Some values may be long.
+  3. Privacy or security considerations may apply.
+
+  IMPORTANT:
+
+  Choose a natural key only when it is guaranteed to
+  be unique, stable, and suitable for identification.
+
+
+  10. SURROGATE KEY
+  ------------------
+
+  A surrogate key is an artificial identifier created
+  specifically for identifying records.
+
+  It has no necessary business meaning.
+
+  EXAMPLE:
+
+  CREATE TABLE employees (
+      employee_id INT PRIMARY KEY AUTO_INCREMENT,
+      employee_name VARCHAR(50),
+      employee_email VARCHAR(100)
+  );
+
+  INSERT INTO employees (employee_name, employee_email)
+  VALUES ('Rahul', 'rahul@gmail.com');
+
+  INSERT INTO employees (employee_name, employee_email)
+  VALUES ('Priya', 'priya@gmail.com');
+
+  -- MySQL automatically generates employee_id values.
+
+  EXPECTED TABLE:
+
+  +-------------+---------------+-------------------+
+  | employee_id | employee_name | employee_email   |
+  +-------------+---------------+-------------------+
+  | 1           | Rahul         | rahul@gmail.com  |
+  | 2           | Priya         | priya@gmail.com  |
+  +-------------+---------------+-------------------+
+
+  ADVANTAGES:
+
+  1. Simple identification.
+  2. Does not depend on changing business information.
+  3. Usually smaller and easier to reference.
+  4. Useful for relationships between tables.
+
+  IMPORTANT:
+
+  Surrogate keys are commonly used in application databases.
+
+
+  11. RELATIONSHIPS IN DBMS
+  --------------------------
+
+  A relationship defines how records in one table
+  are associated with records in another table.
+
+  There are three major relationship types:
+
+  1. One-to-One (1:1)
+  2. One-to-Many (1:N)
+  3. Many-to-Many (M:N)
+
+
+  12. ONE-TO-ONE RELATIONSHIP (1:1)
+  ----------------------------------
+
+  One record in Table A is associated with at most
+  one record in Table B, and vice versa.
+
+  EXAMPLE:
+
+  PERSON AND PASSPORT
+
+  A person has one passport record in this example.
+  A passport belongs to one person.
+
+  PERSON:
+
+  +-----------+-------------+
+  | person_id | person_name |
+  +-----------+-------------+
+  | 1         | Rahul       |
+  | 2         | Priya       |
+  +-----------+-------------+
+
+  PASSPORT:
+
+  +------------+-----------+----------------+
+  | passport_id| person_id | passport_number|
+  +------------+-----------+----------------+
+  | 101        | 1         | P123456        |
+  | 102        | 2         | P789012        |
+  +------------+-----------+----------------+
+
+  SQL:
+
+  CREATE TABLE persons (
+      person_id INT PRIMARY KEY,
+      person_name VARCHAR(50)
+  );
+
+  CREATE TABLE passports (
+      passport_id INT PRIMARY KEY,
+      person_id INT UNIQUE,
+      passport_number VARCHAR(30) UNIQUE,
+
+      FOREIGN KEY (person_id)
+      REFERENCES persons(person_id)
+  );
+
+  -- UNIQUE on person_id ensures that a person
+  -- cannot have multiple passport rows in this table.
+
+  IMPORTANT:
+
+  In a one-to-one relationship, the foreign key
+  is generally placed in one of the two tables
+  with a UNIQUE constraint.
+
+  If every person must have a passport, additional
+  constraints or application-level enforcement may
+  be required.
+
+
+  13. ONE-TO-MANY RELATIONSHIP (1:N)
+  -----------------------------------
+
+  One record in Table A can be associated with
+  multiple records in Table B.
+
+  But each record in Table B belongs to one
+  record in Table A.
+
+  EXAMPLE:
+
+  DEPARTMENT AND STUDENTS
+
+  One department can have multiple students.
+
+  One student belongs to one department in this example.
+
+  DEPARTMENTS:
+
+  +-----------+------------------+
+  | dept_id   | dept_name        |
+  +-----------+------------------+
+  | 101       | Computer Science |
+  | 102       | Electronics      |
+  +-----------+------------------+
+
+  STUDENTS:
+
+  +------------+--------------+---------+
+  | student_id | student_name | dept_id |
+  +------------+--------------+---------+
+  | 1          | Rahul        | 101     |
+  | 2          | Priya        | 101     |
+  | 3          | Arun         | 102     |
+  | 4          | Kiran        | 101     |
+  +------------+--------------+---------+
+
+  SQL:
+
+  CREATE TABLE departments (
+      dept_id INT PRIMARY KEY,
+      dept_name VARCHAR(100)
+  );
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      dept_id INT,
+
+      FOREIGN KEY (dept_id)
+      REFERENCES departments(dept_id)
+  );
+
+  IMPORTANT:
+
+  In a one-to-many relationship, the foreign key
+  is placed on the MANY side.
+
+  DEPARTMENTS (ONE) -----> STUDENTS (MANY)
+
+
+  14. MANY-TO-MANY RELATIONSHIP (M:N)
+  ------------------------------------
+
+  Multiple records in Table A can be associated with
+  multiple records in Table B.
+
+  EXAMPLE:
+
+  STUDENTS AND COURSES
+
+  One student can enroll in multiple courses.
+
+  One course can have multiple students.
+
+  STUDENTS:
+
+  +------------+--------------+
+  | student_id | student_name |
+  +------------+--------------+
+  | 1          | Rahul        |
+  | 2          | Priya        |
+  +------------+--------------+
+
+  COURSES:
+
+  +-----------+-------------+
+  | course_id | course_name |
+  +-----------+-------------+
+  | 101       | Java        |
+  | 102       | Python      |
+  +-----------+-------------+
+
+  PROBLEM:
+
+  We cannot properly represent this relationship
+  using only one foreign key in either table.
+
+  SOLUTION:
+
+  Create an INTERMEDIATE TABLE (JUNCTION TABLE).
+
+  ENROLLMENTS:
+
+  +------------+-----------+------------+
+  | student_id | course_id | enroll_date|
+  +------------+-----------+------------+
+  | 1          | 101       | 2026-01-10 |
+  | 1          | 102       | 2026-01-11 |
+  | 2          | 101       | 2026-01-12 |
+  +------------+-----------+------------+
+
+  SQL:
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50)
+  );
+
+  CREATE TABLE courses (
+      course_id INT PRIMARY KEY,
+      course_name VARCHAR(50)
+  );
+
+  CREATE TABLE enrollments (
+      student_id INT,
+      course_id INT,
+      enroll_date DATE,
+
+      PRIMARY KEY (student_id, course_id),
+
+      FOREIGN KEY (student_id)
+      REFERENCES students(student_id),
+
+      FOREIGN KEY (course_id)
+      REFERENCES courses(course_id)
+  );
+
+  IMPORTANT:
+
+  Many-to-many relationships are implemented using
+  an intermediate table.
+
+  The intermediate table contains foreign keys
+  referencing both parent tables.
+
+  STUDENTS (ONE) -----> ENROLLMENTS (MANY)
+
+  COURSES (ONE) ------> ENROLLMENTS (MANY)
+
+
+  15. RELATIONSHIP SUMMARY
+  -------------------------
+
+  +----------------+-----------------------------+
+  | RELATIONSHIP   | MEANING                     |
+  +----------------+-----------------------------+
+  | ONE-TO-ONE     | One record to one record    |
+  | ONE-TO-MANY    | One record to many records  |
+  | MANY-TO-MANY   | Many records to many records|
+  +----------------+-----------------------------+
+
+  IMPLEMENTATION:
+
+  +----------------+----------------------------------+
+  | RELATIONSHIP   | IMPLEMENTATION                   |
+  +----------------+----------------------------------+
+  | ONE-TO-ONE     | Foreign key + UNIQUE             |
+  | ONE-TO-MANY    | Foreign key on MANY side         |
+  | MANY-TO-MANY   | Intermediate / junction table   |
+  +----------------+----------------------------------+
+
+
+  16. REFERENTIAL INTEGRITY
+  --------------------------
+
+  Referential integrity ensures that relationships
+  between tables remain valid.
+
+  EXAMPLE:
+
+  DEPARTMENTS:
+
+  +-----------+------------------+
+  | dept_id   | dept_name        |
+  +-----------+------------------+
+  | 101       | Computer Science |
+  | 102       | Electronics      |
+  +-----------+------------------+
+
+  STUDENTS:
+
+  +------------+--------------+---------+
+  | student_id | student_name | dept_id |
+  +------------+--------------+---------+
+  | 1          | Rahul        | 101     |
+  | 2          | Priya        | 102     |
+  +------------+--------------+---------+
+
+  If a student references dept_id = 999,
+  but department 999 does not exist, the foreign key
+  prevents that invalid reference.
+
+  This is called referential integrity.
+
+
+  17. ON DELETE AND ON UPDATE ACTIONS
+  ------------------------------------
+
+  Foreign keys can define what happens when a
+  referenced parent record is deleted or updated.
+
+  IMPORTANT ACTIONS:
+
+  +------------------+------------------------------------+
+  | ACTION           | PURPOSE                            |
+  +------------------+------------------------------------+
+  | CASCADE          | Propagates delete/update changes   |
+  | SET NULL         | Sets child foreign key to NULL     |
+  | RESTRICT         | Prevents the parent operation      |
+  | NO ACTION        | Similar to RESTRICT in MySQL       |
+  +------------------+------------------------------------+
+
+  17.1 ON DELETE CASCADE
+
+  If a parent record is deleted, related child records
+  are automatically deleted.
+
+  Example:
+
+  CREATE TABLE departments (
+      dept_id INT PRIMARY KEY,
+      dept_name VARCHAR(100)
+  );
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      dept_id INT,
+
+      FOREIGN KEY (dept_id)
+      REFERENCES departments(dept_id)
+      ON DELETE CASCADE
+  );
+
+  -- Deleting a department automatically deletes
+  -- students referencing that department.
+
+  17.2 ON DELETE SET NULL
+
+  If a parent record is deleted, the child foreign key
+  is set to NULL.
+
+  Example:
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      dept_id INT NULL,
+
+      FOREIGN KEY (dept_id)
+      REFERENCES departments(dept_id)
+      ON DELETE SET NULL
+  );
+
+  -- dept_id must allow NULL values.
+
+  17.3 ON DELETE RESTRICT
+
+  Prevents deleting a parent record if child records
+  reference it.
+
+  Example:
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      dept_id INT,
+
+      FOREIGN KEY (dept_id)
+      REFERENCES departments(dept_id)
+      ON DELETE RESTRICT
+  );
+
+  -- Cannot delete a department while related students exist.
+
+  17.4 ON UPDATE CASCADE
+
+  If the referenced parent key is updated,
+  the corresponding child foreign key is updated too.
+
+  Example:
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY,
+      student_name VARCHAR(50),
+      dept_id INT,
+
+      FOREIGN KEY (dept_id)
+      REFERENCES departments(dept_id)
+      ON UPDATE CASCADE
+  );
+
+  -- If departments.dept_id changes,
+  -- matching students.dept_id values also change.
+
+  IMPORTANT:
+
+  Use CASCADE carefully.
+  Deleting a parent record can delete many child records.
+
+
+  18. PRACTICAL EXAMPLE - COMPLETE COLLEGE DATABASE
+  --------------------------------------------------
+
+  CREATE DATABASE college_db;
+
+  USE college_db;
+
+  -- Parent table: Departments
+
+  CREATE TABLE departments (
+      dept_id INT PRIMARY KEY AUTO_INCREMENT,
+      dept_name VARCHAR(100) UNIQUE
+  );
+
+  -- Parent table: Students
+
+  CREATE TABLE students (
+      student_id INT PRIMARY KEY AUTO_INCREMENT,
+      student_name VARCHAR(50),
+      email VARCHAR(100) UNIQUE,
+      dept_id INT,
+
+      FOREIGN KEY (dept_id)
+      REFERENCES departments(dept_id)
+  );
+
+  -- Parent table: Courses
+
+  CREATE TABLE courses (
+      course_id INT PRIMARY KEY AUTO_INCREMENT,
+      course_name VARCHAR(50) UNIQUE
+  );
+
+  -- Junction table: Enrollments
+
+  CREATE TABLE enrollments (
+      student_id INT,
+      course_id INT,
+      grade VARCHAR(5),
+
+      PRIMARY KEY (student_id, course_id),
+
+      FOREIGN KEY (student_id)
+      REFERENCES students(student_id),
+
+      FOREIGN KEY (course_id)
+      REFERENCES courses(course_id)
+  );
+
+
+  -- Insert departments
+
+  INSERT INTO departments (dept_name)
+  VALUES
+  ('Computer Science'),
+  ('Electronics');
+
+
+  -- Insert students
+
+  INSERT INTO students (student_name, email, dept_id)
+  VALUES
+  ('Rahul', 'rahul@gmail.com', 1),
+  ('Priya', 'priya@gmail.com', 1),
+  ('Arun', 'arun@gmail.com', 2);
+
+
+  -- Insert courses
+
+  INSERT INTO courses (course_name)
+  VALUES
+  ('Java'),
+  ('Python');
+
+
+  -- Insert enrollments
+
+  INSERT INTO enrollments
+  (student_id, course_id, grade)
+  VALUES
+  (1, 1, 'A'),
+  (1, 2, 'B'),
+  (2, 1, 'A'),
+  (3, 2, 'C');
+
+
+  -- Display students with department names
+
+  SELECT
+      s.student_id,
+      s.student_name,
+      d.dept_name
+  FROM students s
+  INNER JOIN departments d
+  ON s.dept_id = d.dept_id;
+
+
+  -- Display students with their courses
+
+  SELECT
+      s.student_name,
+      c.course_name,
+      e.grade
+  FROM enrollments e
+  INNER JOIN students s
+  ON e.student_id = s.student_id
+  INNER JOIN courses c
+  ON e.course_id = c.course_id;
+
+
+  19. PRIMARY KEY VS FOREIGN KEY
+  -------------------------------
+
+  +-------------------+---------------------------+
+  | PRIMARY KEY       | FOREIGN KEY               |
+  +-------------------+---------------------------+
+  | Uniquely identifies| References a key in       |
+  | a record           | another or the same table |
+  | Cannot be NULL    | Can allow NULL            |
+  | One PK constraint | Multiple FK constraints   |
+  | per table         | can exist                 |
+  | Enforces entity   | Enforces referential      |
+  | integrity         | integrity                 |
+  +-------------------+---------------------------+
+
+
+  20. IMPORTANT INTERVIEW QUESTIONS
+  ----------------------------------
+
+  Q1. What is a primary key?
+
+  A primary key uniquely identifies each record
+  in a table and cannot contain NULL values.
+
+  Q2. What is a foreign key?
+
+  A foreign key references a candidate key, usually
+  the primary key, in another or the same table.
+
+  Q3. What is a candidate key?
+
+  A minimal super key that uniquely identifies
+  each record.
+
+  Q4. What is a super key?
+
+  An attribute or combination of attributes that
+  uniquely identifies a record.
+
+  Q5. What is an alternate key?
+
+  A candidate key that was not selected as
+  the primary key.
+
+  Q6. What is a composite key?
+
+  A key containing two or more attributes.
+
+  Q7. What is a surrogate key?
+
+  An artificial identifier created to identify
+  a record.
+
+  Q8. What is a natural key?
+
+  A key based on meaningful real-world data.
+
+  Q9. What is a one-to-one relationship?
+
+  One record in one table is associated with at most
+  one record in another table, and vice versa.
+
+  Q10. What is a one-to-many relationship?
+
+  One record in a parent table can be associated
+  with multiple records in a child table.
+
+  Q11. What is a many-to-many relationship?
+
+  Multiple records in one table can be associated
+  with multiple records in another table.
+
+  Q12. How do we implement many-to-many relationships?
+
+  By creating an intermediate table containing
+  foreign keys referencing both tables.
+
+  Q13. What is referential integrity?
+
+  It ensures that foreign key references remain valid.
+
+  Q14. What is ON DELETE CASCADE?
+
+  It automatically deletes related child records
+  when the referenced parent record is deleted.
+
+  Q15. Can a table have multiple foreign keys?
+
+  Yes. A table can contain multiple foreign keys.
+
+
+  ============================================================
+         END OF DATABASE KEYS AND RELATIONSHIPS NOTES
+  ============================================================
+
