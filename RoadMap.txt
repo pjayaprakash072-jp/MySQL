@@ -1,0 +1,17 @@
+1. Database Fundamentals
+2. SQL Fundamentals
+3. SQL Command Categories
+4. SQL Operators and Functions
+5. Database Keys and Relationships
+6. Database Design and Normalization
+7. SQL Joins and Subqueries
+8. Advanced SQL and Window Functions
+9. Indexes and Query Optimization
+10. ACID and Transaction Management
+11. Concurrency Control and Isolation Levels
+12. Views, Stored Procedures and Triggers
+13. Database Administration and Security
+14. JDBC
+15. JPA and Hibernate
+16. Spring Data JPA
+17. Database Integration with Spring Boot
