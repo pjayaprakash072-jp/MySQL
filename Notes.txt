@@ -24858,4 +24858,1859 @@
     10. Understand production security and disaster recovery.
 
     You should be comfortable with these concepts before moving into advanced production database architecture.
+15. MYSQL INTERNAL ARCHITECTURE AND ADVANCED CONCEPTS
+    ============================================================
+    1. MYSQL ARCHITECTURE
+    ============================================================
+
+    MySQL architecture explains how a SQL query travels from the client
+    to the database and how MySQL processes it.
+
+    When you execute:
+
+    SELECT * FROM employees;
+
+    MySQL performs multiple internal operations before returning
+    the result.
+
+    ------------------------------------------------------------
+    1.1 HIGH-LEVEL MYSQL ARCHITECTURE
+    ------------------------------------------------------------
+
+                    CLIENT
+                    |
+                    |
+                SQL QUERY SENT
+                    |
+                    v
+            +------------------+
+            | CONNECTION LAYER |
+            +------------------+
+                    |
+                    v
+            +------------------+
+            |     SQL LAYER    |
+            |                  |
+            | 1. Parser        |
+            | 2. Preprocessor  |
+            | 3. Optimizer     |
+            | 4. Executor      |
+            +------------------+
+                    |
+                    v
+            +------------------+
+            | STORAGE ENGINE   |
+            |                  |
+            |     InnoDB       |
+            +------------------+
+                    |
+                    v
+            +------------------+
+            |  DATA ON DISK    |
+            +------------------+
+
+                    |
+                    v
+                RESULT
+                    |
+                    v
+                    CLIENT
+
+    ------------------------------------------------------------
+    1.2 CLIENT
+    ------------------------------------------------------------
+
+    A client is an application or tool that sends SQL queries to MySQL.
+
+    Examples:
+
+    1. MySQL Workbench
+    2. MySQL Command Line Client
+    3. PHP application
+    4. Node.js application
+    5. Java application
+    6. Python application
+
+    Example:
+
+    SELECT * FROM employees;
+
+    The client sends this query to the MySQL server.
+
+    ------------------------------------------------------------
+    1.3 CONNECTION LAYER
+    ------------------------------------------------------------
+
+    The connection layer manages communication between the client
+    and the MySQL server.
+
+    Its responsibilities include:
+
+    1. Accepting client connections.
+    2. Authenticating users.
+    3. Checking connection permissions.
+    4. Managing client sessions.
+    5. Handling network communication.
+
+    Example:
+
+    A user connects using:
+
+    mysql -u root -p
+
+    MySQL verifies the credentials before allowing the connection.
+
+    IMPORTANT:
+
+    Authentication verifies who the user is.
+
+    Authorization determines what the user can do.
+
+    ------------------------------------------------------------
+    1.4 SQL LAYER
+    ------------------------------------------------------------
+
+    The SQL layer processes SQL statements.
+
+    It contains important components.
+
+    A. PARSER
+
+    Checks SQL syntax and converts the query into an internal
+    representation.
+
+    Example:
+
+    SELECT * FORM employees;
+
+    This contains a syntax error because FORM should be FROM.
+
+    The parser identifies the syntax problem.
+
+    B. PREPROCESSOR
+
+    Checks things such as:
+
+    1. Whether the referenced table exists.
+    2. Whether the referenced columns exist.
+    3. Whether the user has the required permissions.
+
+    C. OPTIMIZER
+
+    Chooses an efficient execution plan.
+
+    Example:
+
+    SELECT * FROM employees
+    WHERE employee_id = 10;
+
+    If employee_id has an index, the optimizer may choose
+    an index lookup instead of scanning the entire table.
+
+    D. EXECUTOR
+
+    Executes the selected query plan.
+
+    It requests the required operations from the storage engine
+    and returns the result.
+
+    ------------------------------------------------------------
+    1.5 STORAGE ENGINE
+    ------------------------------------------------------------
+
+    A storage engine controls how MySQL stores, retrieves,
+    and manages table data.
+
+    Examples:
+
+    1. InnoDB
+    2. MyISAM
+    3. MEMORY
+
+    InnoDB is the default storage engine in modern MySQL.
+
+    It provides:
+
+    - Transactions
+    - ACID properties
+    - Row-level locking
+    - Foreign key support
+    - Crash recovery
+    - MVCC
+
+    Example:
+
+    CREATE TABLE employees (
+        id INT PRIMARY KEY,
+        name VARCHAR(100)
+    ) ENGINE = InnoDB;
+
+    Here, the table uses InnoDB.
+
+    IMPORTANT:
+
+    The SQL layer handles query processing.
+
+    The storage engine handles the physical storage and
+    many data-management operations.
+
+
+    ============================================================
+    2. INNODB ARCHITECTURE
+    ============================================================
+
+    InnoDB is the default transactional storage engine in MySQL.
+
+    It is responsible for:
+
+    1. Storing table data.
+    2. Managing indexes.
+    3. Managing transactions.
+    4. Providing row-level locking.
+    5. Maintaining consistency.
+    6. Supporting crash recovery.
+
+    ------------------------------------------------------------
+    2.1 SIMPLE INNODB ARCHITECTURE
+    ------------------------------------------------------------
+
+                    MYSQL SERVER
+                        |
+                        v
+                +---------------+
+                |    INNODB     |
+                +---------------+
+                        |
+            +------------+------------+
+            |                         |
+            v                         v
+    +--------------+          +-------------+
+    | MEMORY AREA  |          | DISK AREA   |
+    +--------------+          +-------------+
+            |                         |
+            |                         |
+    +--------------+          +-------------+
+    | Buffer Pool  |          | Data Files  |
+    |              |          |             |
+    | Change       |          | Redo Logs   |
+    | Buffer       |          |             |
+    +--------------+          | Undo Data   |
+                                +-------------+
+
+    Additional InnoDB components include:
+
+    - Lock management
+    - Transaction management
+    - Background threads
+    - Doublewrite buffer
+
+    ------------------------------------------------------------
+    2.2 BUFFER POOL
+    ------------------------------------------------------------
+
+    The buffer pool is an important memory area inside InnoDB.
+
+    It stores copies of frequently accessed database pages.
+
+    Why is it needed?
+
+    Reading data from RAM is much faster than reading it from disk.
+
+    Example:
+
+    Suppose a table contains 1,000,000 employees.
+
+    You execute:
+
+    SELECT * FROM employees
+    WHERE id = 100;
+
+    If the required page is already present in the buffer pool,
+    InnoDB can read it from memory instead of fetching it from disk.
+
+    Benefits:
+
+    1. Faster queries.
+    2. Reduced disk reads.
+    3. Better database performance.
+
+    We will study this in detail in Section 9.
+
+    ------------------------------------------------------------
+    2.3 REDO LOG
+    ------------------------------------------------------------
+
+    The redo log helps InnoDB recover committed changes after
+    a crash.
+
+    Example:
+
+    An application executes:
+
+    UPDATE accounts
+    SET balance = 5000
+    WHERE id = 1;
+
+    InnoDB records information needed to redo the change.
+
+    If the server crashes before all modified data pages are
+    written to their final data files, redo information helps
+    recover the committed changes.
+
+    Remember:
+
+    REDO LOG = Helps repeat changes during recovery.
+
+    ------------------------------------------------------------
+    2.4 UNDO LOG
+    ------------------------------------------------------------
+
+    The undo log stores information about previous versions
+    of modified rows.
+
+    It supports:
+
+    1. ROLLBACK.
+    2. MVCC.
+    3. Consistent reads.
+
+    Example:
+
+    UPDATE employees
+    SET salary = 50000
+    WHERE id = 1;
+
+    Before changing the row, InnoDB maintains information
+    needed to reconstruct its previous version.
+
+    If the transaction executes:
+
+    ROLLBACK;
+
+    InnoDB can use undo information to reverse the change.
+
+    Remember:
+
+    UNDO LOG = Helps reverse changes and reconstruct old versions.
+
+    ------------------------------------------------------------
+    2.5 CHANGE BUFFER
+    ------------------------------------------------------------
+
+    The change buffer helps optimize certain modifications
+    to secondary index pages that are not currently in memory.
+
+    Example:
+
+    An INSERT operation modifies a secondary index.
+
+    If the relevant index page is not in the buffer pool,
+    InnoDB may buffer the index change rather than immediately
+    reading the page from disk.
+
+    Later, when the page is loaded, the buffered changes
+    can be merged into it.
+
+    IMPORTANT:
+
+    The change buffer is mainly useful for eligible secondary
+    indexes.
+
+    It does not buffer every index modification.
+
+    ------------------------------------------------------------
+    2.6 DOUBLEWRITE BUFFER
+    ------------------------------------------------------------
+
+    The doublewrite mechanism helps protect against partial
+    page writes.
+
+    Suppose a database page is being written to disk.
+
+    A crash occurs during the write.
+
+    The page may become partially written.
+
+    This is called a torn page.
+
+    InnoDB uses its doublewrite mechanism to maintain a
+    recoverable copy of pages before writing them to their
+    final locations.
+
+    This helps protect database page integrity.
+
+    ------------------------------------------------------------
+    2.7 BACKGROUND THREADS
+    ------------------------------------------------------------
+
+    InnoDB uses background threads to perform internal tasks.
+
+    Examples:
+
+    1. Flushing dirty pages.
+    2. Writing redo log information.
+    3. Purging old undo records.
+    4. Performing background maintenance.
+
+    These tasks help keep the database efficient.
+
+
+    ============================================================
+    3. STORAGE ENGINES
+    ============================================================
+
+    A storage engine determines how MySQL stores and manages
+    table data.
+
+    Different storage engines provide different features.
+
+    The most commonly discussed engines are:
+
+    1. InnoDB
+    2. MyISAM
+    3. MEMORY
+
+    ------------------------------------------------------------
+    3.1 INNODB
+    ------------------------------------------------------------
+
+    InnoDB is the default storage engine in modern MySQL.
+
+    Features:
+
+    1. ACID transactions.
+    2. Row-level locking.
+    3. Foreign key support.
+    4. Crash recovery.
+    5. MVCC.
+    6. Redo and undo logging.
+
+    Example:
+
+    CREATE TABLE accounts (
+        id INT PRIMARY KEY,
+        balance DECIMAL(10,2)
+    ) ENGINE = InnoDB;
+
+    Use InnoDB for most transactional applications.
+
+    ------------------------------------------------------------
+    3.2 MYISAM
+    ------------------------------------------------------------
+
+    MyISAM is an older MySQL storage engine.
+
+    Features:
+
+    1. Does not support transactions.
+    2. Uses table-level locking.
+    3. Does not support foreign keys.
+    4. Does not provide InnoDB-style crash recovery.
+    5. Can be suitable for certain read-heavy legacy workloads.
+
+    Example:
+
+    CREATE TABLE logs (
+        id INT,
+        message VARCHAR(255)
+    ) ENGINE = MyISAM;
+
+    IMPORTANT:
+
+    MyISAM does not support:
+
+    COMMIT
+    ROLLBACK
+    SAVEPOINT
+
+    ------------------------------------------------------------
+    3.3 MEMORY ENGINE
+    ------------------------------------------------------------
+
+    The MEMORY engine stores table data in RAM.
+
+    Example:
+
+    CREATE TABLE temporary_data (
+        id INT,
+        name VARCHAR(100)
+    ) ENGINE = MEMORY;
+
+    Features:
+
+    1. Data is stored in memory.
+    2. Can provide fast access.
+    3. Data is lost when the MySQL server stops.
+    4. Table definitions remain, but the table data is cleared
+    after a server restart.
+
+    ------------------------------------------------------------
+    3.4 INNODB VS MYISAM VS MEMORY
+    ------------------------------------------------------------
+
+    +----------------------+----------+----------+----------+
+    | FEATURE              | INNODB   | MYISAM   | MEMORY   |
+    +----------------------+----------+----------+----------+
+    | Transactions         | Yes      | No       | No       |
+    | ACID                 | Yes      | No       | No       |
+    | Row-level locking    | Yes      | No       | No       |
+    | Table-level locking  | Yes*     | Yes      | Yes      |
+    | Foreign keys         | Yes      | No       | No       |
+    | Crash recovery       | Yes      | Limited  | No       |
+    | Data storage         | Disk     | Disk     | RAM      |
+    +----------------------+----------+----------+----------+
+
+    *InnoDB also uses table-level and other internal locks in
+    addition to row-level locks.
+
+    IMPORTANT:
+
+    For most modern applications, InnoDB is the recommended choice.
+
+    ------------------------------------------------------------
+    3.5 CHECK STORAGE ENGINE
+    ------------------------------------------------------------
+
+    To check a table's storage engine:
+
+    SHOW TABLE STATUS
+    FROM company_db;
+
+    Or:
+
+    SELECT table_name, engine
+    FROM information_schema.tables
+    WHERE table_schema = 'company_db';
+
+    To change an existing table:
+
+    ALTER TABLE employees
+    ENGINE = InnoDB;
+
+
+    ============================================================
+    4. MYSQL MEMORY MANAGEMENT
+    ============================================================
+
+    MySQL uses memory to improve performance.
+
+    Instead of reading everything directly from disk,
+    it keeps frequently required information in memory.
+
+    There are two important categories:
+
+    1. Global memory.
+    2. Session or connection memory.
+
+    ------------------------------------------------------------
+    4.1 GLOBAL MEMORY
+    ------------------------------------------------------------
+
+    Global memory is shared across server connections.
+
+    Examples:
+
+    1. InnoDB buffer pool.
+    2. InnoDB redo log buffer.
+    3. Key buffer for MyISAM.
+    4. Table definition and other server caches.
+
+    The InnoDB buffer pool is usually the most important
+    memory area for an InnoDB database server.
+
+    ------------------------------------------------------------
+    4.2 SESSION MEMORY
+    ------------------------------------------------------------
+
+    Session memory is used by individual connections or
+    operations.
+
+    Examples include:
+
+    1. Sort buffers.
+    2. Join buffers.
+    3. Read buffers.
+    4. Read-random buffers.
+    5. Other execution-related memory.
+
+    IMPORTANT:
+
+    Some memory allocations are made only when needed.
+
+    Do not simply multiply every configured buffer size
+    by max_connections and assume that is the exact memory usage.
+
+    Actual memory consumption depends on workload and
+    concurrent operations.
+
+    ------------------------------------------------------------
+    4.3 MEMORY EXAMPLE
+    ------------------------------------------------------------
+
+    Suppose a MySQL server has:
+
+    Total RAM = 16 GB
+
+    A simplified memory planning example:
+
+    +--------------------------+-------------+
+    | COMPONENT                | MEMORY      |
+    +--------------------------+-------------+
+    | InnoDB Buffer Pool       | 8 GB        |
+    | Operating System         | 3 GB        |
+    | Other MySQL Memory       | 2 GB        |
+    | Application/Other Usage  | 3 GB        |
+    +--------------------------+-------------+
+    | TOTAL                    | 16 GB       |
+    +--------------------------+-------------+
+
+    This is only an illustrative allocation, not a recommended
+    configuration for every server.
+
+    ------------------------------------------------------------
+    4.4 CHECK MEMORY CONFIGURATION
+    ------------------------------------------------------------
+
+    Check buffer pool size:
+
+    SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
+
+    Check maximum connections:
+
+    SHOW VARIABLES LIKE 'max_connections';
+
+    Check sort buffer:
+
+    SHOW VARIABLES LIKE 'sort_buffer_size';
+
+    Check join buffer:
+
+    SHOW VARIABLES LIKE 'join_buffer_size';
+
+    IMPORTANT:
+
+    Increasing memory settings blindly can cause performance
+    problems or even memory exhaustion.
+
+    Always monitor actual memory usage.
+
+
+    ============================================================
+    5. QUERY EXECUTION LIFECYCLE
+    ============================================================
+
+    Query execution lifecycle explains what happens internally
+    when a SQL query is executed.
+
+    Consider:
+
+    SELECT name
+    FROM employees
+    WHERE id = 10;
+
+    ------------------------------------------------------------
+    5.1 QUERY EXECUTION FLOW
+    ------------------------------------------------------------
+
+        CLIENT SENDS QUERY
+                |
+                v
+            +--------------+
+            | CONNECTION   |
+            | MANAGEMENT   |
+            +--------------+
+                |
+                v
+            +--------------+
+            | PARSER       |
+            +--------------+
+                |
+                v
+            +--------------+
+            | PREPROCESSOR |
+            +--------------+
+                |
+                v
+            +--------------+
+            | OPTIMIZER    |
+            +--------------+
+                |
+                v
+            +--------------+
+            | EXECUTOR     |
+            +--------------+
+                |
+                v
+            +--------------+
+            | INNODB       |
+            +--------------+
+                |
+                v
+            +--------------+
+            | DATA ACCESS  |
+            +--------------+
+                |
+                v
+            RESULT RETURNED
+                |
+                v
+                CLIENT
+
+    ------------------------------------------------------------
+    5.2 STEP-BY-STEP EXPLANATION
+    ------------------------------------------------------------
+
+    STEP 1: CLIENT SENDS QUERY
+
+    The client sends:
+
+    SELECT name
+    FROM employees
+    WHERE id = 10;
+
+    STEP 2: CONNECTION MANAGEMENT
+
+    MySQL receives the request and associates it with
+    an authenticated session.
+
+    STEP 3: PARSING
+
+    MySQL checks SQL syntax.
+
+    STEP 4: PREPROCESSING
+
+    MySQL checks table names, column names, and permissions.
+
+    STEP 5: OPTIMIZATION
+
+    The optimizer evaluates possible execution plans.
+
+    Suppose id is a primary key.
+
+    MySQL may choose an efficient index lookup.
+
+    STEP 6: EXECUTION
+
+    The executor runs the chosen plan.
+
+    STEP 7: STORAGE ENGINE ACCESS
+
+    InnoDB accesses the required index and data pages.
+
+    If the pages are in the buffer pool, they can be read
+    from memory.
+
+    Otherwise, InnoDB may need to read them from disk.
+
+    STEP 8: RESULT RETURNED
+
+    MySQL sends the selected name back to the client.
+
+    IMPORTANT:
+
+    The exact internal execution path depends on the query,
+    storage engine, indexes, server version, and execution plan.
+
+
+    ============================================================
+    6. TRANSACTIONS INTERNALLY
+    ============================================================
+
+    A transaction is a group of database operations treated
+    as one logical unit of work.
+
+    Example:
+
+    A bank transfer:
+
+    Account A = 10000
+    Account B = 5000
+
+    Transfer = 1000
+
+    Required operations:
+
+    1. Deduct 1000 from Account A.
+    2. Add 1000 to Account B.
+
+    SQL:
+
+    START TRANSACTION;
+
+    UPDATE accounts
+    SET balance = balance - 1000
+    WHERE id = 1;
+
+    UPDATE accounts
+    SET balance = balance + 1000
+    WHERE id = 2;
+
+    COMMIT;
+
+    Both operations should succeed together.
+
+    If an error occurs:
+
+    ROLLBACK;
+
+    The transaction can be reversed.
+
+    ------------------------------------------------------------
+    6.1 HOW INNODB MANAGES TRANSACTIONS
+    ------------------------------------------------------------
+
+    When a transaction modifies data, InnoDB uses multiple
+    internal mechanisms.
+
+    Simplified flow:
+
+            TRANSACTION START
+                    |
+                    v
+            READ CURRENT DATA
+                    |
+                    v
+            MODIFY ROW
+                    |
+            +------+------+
+            |             |
+            v             v
+        UNDO LOG      REDO LOG
+            |             |
+            |             |
+            v             v
+        OLD VERSION     RECOVERY INFO
+            |
+            v
+        COMMIT
+            |
+            v
+    TRANSACTION COMPLETE
+
+    This is a simplified conceptual diagram.
+
+    UNDO LOG:
+
+    Supports rollback and old row versions.
+
+    REDO LOG:
+
+    Supports crash recovery for committed changes.
+
+    BUFFER POOL:
+
+    Holds modified pages in memory until they are flushed
+    to the data files.
+
+    ------------------------------------------------------------
+    6.2 DIRTY PAGES
+    ------------------------------------------------------------
+
+    A dirty page is a data page that has been modified in
+    memory but has not yet been written to its final location
+    in the database data files.
+
+    Example:
+
+    1. A row is updated.
+    2. Its page in the buffer pool becomes dirty.
+    3. The page is later flushed to disk.
+
+    The redo log helps protect committed changes even when
+    the corresponding dirty pages have not yet been flushed.
+
+    ------------------------------------------------------------
+    6.3 COMMIT AND ROLLBACK
+    ------------------------------------------------------------
+
+    COMMIT:
+
+    Makes the transaction's changes permanent according
+    to the configured durability guarantees.
+
+    ROLLBACK:
+
+    Reverses uncommitted changes using undo information.
+
+    Example:
+
+    START TRANSACTION;
+
+    UPDATE employees
+    SET salary = 60000
+    WHERE id = 1;
+
+    ROLLBACK;
+
+    The original salary is restored.
+
+
+    ============================================================
+    7. MVCC AND UNDO LOGS IN DEPTH
+    ============================================================
+
+    MVCC means Multi-Version Concurrency Control.
+
+    It allows transactions to read consistent versions of
+    rows while other transactions may be modifying those rows.
+
+    Why is MVCC needed?
+
+    Suppose:
+
+    Transaction A reads an employee salary.
+
+    Transaction B updates the same employee salary.
+
+    Without appropriate concurrency control, readers and
+    writers could interfere with one another.
+
+    MVCC helps reduce unnecessary read/write blocking.
+
+    ------------------------------------------------------------
+    7.1 SIMPLE MVCC EXAMPLE
+    ------------------------------------------------------------
+
+    Initial employee salary:
+
+    50000
+
+    Transaction A:
+
+    START TRANSACTION;
+
+    SELECT salary
+    FROM employees
+    WHERE id = 1;
+
+    Transaction B:
+
+    UPDATE employees
+    SET salary = 60000
+    WHERE id = 1;
+
+    COMMIT;
+
+    Transaction A may continue to see the older value,
+    depending on its isolation level and read type.
+
+    Under REPEATABLE READ, a consistent nonlocking read
+    normally continues to see the snapshot established by
+    its first consistent read.
+
+    A new transaction sees the updated committed value.
+
+    ------------------------------------------------------------
+    7.2 HOW MVCC WORKS
+    ------------------------------------------------------------
+
+                    EMPLOYEE ROW
+                    SALARY = 60000
+                        |
+                        |
+                PREVIOUS VERSION
+                        |
+                        v
+                    UNDO INFORMATION
+                        |
+                        v
+                OLDER ROW VERSION
+                    SALARY = 50000
+
+    The undo information helps reconstruct older versions
+    when a transaction needs to read them.
+
+    ------------------------------------------------------------
+    7.3 READ VIEW
+    ------------------------------------------------------------
+
+    InnoDB uses a read view to determine which transaction
+    changes are visible to a consistent read.
+
+    It helps decide whether a row version is visible to
+    a particular transaction.
+
+    Example:
+
+    Transaction A starts a consistent read.
+
+    Transaction B modifies a row and commits.
+
+    Transaction A may continue reading the version that
+    was visible in its snapshot.
+
+    ------------------------------------------------------------
+    7.4 UNDO LOG PURPOSES
+    ------------------------------------------------------------
+
+    UNDO LOG supports:
+
+    1. ROLLBACK.
+    2. MVCC.
+    3. Consistent reads.
+
+    There are different types of undo information.
+
+    INSERT UNDO:
+
+    Used to undo inserted rows.
+
+    UPDATE UNDO:
+
+    Used to reverse updates and help reconstruct older
+    row versions.
+
+    ------------------------------------------------------------
+    7.5 UNDO PURGE
+    ------------------------------------------------------------
+
+    Old row versions cannot always be deleted immediately.
+
+    A long-running transaction may still need them.
+
+    InnoDB uses background purge processing to remove
+    undo information that is no longer required.
+
+    IMPORTANT:
+
+    Long-running transactions can prevent old versions
+    from being purged.
+
+    This can increase undo history and consume storage.
+
+
+    ============================================================
+    8. REDO LOGS, CHECKPOINTS AND CRASH RECOVERY
+    ============================================================
+
+    This section explains how MySQL protects data when
+    the server crashes unexpectedly.
+
+    ------------------------------------------------------------
+    8.1 REDO LOG
+    ------------------------------------------------------------
+
+    Redo logs contain information used to repeat changes
+    during crash recovery.
+
+    Example:
+
+    1. A transaction updates an employee salary.
+    2. InnoDB records redo information.
+    3. The transaction commits.
+    4. The server crashes before the modified data page
+    is written to its final data file.
+
+    During recovery, InnoDB uses redo information to
+    reapply the required changes.
+
+    ------------------------------------------------------------
+    8.2 REDO LOG FLOW
+    ------------------------------------------------------------
+
+        UPDATE EMPLOYEE
+                |
+                v
+            MODIFY DATA PAGE
+                |
+                v
+        RECORD REDO INFO
+                |
+                v
+            COMMIT
+                |
+                v
+        DATA PAGE FLUSHED
+            LATER TO DISK
+
+    The redo log makes it possible to recover committed
+    changes even if the final data page was not yet written.
+
+    ------------------------------------------------------------
+    8.3 CHECKPOINT
+    ------------------------------------------------------------
+
+    A checkpoint is a recovery position associated with
+    the progress of flushing modified pages and redo log
+    information.
+
+    Why are checkpoints needed?
+
+    1. They limit how much redo information must be processed
+    during recovery.
+    2. They allow redo log space to be reused safely.
+    3. They help manage background page flushing.
+
+    Simple idea:
+
+    REDO LOG:
+    [Older Changes] [Recent Changes] [New Changes]
+
+    After appropriate pages are flushed, older redo records
+    before the recovery checkpoint may no longer be needed
+    for crash recovery.
+
+    ------------------------------------------------------------
+    8.4 CRASH RECOVERY
+    ------------------------------------------------------------
+
+    Suppose MySQL crashes unexpectedly.
+
+    When MySQL starts again, InnoDB performs recovery.
+
+    Simplified process:
+
+            MYSQL CRASH
+                |
+                v
+            MYSQL RESTARTS
+                |
+                v
+        INNODB RECOVERY
+                |
+            +----+----+
+            |         |
+            v         v
+        REDO LOG   UNDO LOG
+            |         |
+            v         v
+        REAPPLY      ROLLBACK
+        REQUIRED     INCOMPLETE
+        CHANGES      TRANSACTIONS
+            |         |
+            +----+----+
+                |
+                v
+        DATABASE AVAILABLE
+
+    The diagram is conceptual; actual recovery involves
+    more detailed internal processing.
+
+    IMPORTANT:
+
+    REDO = Repeat required changes.
+
+    UNDO = Reverse incomplete transactions.
+
+
+    ============================================================
+    9. BUFFER POOL AND DISK I/O
+    ============================================================
+
+    The InnoDB buffer pool is one of the most important
+    components for database performance.
+
+    It reduces the need to read data directly from disk.
+
+    ------------------------------------------------------------
+    9.1 WHAT IS A DATABASE PAGE?
+    ------------------------------------------------------------
+
+    InnoDB stores table and index information in pages.
+
+    The default InnoDB page size is commonly 16 KB,
+    although it can be configured differently.
+
+    A page is a basic unit of InnoDB storage and I/O.
+
+    Example:
+
+    A table may occupy many pages.
+
+    Page 1 -> Employee records
+    Page 2 -> Employee records
+    Page 3 -> Employee records
+
+    The exact contents depend on the table and index structure.
+
+    ------------------------------------------------------------
+    9.2 BUFFER POOL WORKING
+    ------------------------------------------------------------
+
+    Suppose you execute:
+
+    SELECT *
+    FROM employees
+    WHERE id = 100;
+
+    FLOW:
+
+            SQL QUERY
+                |
+                v
+        SEARCH REQUIRED PAGE
+                |
+                v
+        IS PAGE IN BUFFER POOL?
+                |
+            +--+--+
+            |     |
+            YES    NO
+            |     |
+            v     v
+        READ RAM  READ DISK
+            |     |
+            |     v
+            |  LOAD PAGE
+            |  INTO RAM
+            |     |
+            +-----+
+                |
+                v
+            RETURN DATA
+
+    ------------------------------------------------------------
+    9.3 BUFFER POOL HIT
+    ------------------------------------------------------------
+
+    A buffer pool hit occurs when the required page is
+    already available in memory.
+
+    Benefits:
+
+    - Avoids a disk read.
+    - Improves query response time.
+
+    ------------------------------------------------------------
+    9.4 BUFFER POOL MISS
+    ------------------------------------------------------------
+
+    A buffer pool miss occurs when the required page is
+    not available in memory.
+
+    InnoDB must fetch it from disk, assuming the page
+    is needed and not already available through another
+    relevant cache or I/O path.
+
+    ------------------------------------------------------------
+    9.5 DIRTY PAGE FLUSHING
+    ------------------------------------------------------------
+
+    When InnoDB modifies a page in the buffer pool,
+    that page becomes dirty.
+
+    It is later written to the data files.
+
+    Simplified:
+
+    READ PAGE FROM DISK
+            |
+            v
+    LOAD INTO BUFFER POOL
+            |
+            v
+    MODIFY PAGE
+            |
+            v
+    PAGE BECOMES DIRTY
+            |
+            v
+    FLUSH TO DISK
+            |
+            v
+    PAGE BECOMES CLEAN
+
+    ------------------------------------------------------------
+    9.6 LRU ALGORITHM
+    ------------------------------------------------------------
+
+    LRU means Least Recently Used.
+
+    InnoDB uses an LRU-based page management strategy
+    to manage buffer pool pages.
+
+    Frequently accessed pages are more likely to remain
+    in memory.
+
+    Less useful pages may be removed when memory is needed.
+
+    InnoDB uses a midpoint insertion strategy to reduce
+    the chance that one-time scans push frequently used
+    pages out of the buffer pool.
+
+    ------------------------------------------------------------
+    9.7 CHECK BUFFER POOL SIZE
+    ------------------------------------------------------------
+
+    SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
+
+    Check buffer pool statistics:
+
+    SHOW ENGINE INNODB STATUS;
+
+    You can also inspect relevant metrics in:
+
+    performance_schema
+
+    IMPORTANT:
+
+    A larger buffer pool is not automatically better.
+
+    It must be sized according to available RAM, workload,
+    and other server memory requirements.
+
+
+    ============================================================
+    10. MYSQL REPLICATION ARCHITECTURE IN DEPTH
+    ============================================================
+
+    Replication copies changes from one MySQL server
+    to one or more other servers.
+
+    It is used for:
+
+    1. High availability.
+    2. Read scaling.
+    3. Disaster recovery.
+    4. Reporting.
+    5. Geographic data distribution.
+
+    ------------------------------------------------------------
+    10.1 REPLICATION ARCHITECTURE
+    ------------------------------------------------------------
+
+                    APPLICATION
+                        |
+                        v
+                SOURCE SERVER
+                        |
+                        v
+                    BINARY LOG
+                        |
+                        v
+                REPLICATION NETWORK
+                        |
+                        v
+                REPLICA SERVER
+                        |
+                        v
+                REPLICA DATABASE
+
+    The source records changes in its binary log.
+
+    The replica retrieves and applies those changes.
+
+    ------------------------------------------------------------
+    10.2 REPLICATION COMPONENTS
+    ------------------------------------------------------------
+
+    A. BINARY LOG
+
+    Records changes on the source.
+
+    B. REPLICATION RECEIVER
+
+    The replica has a receiver process that connects
+    to the source and retrieves binary log events.
+
+    C. RELAY LOG
+
+    The replica stores received events in relay log files.
+
+    D. APPLIER
+
+    The replica applies the received changes to its data.
+
+    ------------------------------------------------------------
+    10.3 REPLICATION FLOW
+    ------------------------------------------------------------
+
+            SOURCE SERVER
+                |
+                v
+            TRANSACTION
+                |
+                v
+            BINARY LOG
+                |
+                v
+        REPLICA RECEIVER
+                |
+                v
+            RELAY LOG
+                |
+                v
+        REPLICA APPLIER
+                |
+                v
+        REPLICA DATABASE
+
+    ------------------------------------------------------------
+    10.4 SOURCE AND REPLICA EXAMPLE
+    ------------------------------------------------------------
+
+    SOURCE:
+
+    INSERT INTO employees
+    (id, name)
+    VALUES
+    (10, 'Rahul');
+
+    The source records the committed change in its binary log.
+
+    REPLICA:
+
+    The replica receives the event and applies the change.
+
+    Now the replica can contain:
+
+    +----+-------+
+    | id | name  |
+    +----+-------+
+    | 10 | Rahul |
+    +----+-------+
+
+    ------------------------------------------------------------
+    10.5 GTID
+    ------------------------------------------------------------
+
+    GTID means Global Transaction Identifier.
+
+    It gives each transaction a unique identifier.
+
+    Example concept:
+
+    Transaction 1 -> GTID A
+    Transaction 2 -> GTID B
+    Transaction 3 -> GTID C
+
+    GTID helps MySQL track which transactions have been
+    executed and simplifies certain replication operations.
+
+    ------------------------------------------------------------
+    10.6 REPLICATION LAG
+    ------------------------------------------------------------
+
+    Replication lag is the delay between a transaction
+    being committed on the source and becoming available
+    on the replica.
+
+    Example:
+
+    Source:
+    Salary updated to 60000.
+
+    Replica:
+    Still shows salary 50000.
+
+    Possible causes:
+
+    1. Network delay.
+    2. Heavy write workload.
+    3. Slow replica hardware.
+    4. Long-running transactions.
+    5. Replication processing delays.
+
+    ------------------------------------------------------------
+    10.7 READ SCALING
+    ------------------------------------------------------------
+
+    Replication can help distribute read workloads.
+
+    Example:
+
+                APPLICATION
+                    |
+            +-------+-------+
+            |               |
+            v               v
+        SOURCE          REPLICA
+        WRITES           READS
+
+    The application sends writes to the source and
+    some read queries to the replica.
+
+    IMPORTANT:
+
+    A replica may be behind the source.
+
+    For read-after-write consistency, the application
+    may need to read from the source or use an appropriate
+    consistency strategy.
+
+    ------------------------------------------------------------
+    10.8 REPLICATION VS GROUP REPLICATION
+    ------------------------------------------------------------
+
+    TRADITIONAL REPLICATION:
+
+    A source sends changes to replicas.
+
+    GROUP REPLICATION:
+
+    Multiple MySQL servers coordinate as a group.
+
+    Group Replication provides mechanisms for membership
+    management and transaction consistency.
+
+    It can be used to build highly available systems.
+
+    ------------------------------------------------------------
+    10.9 REPLICATION IS NOT BACKUP
+    ------------------------------------------------------------
+
+    If someone accidentally executes:
+
+    DELETE FROM employees;
+
+    That deletion can be replicated.
+
+    Therefore:
+
+    Replication provides another copy of database changes.
+
+    Backup provides a recovery point.
+
+    Both are important, but they solve different problems.
+
+
+    ============================================================
+    11. IMPORTANT MYSQL INTERNAL TERMS
+    ============================================================
+
+    1. SQL LAYER
+
+    Processes SQL statements.
+
+    2. STORAGE ENGINE
+
+    Manages table storage and data access.
+
+    3. INNODB
+
+    Default transactional storage engine.
+
+    4. BUFFER POOL
+
+    Memory area that caches InnoDB pages.
+
+    5. REDO LOG
+
+    Supports crash recovery by reapplying changes.
+
+    6. UNDO LOG
+
+    Supports rollback and older row versions.
+
+    7. CHANGE BUFFER
+
+    Buffers eligible secondary-index changes.
+
+    8. DOUBLEWRITE BUFFER
+
+    Helps protect against partial page writes.
+
+    9. MVCC
+
+    Allows consistent reads using multiple row versions.
+
+    10. DIRTY PAGE
+
+    A modified page not yet flushed to its final data file.
+
+    11. CHECKPOINT
+
+    A recovery position associated with flushed data pages
+    and redo log progress.
+
+    12. BINARY LOG
+
+    Records changes for replication and recovery.
+
+    13. RELAY LOG
+
+    Stores replicated events on a replica.
+
+    14. GTID
+
+    Unique identifier for a replication transaction.
+
+    15. REPLICATION LAG
+
+    Delay between source changes and replica application.
+
+
+    ============================================================
+    12. IMPORTANT DIFFERENCES
+    ============================================================
+
+    REDO LOG VS UNDO LOG
+
+    REDO LOG:
+    Used to repeat changes during crash recovery.
+
+    UNDO LOG:
+    Used to reverse changes and reconstruct old versions.
+
+    BUFFER POOL VS REDO LOG BUFFER
+
+    BUFFER POOL:
+    Caches database pages in memory.
+
+    REDO LOG BUFFER:
+    Temporarily holds redo log records in memory before
+    they are written to redo log files.
+
+    MVCC VS LOCKING
+
+    MVCC:
+    Provides consistent row versions for reads.
+
+    LOCKING:
+    Controls conflicting access to database records
+    and other resources.
+
+    BUFFER POOL HIT VS MISS
+
+    HIT:
+    Required page is already in memory.
+
+    MISS:
+    Required page must be fetched.
+
+    BINARY LOG VS REDO LOG
+
+    BINARY LOG:
+    Records logical database changes for replication
+    and point-in-time recovery.
+
+    REDO LOG:
+    Records information required for InnoDB crash recovery.
+
+    REPLICA VS BACKUP
+
+    REPLICA:
+    A server that receives and applies changes.
+
+    BACKUP:
+    A stored recovery copy of database information.
+
+    INNODB VS MYISAM
+
+    INNODB:
+    Supports transactions, foreign keys, MVCC, and
+    crash recovery.
+
+    MYISAM:
+    Older nontransactional engine with table-level locking.
+
+
+    ============================================================
+    13. INTERVIEW QUESTIONS
+    ============================================================
+
+    1. Explain MySQL architecture.
+
+    2. What is the difference between the SQL layer and
+    the storage engine?
+
+    3. What is the role of the parser?
+
+    4. What does the MySQL optimizer do?
+
+    5. What is InnoDB?
+
+    6. What is the InnoDB buffer pool?
+
+    7. What is a dirty page?
+
+    8. What is the purpose of the redo log?
+
+    9. What is the purpose of the undo log?
+
+    10. What is the change buffer?
+
+    11. What is the doublewrite buffer?
+
+    12. What is the difference between InnoDB and MyISAM?
+
+    13. What is the MEMORY storage engine?
+
+    14. What is the difference between global and session memory?
+
+    15. Explain the query execution lifecycle.
+
+    16. How does InnoDB manage transactions?
+
+    17. What is MVCC?
+
+    18. How does undo logging support MVCC?
+
+    19. What is a read view?
+
+    20. What is undo purge?
+
+    21. What is a checkpoint?
+
+    22. How does InnoDB perform crash recovery?
+
+    23. What is a buffer pool hit?
+
+    24. What is a buffer pool miss?
+
+    25. Explain how InnoDB reads a page from disk.
+
+    26. What is the LRU algorithm?
+
+    27. Explain MySQL replication architecture.
+
+    28. What is a binary log?
+
+    29. What is a relay log?
+
+    30. What is GTID?
+
+    31. What is replication lag?
+
+    32. Why is replication not a replacement for backup?
+
+
+    ============================================================
+    14. PRACTICE QUESTIONS
+    ============================================================
+
+    1. Draw the MySQL architecture diagram.
+
+    2. Explain the role of the connection layer.
+
+    3. Explain the four major SQL processing stages:
+    parser, preprocessor, optimizer, executor.
+
+    4. Create an InnoDB table.
+
+    5. Create a MyISAM table.
+
+    6. Create a MEMORY table.
+
+    7. Compare the three storage engines.
+
+    8. Check the storage engine of a table.
+
+    9. Check the InnoDB buffer pool size.
+
+    10. Explain global and session memory.
+
+    11. Draw the query execution lifecycle.
+
+    12. Explain how InnoDB handles an UPDATE operation.
+
+    13. Explain the difference between redo and undo logs.
+
+    14. Explain MVCC using two transactions.
+
+    15. Explain how dirty pages are flushed.
+
+    16. Explain the purpose of checkpoints.
+
+    17. Draw the crash recovery process.
+
+    18. Explain buffer pool hits and misses.
+
+    19. Draw the MySQL replication architecture.
+
+    20. Explain source, replica, binary log, relay log, and applier.
+
+    21. Explain GTID replication.
+
+    22. Explain replication lag with an example.
+
+    23. Explain why backups and replicas are both necessary.
+
+
+    ============================================================
+    15. FINAL REVISION DIAGRAM
+    ============================================================
+
+                    MYSQL SERVER
+                        |
+                        v
+                    CONNECTION LAYER
+                        |
+                        v
+                        SQL LAYER
+                        |
+            +------------+------------+
+            |            |            |
+            v            v            v
+            PARSER    OPTIMIZER     EXECUTOR
+                        |
+                        v
+                    STORAGE ENGINE
+                        |
+                        v
+                        INNODB
+                        |
+            +------------+-------------+
+            |            |             |
+            v            v             v
+        BUFFER POOL    REDO LOG      UNDO LOG
+            |
+            v
+        DATA PAGES
+            |
+            v
+        DISK STORAGE
+
+
+    IMPORTANT CONCEPT CONNECTIONS:
+
+    QUERY EXECUTION
+        |
+        v
+    PARSER -> OPTIMIZER -> EXECUTOR
+
+    DATA STORAGE
+        |
+        v
+    INNODB -> BUFFER POOL -> DISK
+
+    TRANSACTIONS
+        |
+        v
+    UNDO LOG + REDO LOG
+
+    CONCURRENCY
+        |
+        v
+    MVCC + LOCKING
+
+    CRASH RECOVERY
+        |
+        v
+    REDO + UNDO + CHECKPOINTS
+
+    REPLICATION
+        |
+        v
+    BINARY LOG -> RELAY LOG -> REPLICA
+
+
+    ============================================================
+    END OF TOPIC
+    ============================================================
+
+    LEARNING ORDER:
+
+    1. Understand MySQL architecture.
+    2. Understand the InnoDB storage engine.
+    3. Compare InnoDB, MyISAM, and MEMORY.
+    4. Learn MySQL memory management.
+    5. Understand query execution.
+    6. Study transactions internally.
+    7. Learn MVCC and undo logs.
+    8. Understand redo logs and crash recovery.
+    9. Study buffer pool and disk I/O.
+    10. Understand replication architecture.
+
+    FINAL NOTE:
+
+    SQL tells MySQL WHAT you want.
+
+    The MySQL query processor determines HOW to execute it.
+
+    The storage engine manages HOW data is accessed and stored.
+
+    InnoDB uses memory, logs, indexes, transactions, and
+    recovery mechanisms to make database operations reliable
+    and efficient.
 
