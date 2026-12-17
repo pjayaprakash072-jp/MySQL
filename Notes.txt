@@ -969,6 +969,807 @@
     |  9    | TRUNCATE    | TRUNCATE TABLE students;                   |
     | 10    | RENAME      | RENAME TABLE students TO student_details; |
     +-------+-------------+--------------------------------------------+
-
-
+  2. DML (DATA MANIPULATION LANGUAGE)
+    
+    DATABASE : college
+    TABLE    : students
+    
+    ======================================================================
+    1. INTRODUCTION TO DML
+    ======================================================================
+    
+    DML stands for DATA MANIPULATION LANGUAGE.
+    
+    PURPOSE:
+    - DML is used to manipulate the data stored inside database tables.
+    - It allows users to insert new records.
+    - It allows users to modify existing records.
+    - It allows users to delete existing records.
+    - DML mainly works with table records (rows).
+    
+    DML COMMANDS:
+    
+    +-------+-------------+--------------------------------------------+
+    | S.NO  | COMMAND     | PURPOSE                                    |
+    +-------+-------------+--------------------------------------------+
+    |  1    | INSERT      | Inserts new records into a table           |
+    |  2    | UPDATE      | Modifies existing records                 |
+    |  3    | DELETE      | Deletes existing records                  |
+    +-------+-------------+--------------------------------------------+
+    
+    
+    IMPORTANT:
+    - DML works with the data inside tables.
+    - DDL works with the structure of database objects.
+    - DML does not normally change the table structure.
+    
+    
+    ======================================================================
+    2. DATABASE AND TABLE SETUP
+    ======================================================================
+    
+    -- STEP 1: Create database if it does not exist.
+    
+    CREATE DATABASE IF NOT EXISTS college;
+    
+    -- STEP 2: Select the database.
+    
+    USE college;
+    
+    -- STEP 3: Create students table.
+    
+    CREATE TABLE IF NOT EXISTS students (
+        id INT PRIMARY KEY,
+        name VARCHAR(50),
+        age INT,
+        email VARCHAR(100),
+        marks INT,
+        city VARCHAR(50)
+    );
+    
+    -- STEP 4: Insert sample records.
+    
+    INSERT INTO students (id, name, age, email, marks, city)
+    VALUES
+    (1, 'Rahul', 22, 'rahul@gmail.com', 85, 'Chennai'),
+    (2, 'Priya', 21, 'priya@gmail.com', 72, 'Mumbai'),
+    (3, 'Arun', 23, 'arun@gmail.com', 90, 'Chennai'),
+    (4, 'Kiran', 22, 'kiran@gmail.com', NULL, 'Hyderabad');
+    
+    -- STEP 5: Display all records.
+    
+    SELECT * FROM students;
+    
+    
+    EXPECTED OUTPUT:
+    
+    +----+-------+-----+-----------------+-------+-----------+
+    | id | name  | age | email           | marks | city      |
+    +----+-------+-----+-----------------+-------+-----------+
+    |  1 | Rahul |  22 | rahul@gmail.com |    85 | Chennai   |
+    |  2 | Priya |  21 | priya@gmail.com |    72 | Mumbai    |
+    |  3 | Arun  |  23 | arun@gmail.com  |    90 | Chennai   |
+    |  4 | Kiran |  22 | kiran@gmail.com |  NULL | Hyderabad |
+    +----+-------+-----+-----------------+-------+-----------+
+    
+    
+    ======================================================================
+    3. INSERT COMMAND
+    ======================================================================
+    
+    PURPOSE:
+    INSERT is used to add new records (rows) into an existing table.
+    
+    SYNTAX:
+    
+    INSERT INTO table_name (column1, column2, column3)
+    VALUES (value1, value2, value3);
+    
+    
+    ----------------------------------------------------------------------
+    A. INSERT SINGLE RECORD
+    ----------------------------------------------------------------------
+    
+    -- Inserts one student record into the students table.
+    
+    INSERT INTO students (id, name, age, email, marks, city)
+    VALUES (5, 'Suresh', 24, 'suresh@gmail.com', 88, 'Bangalore');
+    
+    
+    -- Displays all student records.
+    
+    SELECT * FROM students;
+    
+    
+    ----------------------------------------------------------------------
+    B. INSERT MULTIPLE RECORDS
+    ----------------------------------------------------------------------
+    
+    -- Inserts multiple student records in a single query.
+    
+    INSERT INTO students (id, name, age, email, marks, city)
+    VALUES
+    (6, 'Anu', 21, 'anu@gmail.com', 78, 'Chennai'),
+    (7, 'Ravi', 22, 'ravi@gmail.com', 92, 'Mumbai'),
+    (8, 'Sneha', 23, 'sneha@gmail.com', 81, 'Hyderabad');
+    
+    
+    -- Displays the newly inserted records.
+    
+    SELECT * FROM students;
+    
+    
+    ----------------------------------------------------------------------
+    C. INSERT WITHOUT SPECIFYING COLUMN NAMES
+    ----------------------------------------------------------------------
+    
+    -- Inserts a record by providing values in the exact
+    -- order of the table columns.
+    
+    INSERT INTO students
+    VALUES (9, 'Karthik', 25, 'karthik@gmail.com', 87, 'Delhi');
+    
+    
+    IMPORTANT:
+    - Values must follow the exact table column order.
+    - You must provide a value for every column unless
+      a suitable default or automatic value is available.
+    
+    
+    ----------------------------------------------------------------------
+    D. INSERT WITH SELECT
+    ----------------------------------------------------------------------
+    
+    PURPOSE:
+    Used to insert records from one table into another table.
+    
+    -- Creates a backup table using the structure of students.
+    
+    CREATE TABLE students_backup AS
+    SELECT * FROM students
+    WHERE 1 = 0;
+    
+    
+    -- Inserts records from students into students_backup.
+    
+    INSERT INTO students_backup
+    SELECT * FROM students;
+    
+    
+    -- Displays the backup table.
+    
+    SELECT * FROM students_backup;
+    
+    
+    IMPORTANT:
+    - The source and destination columns must have compatible types.
+    - The number of selected columns must match the destination columns.
+    - WHERE can be used to insert only selected records.
+    
+    
+    EXAMPLE:
+    
+    -- Inserts only students who scored more than 80.
+    
+    INSERT INTO students_backup
+    SELECT * FROM students
+    WHERE marks > 80;
+    
+    
+    ----------------------------------------------------------------------
+    E. INSERT USING DEFAULT VALUES
+    ----------------------------------------------------------------------
+    
+    -- Creates a table with default values.
+    
+    CREATE TABLE student_default (
+        id INT PRIMARY KEY,
+        name VARCHAR(50) NOT NULL,
+        city VARCHAR(50) DEFAULT 'Chennai'
+    );
+    
+    
+    -- Inserts a record using the DEFAULT keyword.
+    
+    INSERT INTO student_default (id, name, city)
+    VALUES (1, 'Rahul', DEFAULT);
+    
+    
+    -- Displays the record.
+    
+    SELECT * FROM student_default;
+    
+    
+    -- Inserts a record without specifying the city column.
+    -- MySQL uses its default value.
+    
+    INSERT INTO student_default (id, name)
+    VALUES (2, 'Priya');
+    
+    
+    IMPORTANT:
+    - DEFAULT inserts the defined default value.
+    - If a column has no explicit default, its implicit default
+      depends on its datatype and SQL mode.
+    - NOT NULL columns must receive valid values.
+    
+    
+    ----------------------------------------------------------------------
+    F. INSERT IGNORE
+    ----------------------------------------------------------------------
+    
+    PURPOSE:
+    Used to ignore certain errors, such as duplicate-key conflicts,
+    instead of stopping the entire INSERT statement.
+    
+    -- Attempts to insert a record with an existing primary key.
+    -- The duplicate record is ignored.
+    
+    INSERT IGNORE INTO students
+    (id, name, age, email, marks, city)
+    VALUES
+    (1, 'New Rahul', 25, 'newrahul@gmail.com', 95, 'Delhi');
+    
+    
+    IMPORTANT:
+    - INSERT IGNORE can suppress certain errors.
+    - It does not overwrite existing records.
+    - Invalid values may be adjusted with warnings depending
+      on the error and SQL mode.
+    
+    
+    ======================================================================
+    4. UPDATE COMMAND
+    ======================================================================
+    
+    PURPOSE:
+    UPDATE is used to modify existing records in a table.
+    
+    SYNTAX:
+    
+    UPDATE table_name
+    SET column_name = new_value
+    WHERE condition;
+    
+    
+    IMPORTANT:
+    - UPDATE changes existing data.
+    - WHERE specifies which records should be updated.
+    - Without WHERE, all records in the table may be updated.
+    
+    
+    ----------------------------------------------------------------------
+    A. UPDATE SINGLE COLUMN
+    ----------------------------------------------------------------------
+    
+    -- Changes Rahul's age to 23.
+    
+    UPDATE students
+    SET age = 23
+    WHERE id = 1;
+    
+    
+    -- Displays the updated record.
+    
+    SELECT * FROM students
+    WHERE id = 1;
+    
+    
+    ----------------------------------------------------------------------
+    B. UPDATE MULTIPLE COLUMNS
+    ----------------------------------------------------------------------
+    
+    -- Updates Rahul's age, marks and city.
+    
+    UPDATE students
+    SET
+        age = 24,
+        marks = 95,
+        city = 'Bangalore'
+    WHERE id = 1;
+    
+    
+    -- Displays the updated record.
+    
+    SELECT * FROM students
+    WHERE id = 1;
+    
+    
+    ----------------------------------------------------------------------
+    C. UPDATE USING WHERE CONDITION
+    ----------------------------------------------------------------------
+    
+    -- Increases marks by 5 for students whose marks are below 80.
+    
+    UPDATE students
+    SET marks = marks + 5
+    WHERE marks < 80;
+    
+    
+    -- Displays all records.
+    
+    SELECT * FROM students;
+    
+    
+    ----------------------------------------------------------------------
+    D. UPDATE MULTIPLE RECORDS
+    ----------------------------------------------------------------------
+    
+    -- Changes the city of all students from Chennai to Hyderabad.
+    
+    UPDATE students
+    SET city = 'Hyderabad'
+    WHERE city = 'Chennai';
+    
+    
+    ----------------------------------------------------------------------
+    E. UPDATE USING IN
+    ----------------------------------------------------------------------
+    
+    -- Updates marks for students from Chennai or Mumbai.
+    
+    UPDATE students
+    SET marks = 100
+    WHERE city IN ('Chennai', 'Mumbai');
+    
+    
+    ----------------------------------------------------------------------
+    F. UPDATE USING CASE
+    ----------------------------------------------------------------------
+    
+    -- Updates student performance categories using conditions.
+    -- Here, the marks column is updated based on its existing value.
+    
+    UPDATE students
+    SET marks =
+        CASE
+            WHEN marks >= 90 THEN marks + 2
+            WHEN marks >= 80 THEN marks + 5
+            ELSE marks + 10
+        END
+    WHERE marks IS NOT NULL;
+    
+    
+    ----------------------------------------------------------------------
+    G. UPDATE USING SUBQUERY
+    ----------------------------------------------------------------------
+    
+    -- Updates students' marks by adding 5 if their marks
+    -- are below the average marks of the students table.
+    
+    UPDATE students
+    SET marks = marks + 5
+    WHERE marks < (
+        SELECT avg_marks
+        FROM (
+            SELECT AVG(marks) AS avg_marks
+            FROM students
+        ) AS temp
+    );
+    
+    
+    IMPORTANT:
+    - A subquery can be used to determine which records to update.
+    - MySQL may require a derived table when updating a table
+      based on a subquery that reads the same table.
+    
+    
+    ----------------------------------------------------------------------
+    H. UPDATE WITHOUT WHERE
+    ----------------------------------------------------------------------
+    
+    -- Updates the city of every student to Chennai.
+    
+    UPDATE students
+    SET city = 'Chennai';
+    
+    
+    WARNING:
+    - Without WHERE, every record is affected.
+    - Always verify your WHERE condition before executing UPDATE.
+    
+    
+    ======================================================================
+    5. DELETE COMMAND
+    ======================================================================
+    
+    PURPOSE:
+    DELETE is used to remove existing records from a table.
+    
+    SYNTAX:
+    
+    DELETE FROM table_name
+    WHERE condition;
+    
+    
+    IMPORTANT:
+    - DELETE removes records.
+    - DELETE can remove selected records using WHERE.
+    - DELETE without WHERE removes all records.
+    - DELETE does not remove the table structure.
+    
+    
+    ----------------------------------------------------------------------
+    A. DELETE SINGLE RECORD
+    ----------------------------------------------------------------------
+    
+    -- Deletes the student whose ID is 9.
+    
+    DELETE FROM students
+    WHERE id = 9;
+    
+    
+    -- Displays all remaining records.
+    
+    SELECT * FROM students;
+    
+    
+    ----------------------------------------------------------------------
+    B. DELETE USING WHERE
+    ----------------------------------------------------------------------
+    
+    -- Deletes students whose age is greater than 23.
+    
+    DELETE FROM students
+    WHERE age > 23;
+    
+    
+    ----------------------------------------------------------------------
+    C. DELETE USING IN
+    ----------------------------------------------------------------------
+    
+    -- Deletes students from Delhi or Bangalore.
+    
+    DELETE FROM students
+    WHERE city IN ('Delhi', 'Bangalore');
+    
+    
+    ----------------------------------------------------------------------
+    D. DELETE USING AND
+    ----------------------------------------------------------------------
+    
+    -- Deletes students whose age is 22
+    -- AND whose city is Mumbai.
+    
+    DELETE FROM students
+    WHERE age = 22 AND city = 'Mumbai';
+    
+    
+    ----------------------------------------------------------------------
+    E. DELETE USING SUBQUERY
+    ----------------------------------------------------------------------
+    
+    -- Deletes students whose marks are below the average marks.
+    
+    DELETE FROM students
+    WHERE marks < (
+        SELECT avg_marks
+        FROM (
+            SELECT AVG(marks) AS avg_marks
+            FROM students
+        ) AS temp
+    );
+    
+    
+    ----------------------------------------------------------------------
+    F. DELETE ALL RECORDS
+    ----------------------------------------------------------------------
+    
+    -- Deletes every record from students.
+    -- The table structure remains unchanged.
+    
+    DELETE FROM students;
+    
+    
+    -- Displays the empty table.
+    
+    SELECT * FROM students;
+    
+    
+    IMPORTANT:
+    - DELETE without WHERE removes all rows.
+    - DELETE can use WHERE, AND, OR, IN and subqueries.
+    - DELETE does not delete the table structure.
+    - DELETE is different from DROP and TRUNCATE.
+    
+    
+    ======================================================================
+    6. DELETE VS TRUNCATE VS DROP
+    ======================================================================
+    
+    These commands are used for different purposes.
+    
+    +-------------+----------------------+---------------------------+
+    | COMMAND     | PURPOSE              | TABLE STRUCTURE           |
+    +-------------+----------------------+---------------------------+
+    | DELETE      | Removes records      | Remains unchanged         |
+    | TRUNCATE    | Removes all records  | Remains unchanged         |
+    | DROP        | Deletes the table    | Completely removed        |
+    +-------------+----------------------+---------------------------+
+    
+    
+    DETAILED DIFFERENCE:
+    
+    +-------------------+------------+-------------+-------------+
+    | FEATURE           | DELETE     | TRUNCATE    | DROP        |
+    +-------------------+------------+-------------+-------------+
+    | Removes rows      | Yes        | All rows    | Yes         |
+    | Removes structure | No         | No          | Yes         |
+    | WHERE support     | Yes        | No          | No          |
+    | DML / DDL         | DML        | DDL         | DDL         |
+    | Auto increment    | Usually    | Reset       | Removed     |
+    |                   | preserved  |             | with table  |
+    | Rollback in       | Possible   | No          | No          |
+    | MySQL             | in a       | after       | after       |
+    |                   | transaction| implicit    | implicit    |
+    |                   |            | commit      | commit      |
+    +-------------------+------------+-------------+-------------+
+    
+    
+    IMPORTANT:
+    - DELETE removes selected or all rows.
+    - TRUNCATE removes all rows quickly.
+    - DROP removes the complete table.
+    - In MySQL, DELETE can be rolled back when used within
+      a transaction with transactional tables and before COMMIT.
+    - TRUNCATE and DROP cause implicit commits in MySQL.
+    
+    
+    ======================================================================
+    7. DML WITH TRANSACTIONS
+    ======================================================================
+    
+    PURPOSE:
+    Transactions allow multiple database operations to be treated
+    as a single logical unit of work.
+    
+    IMPORTANT TRANSACTION COMMANDS:
+    
+    +-------+-------------+--------------------------------------+
+    | S.NO  | COMMAND     | PURPOSE                              |
+    +-------+-------------+--------------------------------------+
+    |  1    | START       | Starts a transaction                 |
+    |  2    | COMMIT      | Permanently saves transaction changes|
+    |  3    | ROLLBACK    | Undoes uncommitted changes            |
+    |  4    | SAVEPOINT   | Creates a point for partial rollback  |
+    +-------+-------------+--------------------------------------+
+    
+    
+    NOTE:
+    These commands belong to TCL (Transaction Control Language),
+    not DML. They are included here because transactions are
+    commonly used with INSERT, UPDATE and DELETE.
+    
+    
+    ----------------------------------------------------------------------
+    A. START TRANSACTION
+    ----------------------------------------------------------------------
+    
+    -- Starts a new transaction.
+    
+    START TRANSACTION;
+    
+    
+    ----------------------------------------------------------------------
+    B. COMMIT
+    ----------------------------------------------------------------------
+    
+    -- Starts a transaction.
+    
+    START TRANSACTION;
+    
+    -- Updates Rahul's marks.
+    
+    UPDATE students
+    SET marks = 95
+    WHERE id = 1;
+    
+    -- Saves the changes permanently.
+    
+    COMMIT;
+    
+    
+    ----------------------------------------------------------------------
+    C. ROLLBACK
+    ----------------------------------------------------------------------
+    
+    -- Starts a transaction.
+    
+    START TRANSACTION;
+    
+    -- Updates Rahul's marks.
+    
+    UPDATE students
+    SET marks = 50
+    WHERE id = 1;
+    
+    -- Cancels the uncommitted update.
+    
+    ROLLBACK;
+    
+    
+    -- Displays the original marks.
+    
+    SELECT * FROM students
+    WHERE id = 1;
+    
+    
+    ----------------------------------------------------------------------
+    D. SAVEPOINT
+    ----------------------------------------------------------------------
+    
+    -- Starts a transaction.
+    
+    START TRANSACTION;
+    
+    -- First update.
+    
+    UPDATE students
+    SET marks = 95
+    WHERE id = 1;
+    
+    -- Creates a savepoint.
+    
+    SAVEPOINT sp1;
+    
+    -- Second update.
+    
+    UPDATE students
+    SET marks = 60
+    WHERE id = 2;
+    
+    -- Rolls back only the changes after sp1.
+    
+    ROLLBACK TO SAVEPOINT sp1;
+    
+    -- Saves the remaining transaction changes.
+    
+    COMMIT;
+    
+    
+    IMPORTANT:
+    - COMMIT saves transaction changes.
+    - ROLLBACK undoes uncommitted changes.
+    - SAVEPOINT allows partial rollback.
+    - These examples assume transactional tables such as InnoDB.
+    
+    
+    ======================================================================
+    8. IMPORTANT DML CONCEPTS
+    ======================================================================
+    
+    
+    A. WHERE CLAUSE
+    
+    PURPOSE:
+    WHERE is used to select specific records for UPDATE and DELETE.
+    
+    -- Updates only Rahul's marks.
+    
+    UPDATE students
+    SET marks = 100
+    WHERE name = 'Rahul';
+    
+    
+    B. NULL VALUES IN DML
+    
+    -- Inserts a record with NULL marks.
+    
+    INSERT INTO students (id, name, age, email, marks, city)
+    VALUES (10, 'Manoj', 22, 'manoj@gmail.com', NULL, 'Delhi');
+    
+    
+    -- Updates marks to NULL.
+    
+    UPDATE students
+    SET marks = NULL
+    WHERE id = 10;
+    
+    
+    -- Deletes records where marks are NULL.
+    
+    DELETE FROM students
+    WHERE marks IS NULL;
+    
+    
+    C. AUTO_INCREMENT
+    
+    -- Creates an employee table with automatic IDs.
+    
+    CREATE TABLE employee (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(50),
+        salary INT
+    );
+    
+    
+    -- Inserts records without providing IDs.
+    
+    INSERT INTO employee (name, salary)
+    VALUES
+    ('Rahul', 30000),
+    ('Priya', 35000);
+    
+    
+    -- Displays automatically generated IDs.
+    
+    SELECT * FROM employee;
+    
+    
+    D. ON DUPLICATE KEY UPDATE
+    
+    PURPOSE:
+    Used to update an existing record when an INSERT
+    causes a PRIMARY KEY or UNIQUE KEY conflict.
+    
+    -- Creates a table with a primary key.
+    
+    CREATE TABLE student_scores (
+        id INT PRIMARY KEY,
+        name VARCHAR(50),
+        marks INT
+    );
+    
+    
+    -- Inserts a new record.
+    -- If the ID already exists, updates its name and marks.
+    
+    INSERT INTO student_scores (id, name, marks)
+    VALUES (1, 'Rahul', 95)
+    ON DUPLICATE KEY UPDATE
+        name = 'Rahul',
+        marks = 95;
+    
+    
+    IMPORTANT:
+    - If the key does not exist, a new record is inserted.
+    - If a PRIMARY KEY or UNIQUE KEY conflict occurs,
+      the existing record is updated.
+    - This is a MySQL-specific extension.
+    
+    
+    ======================================================================
+    9. COMPLETE DML COMMAND SUMMARY
+    ======================================================================
+    
+    +-------+---------------------+------------------------------------+
+    | S.NO  | COMMAND             | EXAMPLE                            |
+    +-------+---------------------+------------------------------------+
+    |  1    | INSERT              | INSERT INTO students VALUES (...); |
+    |  2    | INSERT MULTIPLE     | INSERT INTO students VALUES (...), |
+    |       |                     | (...);                             |
+    |  3    | INSERT SELECT       | INSERT INTO backup SELECT * FROM   |
+    |       |                     | students;                          |
+    |  4    | UPDATE              | UPDATE students SET age = 23       |
+    |       |                     | WHERE id = 1;                      |
+    |  5    | UPDATE MULTIPLE     | UPDATE students SET age = 23,      |
+    |       |                     | marks = 95 WHERE id = 1;           |
+    |  6    | DELETE              | DELETE FROM students WHERE id = 1; |
+    |  7    | DELETE ALL          | DELETE FROM students;              |
+    |  8    | INSERT IGNORE       | INSERT IGNORE INTO students        |
+    |       |                     | VALUES (...);                      |
+    |  9    | ON DUPLICATE KEY    | INSERT ... ON DUPLICATE KEY UPDATE |
+    +-------+---------------------+------------------------------------+
+    
+    
+    ======================================================================
+    10. DDL VS DML
+    ======================================================================
+    
+    +----------------------+------------------------+------------------------+
+    | FEATURE              | DDL                    | DML                    |
+    +----------------------+------------------------+------------------------+
+    | Full Form            | Data Definition        | Data Manipulation      |
+    |                      | Language                | Language               |
+    | Purpose              | Manages structure      | Manages data           |
+    | Works With           | Database objects       | Table records          |
+    | Main Commands        | CREATE                 | INSERT                 |
+    |                      | ALTER                  | UPDATE                 |
+    |                      | DROP                   | DELETE                 |
+    |                      | TRUNCATE               |                        |
+    |                      | RENAME                 |                        |
+    | Changes Structure    | Yes                    | No                     |
+    | Changes Records      | Not its main purpose   | Yes                    |
+    +----------------------+------------------------+------------------------+
+    
 
